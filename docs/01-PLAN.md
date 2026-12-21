@@ -1,7 +1,7 @@
 # 01 — Plan & Roadmap
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.4 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026)
+**Phiên bản:** 0.5 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026; P1-01 xong)
 **Cập nhật:** 21/12/2026
 
 ---
@@ -97,7 +97,7 @@ D1–D4 chốt
 
 | ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
 |---|---|---|---|---|---|
-| P1-01 | Token màu light/dark, semantic tokens, radius, spacing, shadow, z-index, motion | brand | frontend | `tokens.css`; test contrast tự động cho mọi cặp chữ/nền; AA pass | P0-06 |
+| P1-01 ✅ | Token màu light/dark, semantic tokens, radius, spacing, shadow, z-index, motion | brand | frontend | `tokens.css`; test contrast tự động cho mọi cặp chữ/nền; AA pass — **Done 21/12/2026**: `src/lib/contrast.ts` + `src/lib/token-contrast.ts` đọc thẳng `tokens.css`, test mọi cặp ngữ nghĩa ở light + dark trong `pnpm test`/CI (AA/AAA/UI pass), bảng kết quả ở `/lab` mục 07 | P0-06 |
 | P1-02 | Hệ typography: scale fluid, vai trò 3 font, fallback, kiểm tra dấu tiếng Việt | brand | frontend | Trang mẫu có đủ chữ hoa/dấu/nặng; không CLS khi font load | P0-06 |
 | P1-03 | Paper texture, washi tape, stamp, torn edge, grain overlay bằng CSS/SVG nhẹ | brand | frontend | Asset ≤ vài KB, không ảnh nền nặng; giảm opacity ở dark mode | P1-01 |
 | P1-04 | Wordmark "Matcha @ News", favicon, app icon, avatar social, OG logo | brand | — | SVG gốc + PNG export; favicon 16/32/180/512; wordmark dùng được trên nền sáng/tối | P1-01, P1-02 |
@@ -318,3 +318,4 @@ D1–D4 chốt
 | 21/12/2026 | Bản 0.2: chốt D1–D4 (Next.js + Supabase + Vercel; `contributions.mode = apply`; tiếng Việt trước; placeholder domain), tạo ADR-0001..0004; đồng bộ luật index category/tag, mốc D4 = trước launch | orchestrator |
 | 21/12/2026 | Bản 0.3: scaffold Phase 0 (P0-02..P0-07), ghi version thực tế vào ADR-0001, bổ sung ghi chú Tailwind/token v0; P0-03 và P0-04 còn một phần chờ remote GitHub + Supabase/Docker | orchestrator |
 | 21/12/2026 | Bản 0.4: hoàn tất P0-03 (GitHub remote, CI xanh, branch protection) và P0-04 (Supabase Cloud project, baseline migration + seed chạy thật qua pooler 6543); Gate 0 đạt | orchestrator |
+| 21/12/2026 | Bản 0.5: hoàn tất P1-01 — tự động hoá kiểm tra tương phản token (WCAG 2.x) cho light/dark, bảng kết quả ở `/lab` mục 07 | orchestrator |

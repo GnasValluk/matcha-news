@@ -5,7 +5,7 @@
 
 ## 0. Trạng thái hiện tại
 
-- **Giai đoạn:** Phase 0 — Foundation ✅ hoàn tất ngày 21/12/2026 (Gate 0 đạt). Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`). Bước kế tiếp: Phase 1 (Brand & Design System) và P2-01 (schema bảng thật + RLS).
+- **Giai đoạn:** Phase 0 — Foundation ✅ hoàn tất ngày 21/12/2026 (Gate 0 đạt); **P1-01** (test contrast token tự động) ✅. Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`). Bước kế tiếp: Phase 1 (P1-02.. — typography, texture, wordmark, Matchi) và P2-01 (schema bảng thật + RLS).
 - **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle 0.45 + Vitest; Supabase CLI 3.7.0 (`supabase/config.jsonc`). Chưa có bảng nghiệp vụ (mới chỉ baseline extension).
 - **Hạ tầng đã nối:** GitHub public `GnasValluk/matcha-news` — CI xanh, `main` có branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh). Supabase Cloud `MatchaAndNews` (region `ap-southeast-1`, Postgres 17.12) — đã chạy `pnpm db:migrate` (baseline: `pgcrypto`, `pg_trgm`, `citext` trong schema `extensions`) và `pnpm db:seed`.
 - **Chưa có:** Supabase local qua Docker (máy dev chưa có Docker/WSL); Playwright/`test:e2e` (Phase 5); `pnpm analyze`; tài khoản Vercel/Resend/Upstash thật.

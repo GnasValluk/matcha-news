@@ -98,9 +98,10 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 - P0-05: `.env.example`, validate env bằng Zod (`src/lib/env.ts`), fail-fast, `noindex` + `robots.txt` disallow cho mọi môi trường ngoài production/preview.
 - P0-06: token v0 (`src/styles/tokens.css`), 3 font qua `next/font`, `/lab` styleguide (noindex) có chuyển "Quán đêm".
 - P0-07: đồng bộ tài liệu, cập nhật `AGENTS.md`.
+- **P1-01** (Phase 1): test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa ở light + dark (`src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/{contrast,token-contrast}.test.ts`) chạy trong `pnpm test`/CI; bảng kết quả trực quan tại `/lab` mục 07.
 
 **Bước tiếp theo:**
-1. Bắt đầu **Phase 1 (Brand & Design System — P1-01..)** song song **P2-01** (schema bảng thật + RLS + seed nội dung mẫu) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
+1. Tiếp tục **Phase 1** (P1-02 typography, P1-03 texture, P1-04 wordmark/favicon, P1-05 Matchi…) song song **P2-01** (schema bảng thật + RLS + seed nội dung mẫu) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
 2. Khi có điều kiện: cài Docker Desktop + WSL2 để dựng Supabase local (tuỳ chọn); tạo project Vercel + kết nối GitHub; tạo tài khoản Resend/Upstash khi tới phase cần.
 3. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 
