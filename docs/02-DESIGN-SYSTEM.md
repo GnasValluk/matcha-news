@@ -166,8 +166,8 @@
 
 | Token | Font | Size (fluid) | Line-height | Tracking | Dùng cho |
 |---|---|---|---|---|---|
-| `display-xl` | Fraunces 600–700 | `clamp(3rem, 7vw, 6rem)` | 1.0 | −0.03em | Hero trang chủ |
-| `display-lg` | Fraunces 600 | `clamp(2.5rem, 5vw, 4.5rem)` | 1.04 | −0.025em | Feature, tiêu đề section lớn |
+| `display-xl` | Fraunces 600–700 | `clamp(3rem, 7vw, 6rem)` | 1.05 | −0.03em | Hero trang chủ |
+| `display-lg` | Fraunces 600 | `clamp(2.5rem, 5vw, 4.5rem)` | 1.05 | −0.025em | Feature, tiêu đề section lớn |
 | `h1` | Fraunces 600 | `clamp(2rem, 4.2vw, 3.5rem)` | 1.1 | −0.02em | Tiêu đề bài viết |
 | `h2` | Fraunces 600 | `clamp(1.5rem, 2.6vw, 2.25rem)` | 1.18 | −0.015em | Heading section, H2 trong bài |
 | `h3` | Fraunces 600 | `clamp(1.25rem, 1.8vw, 1.5rem)` | 1.28 | −0.01em | Card title, H3 trong bài |
@@ -185,6 +185,8 @@
 - **Italic:** hạn chế với tiếng Việt; mặc định nhấn bằng weight 600 hoặc màu `--color-accent`, chỉ dùng italic sau khi QA kỹ dấu tiếng Việt.
 - **Số & ngày:** dùng `font-variant-numeric: tabular-nums` cho số liệu, bảng trending, thống kê.
 - **Drop cap:** Fraunces 700, ~4.2 dòng, chỉ bật từ ≥ 768px; ký tự đầu phải là chữ cái tiếng Việt hợp lệ (xử lý cả chữ có dấu).
+
+> **Đã hiện thực ở Phase 0 (token v0, 21/12/2026):** `src/styles/tokens.css` chứa primitive + semantic + thang chữ/khoảng cách/bo góc/bóng/z-index/motion; `src/app/globals.css` ánh xạ sang Tailwind v4 bằng alias riêng để tránh trùng tên token: `bg-page`, `bg-sheet`, `bg-sunk`, `text-ink`, `text-muted`, `text-matcha`, `bg-matcha`, `bg-matcha-soft`, `text-on-matcha`, `text-hojicha`, `text-persimmon`, `border-line`; font: `font-heading` (Fraunces), `font-prose` (Newsreader), `font-sans` (Be Vietnam Pro); cỡ chữ: `text-display-xl` … `text-quote` (line-height/tracking/weight đi kèm). Component chỉ dùng token/utility này, không hard-code hex. Xem trực quan tại `/lab` (noindex). Test contrast tự động, bộ token đầy đủ cho button/card/mascot và tinh chỉnh dark thuộc Phase 1 (P1-01..).
 
 ---
 

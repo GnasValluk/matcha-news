@@ -34,9 +34,28 @@ Chi tiết: `docs/03-ARCHITECTURE.md`.
 - JS client phải được kiểm soát chặt (Tiptap/SearchDialog lazy-load) để giữ CWV trong ngân sách.
 
 **Việc cần làm**
-- [ ] Phase 0: scaffold, khoá version, ghi version thực tế vào ADR này hoặc commit message.
-- [ ] Tạo `.env.example`, validate env, CI.
-- [ ] Tạo Supabase local + project dev; bật RLS baseline.
+- [x] Phase 0: scaffold, khoá version, ghi version thực tế vào ADR này (xem mục dưới).
+- [x] Tạo `.env.example`, validate env, CI skeleton.
+- [ ] Tạo Supabase local + project dev; chạy baseline migration; bật RLS baseline (P2-01).
+
+### Phiên bản đã khoá khi scaffold (21/12/2026)
+
+| Gói / công cụ | Phiên bản | Ghi chú |
+|---|---|---|
+| Node.js | ≥ 24 (máy dev: 24.15.0) | `engines` trong `package.json` |
+| pnpm | 12.30.1 | `packageManager`; cài global hoặc qua corepack |
+| Next.js | 16.5.3 | App Router, Turbopack mặc định; CSS qua loader `@tailwindcss/turbopack` (không cần `postcss.config`) |
+| React / React DOM | 19.3.1 | — |
+| TypeScript | 6.0.3 | Bản 7.1.x mới nhất chưa dùng vì `eslint-config-next` yêu cầu peer `< 6.1.0`; sẽ nâng khi hệ sinh thái hỗ trợ |
+| Tailwind CSS | 4.3.5 | `@theme inline` ánh xạ token; dark mode bằng `data-theme="dark"` |
+| ESLint | 9.39.5 | ESLint 10 đã có nhưng các plugin mà `eslint-config-next` kéo theo chưa khai báo peer 10 → chọn 9 để `pnpm peers check` sạch |
+| Prettier | 3.10.3 | + `prettier-plugin-tailwindcss` 0.8.1 |
+| Zod | 4.6.7 | Validate env |
+| Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 | Driver `postgres` 4.3.0 |
+| Vitest | 5.1.2 | Unit test (`tests/unit`) |
+| Font | Fraunces, Newsreader, Be Vietnam Pro | `next/font/google`, Vietnamese + Latin subset; Be Vietnam Pro `preload: false` để giữ ngân sách font above-the-fold |
+
+**Ghi chú triển khai:** `cacheComponents`/`partialPrefetching` chưa bật ở Phase 0 để giữ mô hình cache ISR/revalidateTag đơn giản theo `docs/03-ARCHITECTURE.md`; sẽ cân nhắc khi làm public site (Phase 2).
 
 ## Phương án đã cân nhắc
 

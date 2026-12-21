@@ -5,9 +5,11 @@
 
 ## 0. Trạng thái hiện tại
 
-- **Giai đoạn:** Phase 0 — Blueprint đã chốt D1–D4 ngày 21/12/2026 (`docs/adr/0001..0004`).
-- **Chưa có code, chưa có `package.json`, chưa có database.** Chỉ bắt đầu scaffold khi chủ dự án ra lệnh bắt đầu Phase 0.
-- Khi bắt đầu viết code, cập nhật mục "Trạng thái" và mục "Lệnh" trong file này trước.
+- **Giai đoạn:** Phase 0 — Foundation đã scaffold ngày 21/12/2026 (P0-02..P0-07). Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`).
+- **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle + Vitest. Chưa có dữ liệu/bảng thật (baseline chỉ bật extension).
+- **Chưa chạy được:** `pnpm db:migrate` / seed thật với DB (chưa có Docker/Supabase project); branch protection + CI thật (chưa có remote GitHub); Playwright/`test:e2e` (Phase 5).
+- **Môi trường local:** sao chép `.env.example` → `.env.local` (đã gitignore). `getClientEnv()` fail-fast nếu thiếu biến public; mọi môi trường khác `production` tự động `noindex`.
+- Khi thêm lệnh/tính năng mới, cập nhật mục "Trạng thái" và mục "Lệnh" trong file này.
 
 ## 1. Đọc gì trước khi làm
 
@@ -73,22 +75,31 @@
 - Comment chỉ viết khi giải thích "vì sao", không mô tả lại code.
 - Mỗi thay đổi hành vi đi kèm test (unit hoặc e2e tuỳ mức độ).
 
-## 4. Lệnh dự kiến (sẽ kích hoạt sau khi scaffold)
+## 4. Lệnh thật (đã kiểm chứng ở Phase 0)
 
 ```bash
-pnpm dev              # chạy local
+pnpm dev              # chạy local (Next 16 + Turbopack)
 pnpm build            # build production
-pnpm lint             # ESLint
-pnpm typecheck        # tsc --noEmit
-pnpm test             # unit + integration (Vitest)
-pnpm test:e2e         # Playwright
-pnpm db:generate      # tạo migration từ schema
-pnpm db:migrate       # chạy migration
-pnpm db:seed          # seed dữ liệu mẫu
-pnpm analyze          # bundle analyzer (khi cần)
+pnpm start            # chạy bản build
+pnpm lint             # ESLint flat config (eslint-config-next)
+pnpm typecheck        # tsc --noEmit (TypeScript 6.0.3)
+pnpm test             # unit test (Vitest) — hiện có tests/unit/**
+pnpm test:watch       # Vitest watch
+pnpm check            # lint + typecheck + test
+pnpm format           # Prettier (bỏ qua docs/)
+pnpm format:check     # kiểm tra format
+pnpm db:generate      # sinh migration từ src/db/schema.ts (drizzle-kit)
+pnpm db:migrate       # chạy migration (cần DIRECT_URL/DATABASE_URL thật)
+pnpm db:seed          # seed skeleton — nạp .env.local, hiện chưa có dữ liệu
+pnpm db:studio        # Drizzle Studio (cần DB)
 ```
 
-> Khi scaffold xong, thay mục này bằng lệnh thật đã kiểm chứng.
+**Chưa có (sẽ thêm ở phase sau):** `pnpm test:e2e` (Playwright — Phase 5), `pnpm analyze` (bundle analyzer — khi cần), `pnpm test:integration` (cần Postgres test — Phase 2+).
+
+**Ghi chú môi trường:**
+- Node ≥ 24, pnpm 12.30.1 (`packageManager` trong `package.json`).
+- Bắt buộc có `.env.local` cho `pnpm dev`/`pnpm build` (tối thiểu `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_ENV`). CI tự set `NEXT_PUBLIC_SITE_ENV=staging` để build luôn `noindex`.
+- Không hiện thực code trong `src/app/lab/_components/**` thành component nghiệp vụ — đó là UI riêng của styleguide.
 
 ## 5. Quy trình làm việc bắt buộc
 

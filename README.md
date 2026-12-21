@@ -3,7 +3,7 @@
 > **Tin tức ủ chậm. Góc nhìn chín kỹ.**
 > Một tạp chí số ấm như tờ giấy washi, tinh tế như một chén matcha, và sắc như một góc nhìn được viết tử tế.
 
-**Trạng thái:** Phase 0 — Blueprint đã chốt D1–D4 (21/12/2026). Chưa scaffold code, chưa cài dependency; chờ lệnh bắt đầu triển khai.
+**Trạng thái:** Phase 0 — Foundation đã scaffold (21/12/2026). Next.js 16 + Tailwind v4 + Drizzle + Vitest đã chạy local; còn chờ Supabase project/Docker để chạy migration thật và remote GitHub để bật branch protection.
 **Tên dự án:** Matcha @ News
 **Ngôn ngữ:** Tiếng Việt trước (EN là phase sau)
 **Thư mục:** `D:\codespace\Matcha&News`
@@ -47,6 +47,7 @@ Một **quán matcha nhỏ nằm trong hiệu sách cũ**: có mùi giấy, ti�
 | [docs/05-AGENTS.md](docs/05-AGENTS.md) | Đội hình AI agent, phân quyền, handoff, prompt template, guardrails |
 | [docs/adr/](docs/adr/README.md) | Nhật ký quyết định kiến trúc — ADR-0001..0004 đã được chốt |
 | [AGENTS.md](AGENTS.md) | Hợp đồng làm việc ngắn gọn dành cho mọi coding agent |
+| [src/styles/tokens.css](src/styles/tokens.css) · [src/app/lab](src/app/lab/page.tsx) | Token v0 (light/dark) và styleguide `/lab` — nguồn thẩm mỹ để soi trước khi dựng component |
 
 ---
 
@@ -85,11 +86,21 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 
 ---
 
-## 5. Bước tiếp theo
+## 5. Trạng thái Phase 0 & bước tiếp theo
 
-1. ~~Chủ dự án chốt 4 quyết định D1–D4~~ → **Đã chốt ngày 21/12/2026**, ghi tại [docs/adr/](docs/adr/README.md).
-2. **Chờ lệnh bắt đầu Phase 0:** scaffold repo, Next.js, Supabase, Drizzle, CI, token v0, `.env.example`.
-3. Phase 1 (Brand & Design System) chạy song song với P2-01 (schema + seed skeleton) sau khi có "hợp đồng" token + schema.
+**Đã xong (21/12/2026):**
+- P0-01: chốt D1–D4, ADR-0001..0004.
+- P0-02: git repo, pnpm 12.30.1, Next.js 16.5.3 (App Router/Turbopack), TS 6.0.3 strict, Tailwind 4.3.5, ESLint 9 + Prettier, alias `@/*`, cấu trúc thư mục theo `docs/03-ARCHITECTURE.md`.
+- P0-03: CI skeleton `.github/workflows/ci.yml` (lint → typecheck → unit test → build, cache pnpm). Branch protection chờ remote GitHub.
+- P0-04 (một phần): Drizzle config, baseline migration `drizzle/0000_baseline.sql` (pgcrypto, pg_trgm, citext), seed skeleton. **Chưa chạy migrate/seed thật** vì máy chưa có Docker/Supabase project.
+- P0-05: `.env.example`, validate env bằng Zod (`src/lib/env.ts`), fail-fast, `noindex` + `robots.txt` disallow cho mọi môi trường ngoài production/preview.
+- P0-06: token v0 (`src/styles/tokens.css`), 3 font qua `next/font`, `/lab` styleguide (noindex) có chuyển "Quán đêm".
+- P0-07: đồng bộ tài liệu, cập nhật `AGENTS.md`.
+
+**Bước tiếp theo:**
+1. Tạo Supabase project (hoặc cài Docker cho Supabase local) → điền `.env.local` thật → chạy `pnpm db:migrate` và `pnpm db:seed` để nghiệm thu P0-04.
+2. Đẩy repo lên GitHub, bật branch protection cho `main`, xác nhận CI xanh.
+3. Bắt đầu Phase 1 (Brand & Design System) song song P2-01 (schema + seed skeleton) theo `docs/01-PLAN.md`.
 4. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án, tài khoản dịch vụ (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 
-> Chưa có mã nguồn nào được tạo trong bước này — đúng theo yêu cầu "đề ra phương hướng và note plan, agent trước".
+**Lệnh nhanh:** `pnpm dev` · `pnpm check` · `pnpm build` · `pnpm db:seed` — chi tiết trong [AGENTS.md](AGENTS.md) mục 4.

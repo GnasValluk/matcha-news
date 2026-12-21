@@ -1,0 +1,157 @@
+/* =============================================================================
+   Matcha @ News — Design tokens v0 (Phase 0)
+   Nguồn sự thật duy nhất cho màu, chữ, khoảng cách, bo góc, bóng, chuyển động.
+   Component CHỈ dùng token ngữ nghĩa (--color-*), không hard-code giá trị.
+   Dark theme "Quán đêm" bật bằng [data-theme="dark"] trên <html>.
+   ============================================================================= */
+
+:root {
+  /* ----- Primitives: Light — "Trang giấy" ---------------------------------- */
+  --paper: #f7f2e7;
+  --paper-raised: #fcf8ef;
+  --paper-sunk: #eee7d7;
+  --ink: #1f2a22;
+  --ink-muted: #536257;
+  --matcha-900: #243b2b;
+  --matcha-700: #36573f;
+  --matcha-600: #4e7452;
+  --matcha-500: #6f9461; /* chỉ trang trí — không dùng làm chữ */
+  --matcha-300: #a9c293;
+  --matcha-200: #c9d9b7;
+  --matcha-100: #e4edd7;
+  --hojicha-600: #8a5a3c;
+  --hojicha-300: #d8b48f;
+  --kinako-200: #efe0c2;
+  --persimmon-600: #b14a38;
+  --line: rgba(31, 42, 34, 0.14);
+
+  /* ----- Typography: font-family do next/font gán qua CSS variable --------- */
+  /* --font-display (Fraunces) · --font-body (Newsreader) · --font-ui (Be Vietnam Pro) */
+
+  --type-display-xl: clamp(3rem, 7vw, 6rem);
+  --type-display-lg: clamp(2.5rem, 5vw, 4.5rem);
+  --type-h1: clamp(2rem, 4.2vw, 3.5rem);
+  --type-h2: clamp(1.5rem, 2.6vw, 2.25rem);
+  --type-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+  --type-h4: 1rem;
+  --type-dek: clamp(1.125rem, 1.6vw, 1.375rem);
+  --type-body-lg: clamp(1.1875rem, 1.05rem + 0.4vw, 1.25rem);
+  --type-body: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --type-ui: 0.9375rem;
+  --type-label: 0.75rem;
+  --type-caption: 0.8125rem;
+  --type-quote: clamp(1.5rem, 2.8vw, 2.25rem);
+
+  /* ----- Spacing (4px base) ----------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* ----- Layout ----------------------------------------------------------- */
+  --container-narrow: 760px;
+  --container-prose: 720px;
+  --container: 1200px;
+  --container-wide: 1320px;
+
+  /* ----- Radius ----------------------------------------------------------- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  /* ----- Shadow ----------------------------------------------------------- */
+  --shadow-paper: 0 1px 2px rgba(31, 42, 34, 0.06), 0 12px 32px -18px rgba(31, 42, 34, 0.25);
+  --shadow-lift: 0 2px 0 rgba(31, 42, 34, 0.1), 0 18px 36px -20px rgba(31, 42, 34, 0.35);
+  --shadow-press: inset 0 2px 4px rgba(31, 42, 34, 0.18);
+  --shadow-print: 3px 3px 0 rgba(31, 42, 34, 0.12);
+
+  /* ----- Z-index ---------------------------------------------------------- */
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  /* ----- Motion ----------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-gentle: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* ----- Semantic tokens: Light ---------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: var(--paper);
+  --color-surface: var(--paper-raised);
+  --color-surface-muted: var(--paper-sunk);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-accent: var(--matcha-700);
+  --color-accent-hover: var(--matcha-900);
+  --color-on-accent: var(--paper);
+  --color-accent-soft: var(--matcha-100);
+  --color-secondary: var(--hojicha-600);
+  --color-stamp: var(--persimmon-600);
+  --color-border: var(--line);
+  --color-focus: var(--persimmon-600);
+  --color-focus-halo: var(--matcha-200);
+  --color-success: var(--matcha-600);
+  --color-danger: var(--persimmon-600);
+}
+
+/* ----- Dark theme: "Quán đêm" ---------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Primitives overridden for dark */
+  --paper: #15201a;
+  --paper-raised: #1c2a22;
+  --paper-sunk: #101813;
+  --ink: #f0e9d8;
+  --ink-muted: #b7c2b2;
+  --matcha-300: #a9c293;
+  --matcha-400: #8fb07b;
+  --hojicha-300: #d8b48f;
+  --persimmon-300: #e58a77;
+  --line-dark: rgba(240, 233, 216, 0.16);
+
+  /* Semantic tokens */
+  --color-bg: var(--paper);
+  --color-surface: var(--paper-raised);
+  --color-surface-muted: var(--paper-sunk);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-accent: var(--matcha-300);
+  --color-accent-hover: var(--matcha-200);
+  --color-on-accent: var(--paper);
+  --color-accent-soft: var(--matcha-900);
+  --color-secondary: var(--hojicha-300);
+  --color-stamp: var(--persimmon-300);
+  --color-border: var(--line-dark);
+  --color-focus: var(--ink);
+  --color-focus-halo: rgba(169, 194, 147, 0.35);
+  --color-success: var(--matcha-300);
+  --color-danger: var(--persimmon-300);
+
+  /* Shadows are quieter at night; borders do the separating */
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 32px -18px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 18px 36px -20px rgba(0, 0, 0, 0.6);
+  --shadow-press: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-print: 3px 3px 0 rgba(240, 233, 216, 0.08);
+}

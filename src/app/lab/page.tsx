@@ -1,0 +1,215 @@
+import type { Metadata } from "next";
+import {
+  DARK_PRIMITIVES,
+  LIGHT_PRIMITIVES,
+  SEMANTIC_TOKENS,
+  TYPE_SPECIMENS,
+  VIETNAMESE_DIACRITICS,
+  type PrimitiveToken,
+} from "@/lib/design-tokens";
+import { ThemeToggle } from "./_components/theme-toggle";
+
+export const metadata: Metadata = {
+  title: "Lab — Bảng thử token",
+  robots: { index: false, follow: false },
+};
+
+function Swatch({ token }: { token: PrimitiveToken }) {
+  return (
+    <li className="overflow-hidden rounded-[var(--radius-sm)] border border-line bg-sheet shadow-[var(--shadow-paper)]">
+      <div
+        className="h-16 border-b border-line"
+        style={{ backgroundColor: token.hex }}
+        aria-hidden="true"
+      />
+      <div className="space-y-1 p-3">
+        <p className="font-mono text-caption break-all text-ink">{token.cssVar}</p>
+        <p className="font-mono text-caption text-muted">{token.hex}</p>
+        <p className="font-sans text-caption text-muted">{token.role}</p>
+      </div>
+    </li>
+  );
+}
+
+function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="mb-6 border-b border-line pb-4">
+      <p className="font-sans text-label text-hojicha uppercase">{eyebrow}</p>
+      <h2 className="mt-2 font-heading text-h2 text-ink">{title}</h2>
+    </div>
+  );
+}
+
+export default function LabPage() {
+  return (
+    <main id="main-content" className="min-h-dvh bg-page text-ink">
+      <div className="mx-auto max-w-[var(--container-wide)] px-5 py-10 md:px-10">
+        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-8">
+          <div>
+            <p className="font-sans text-label text-hojicha uppercase">Lab · Styleguide v0</p>
+            <h1 className="mt-3 font-heading text-display-lg text-ink">Bảng thử token</h1>
+            <p className="mt-4 max-w-2xl font-prose text-dek text-muted">
+              Nơi duy nhất để soi màu, chữ và chất liệu trước khi dựng component. Mọi lớp trong
+              trang này chỉ tham chiếu token trong{" "}
+              <code className="font-mono text-caption">src/styles/tokens.css</code>.
+            </p>
+          </div>
+          <ThemeToggle />
+        </header>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="01 · Màu" title="Primitive — Trang giấy (light)" />
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {LIGHT_PRIMITIVES.map((token) => (
+              <Swatch key={`light-${token.cssVar}`} token={token} />
+            ))}
+          </ul>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="02 · Màu" title="Primitive — Quán đêm (dark)" />
+          <p className="mb-6 max-w-2xl font-sans text-ui text-muted">
+            Bấm <strong className="text-ink">Quán đêm</strong> ở góc trên để xem dark theme. Các mã
+            màu dưới đây là giá trị đang áp dụng khi{" "}
+            <code className="font-mono">data-theme=&quot;dark&quot;</code>.
+          </p>
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {DARK_PRIMITIVES.map((token) => (
+              <Swatch key={`dark-${token.cssVar}`} token={token} />
+            ))}
+          </ul>
+          <p className="mt-4 max-w-2xl font-sans text-caption text-muted">
+            Các ô primitive luôn hiển thị đúng giá trị hex được ghi chú; còn ô ở mục 03 dùng{" "}
+            <code className="font-mono">var(--color-*)</code> nên tự đổi theo theme đang bật. Trong
+            dark theme, primitive được gán lại qua{" "}
+            <code className="font-mono">[data-theme=&quot;dark&quot;]</code>.
+          </p>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading
+            eyebrow="03 · Màu"
+            title="Token ngữ nghĩa (component chỉ dùng nhóm này)"
+          />
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {SEMANTIC_TOKENS.map((token) => (
+              <li
+                key={token.cssVar}
+                className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-line bg-sheet p-3"
+              >
+                <span
+                  className="size-10 shrink-0 rounded-[var(--radius-xs)] border border-line"
+                  style={{ backgroundColor: `var(${token.cssVar})` }}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">
+                  <span className="block font-mono text-caption break-all text-ink">
+                    {token.cssVar}
+                  </span>
+                  <span className="block font-sans text-caption text-muted">{token.role}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="04 · Chữ" title="Ba vai trò font" />
+          <div className="grid gap-4 md:grid-cols-3">
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
+              <p className="font-sans text-label text-hojicha uppercase">Display</p>
+              <p className="mt-3 font-heading text-h2 text-ink">Fraunces</p>
+              <p className="mt-2 font-sans text-caption text-muted">
+                Tiêu đề H1–H3, số thứ hạng, drop cap. Biến số:{" "}
+                <code className="font-mono">--font-display</code>
+              </p>
+            </article>
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
+              <p className="font-sans text-label text-hojicha uppercase">Thân bài</p>
+              <p className="mt-3 font-prose text-h2 text-ink">Newsreader</p>
+              <p className="mt-2 font-sans text-caption text-muted">
+                Đoạn văn, dek, trích dẫn dài. Biến số:{" "}
+                <code className="font-mono">--font-body</code>
+              </p>
+            </article>
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
+              <p className="font-sans text-label text-hojicha uppercase">UI / nhãn</p>
+              <p className="mt-3 font-sans text-h2 font-semibold text-ink">Be Vietnam Pro</p>
+              <p className="mt-2 font-sans text-caption text-muted">
+                Nav, nút, form, meta, caption. Biến số: <code className="font-mono">--font-ui</code>
+              </p>
+            </article>
+          </div>
+
+          <div className="mt-8 rounded-[var(--radius-md)] border border-line bg-sheet p-5 md:p-8">
+            <p className="font-sans text-label text-hojicha uppercase">Kiểm tra dấu tiếng Việt</p>
+            <p className="mt-3 font-heading text-h2 break-words text-ink">
+              {VIETNAMESE_DIACRITICS}
+            </p>
+            <p className="mt-3 font-prose text-body break-words text-muted">
+              {VIETNAMESE_DIACRITICS} — “Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét
+              nhau.”
+            </p>
+            <p className="mt-3 font-sans text-ui break-words text-muted">{VIETNAMESE_DIACRITICS}</p>
+          </div>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="05 · Chữ" title="Thang chữ" />
+          <div className="divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-line bg-sheet">
+            {TYPE_SPECIMENS.map((specimen) => (
+              <div key={specimen.token} className="grid gap-3 p-5 md:grid-cols-[180px_1fr] md:p-6">
+                <div className="space-y-1">
+                  <p className="font-mono text-caption text-ink">{specimen.token}</p>
+                  <p className="font-sans text-caption text-muted">{specimen.font}</p>
+                  <p className="font-sans text-caption text-muted">{specimen.usage}</p>
+                </div>
+                <p className={`${specimen.className} min-w-0 text-ink`}>{specimen.sample}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="06 · Bề mặt" title="Tờ giấy, nút và focus" />
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 shadow-[var(--shadow-paper)]">
+              <p className="font-sans text-label text-hojicha uppercase">Tờ giấy</p>
+              <h3 className="mt-3 font-heading text-h3 text-ink">Mặt giấy nổi, viền mảnh 1px</h3>
+              <p className="mt-3 font-prose text-body text-muted">
+                Nền <code className="font-mono">--color-surface</code>, bo góc{" "}
+                <code className="font-mono">--radius-md</code>, bóng{" "}
+                <code className="font-mono">--shadow-paper</code>. Không bóng kính, không viền kép.
+              </p>
+            </div>
+            <div className="flex flex-col items-start justify-center gap-5 rounded-[var(--radius-md)] border border-line bg-sunk p-6">
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] bg-matcha px-5 py-2.5 font-sans text-ui font-semibold text-on-matcha shadow-[var(--shadow-print)] transition-colors duration-[var(--duration-fast)] hover:bg-matcha-hover"
+              >
+                Nút primary
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border-[1.5px] border-ink px-5 py-2.5 font-sans text-ui font-medium text-ink"
+              >
+                Nút secondary
+              </button>
+              <a
+                href="#main-content"
+                className="rounded-[var(--radius-xs)] font-sans text-ui text-matcha underline decoration-[1.5px] underline-offset-4"
+              >
+                Liên kết có gạch chân — thử Tab để xem focus ring
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <footer className="border-t border-line pt-6 font-sans text-caption text-muted">
+          /lab — noindex, nofollow. Nguồn: <code className="font-mono">src/styles/tokens.css</code>{" "}
+          · <code className="font-mono">src/app/globals.css</code>
+        </footer>
+      </div>
+    </main>
+  );
+}

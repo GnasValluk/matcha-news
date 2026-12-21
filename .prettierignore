@@ -1,0 +1,16 @@
+# Docs are hand-written and reviewed as-is.
+docs/
+README.md
+AGENTS.md
+*.md
+
+# Generated / lockfiles
+pnpm-lock.yaml
+drizzle/
+next-env.d.ts
+
+# Build output
+.next/
+out/
+build/
+coverage/
