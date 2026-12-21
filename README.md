@@ -99,9 +99,10 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 - P0-06: token v0 (`src/styles/tokens.css`), 3 font qua `next/font`, `/lab` styleguide (noindex) có chuyển "Quán đêm".
 - P0-07: đồng bộ tài liệu, cập nhật `AGENTS.md`.
 - **P1-01** (Phase 1): test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa ở light + dark (`src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/{contrast,token-contrast}.test.ts`) chạy trong `pnpm test`/CI; bảng kết quả trực quan tại `/lab` mục 07.
+- **P2-01** (Phase 2): schema 10 bảng lõi trong `src/db/schema.ts` + migration `drizzle/0001_fantastic_blob.sql` (enum, FK, CHECK slug/quality/published, generated `search_document` + GIN, trigram GIN, index trending/scheduled) và `drizzle/0002_rls_and_triggers.sql` (RLS 10/10 bảng, policy SELECT công khai chỉ bài published/public/đến giờ, trigger `handle_new_user` + `updated_at`, FK `profiles→auth.users`); đã migrate trên Supabase Cloud và seed `site_settings` idempotent.
 
 **Bước tiếp theo:**
-1. Tiếp tục **Phase 1** (P1-02 typography, P1-03 texture, P1-04 wordmark/favicon, P1-05 Matchi…) song song **P2-01** (schema bảng thật + RLS + seed nội dung mẫu) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
+1. Tiếp tục **Phase 1** (P1-02 typography, P1-03 texture, P1-04 wordmark/favicon, P1-05 Matchi…) song song **Phase 2** (P2-02 seed 12–20 bài mẫu, P2-03 renderer Tiptap → HTML an toàn) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
 2. Khi có điều kiện: cài Docker Desktop + WSL2 để dựng Supabase local (tuỳ chọn); tạo project Vercel + kết nối GitHub; tạo tài khoản Resend/Upstash khi tới phase cần.
 3. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 

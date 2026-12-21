@@ -356,6 +356,8 @@ profiles 1──N contributor_applications profiles 1──N audit_logs
 - **Xoá mềm:** bài viết dùng `archived`; media dùng `archived`; không xoá cứng nếu còn tham chiếu trong revision/stats. Xoá cứng chỉ qua script admin có audit log.
 - **RLS baseline:** bật RLS trên toàn bộ bảng; policy `select` công khai chỉ cho bài `published + public + published_at <= now()`, category/tag/author công khai; mọi ghi dữ liệu đi qua server bằng role phù hợp; Storage bucket media cho phép đọc công khai, ghi qua server. Server-side authorization vẫn là lớp chính.
 
+> **Đã hiện thực ở P2-01 (21/12/2026):** `src/db/schema.ts` (10 bảng + 7 enum + kiểu JSON), `drizzle/0001_fantastic_blob.sql` (bảng, FK, CHECK slug kebab-case, `quality_multiplier` 0.80–1.20, `published` phải có `published_at`, singleton `site_settings.id = 1`, `search_document` là cột generated STORED dùng `to_tsvector('simple', …)` + GIN, `search_text` GIN `extensions.gin_trgm_ops`, index trending/scheduled) và `drizzle/0002_rls_and_triggers.sql` (RLS trên 10 bảng; policy SELECT cho `posts` published + public + đến giờ, `categories`, `tags`, `post_tags`, `media` only active + được tham chiếu, `profiles` tác giả/biên tập/admin + chính chủ; thu hồi quyền ghi của `anon`/`authenticated`; trigger `handle_new_user` tạo `profiles` role `reader`, trigger `set_updated_at`, FK vòng `profiles.avatar_media_id → media.id` và `profiles.id → auth.users.id`). `post_revisions`, `seo_redirects`, `site_settings`, `audit_logs` chỉ server đọc/ghi. Storage bucket để P3-05.
+
 ---
 
 ## 7. Auth, vai trò & phân quyền

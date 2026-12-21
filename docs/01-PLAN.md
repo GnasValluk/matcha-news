@@ -1,7 +1,7 @@
 # 01 — Plan & Roadmap
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.5 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026; P1-01 xong)
+**Phiên bản:** 0.6 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026; P1-01, P2-01 xong)
 **Cập nhật:** 21/12/2026
 
 ---
@@ -115,7 +115,7 @@ D1–D4 chốt
 
 | ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
 |---|---|---|---|---|---|
-| P2-01 | Schema Phase 2: `profiles, posts, categories, tags, post_tags, media, post_revisions, seo_redirects, site_settings` + migration + RLS baseline + index | backend | — | Migration sạch; rollback được; seed tối thiểu | P0-04 |
+| P2-01 ✅ | Schema Phase 2: `profiles, posts, categories, tags, post_tags, media, post_revisions, seo_redirects, site_settings` + migration + RLS baseline + index | backend | — | Migration sạch; rollback được; seed tối thiểu — **Done 21/12/2026**: thêm `audit_logs`; migration `0001_fantastic_blob.sql` (7 enum, 10 bảng, FK, CHECK slug/quality/published/singleton, generated `search_document` + GIN, trigram GIN, index trending/scheduled) + `0002_rls_and_triggers.sql` (RLS bật 10/10 bảng, policy SELECT công khai, trigger `handle_new_user`/`updated_at`, FK `profiles→auth.users` & `avatar_media_id→media`); đã áp dụng trên Supabase Cloud (3 migration) và seed `site_settings` idempotent | P0-04 |
 | P2-02 | Seed 12–20 bài mẫu (đủ 5 trụ cột, 3 định dạng), tác giả, category, tag, ảnh placeholder tự tạo | editorial | backend, brand | Seed idempotent; nội dung đánh dấu rõ là mẫu; không bịa nguồn | P2-01, P1-08 |
 | P2-03 | Renderer: Tiptap JSON → HTML an toàn (allowlist), trích TOC, reading time, excerpt, text search | backend | frontend | Unit test XSS (script, onerror, iframe lạ, javascript: URL) đều bị chặn | P2-01 |
 | P2-04 | Trang chủ: feature, "Đang được nhắc nhiều" (fallback biên tập), bài mới, chủ đề, Matcha chọn, newsletter | frontend | editorial | ISR; đúng art direction; LCP ảnh hero được tối ưu | P1-07, P2-01, P2-02 |
@@ -319,3 +319,4 @@ D1–D4 chốt
 | 21/12/2026 | Bản 0.3: scaffold Phase 0 (P0-02..P0-07), ghi version thực tế vào ADR-0001, bổ sung ghi chú Tailwind/token v0; P0-03 và P0-04 còn một phần chờ remote GitHub + Supabase/Docker | orchestrator |
 | 21/12/2026 | Bản 0.4: hoàn tất P0-03 (GitHub remote, CI xanh, branch protection) và P0-04 (Supabase Cloud project, baseline migration + seed chạy thật qua pooler 6543); Gate 0 đạt | orchestrator |
 | 21/12/2026 | Bản 0.5: hoàn tất P1-01 — tự động hoá kiểm tra tương phản token (WCAG 2.x) cho light/dark, bảng kết quả ở `/lab` mục 07 | orchestrator |
+| 21/12/2026 | Bản 0.6: hoàn tất P2-01 — schema 10 bảng Phase 2 + enum/FK/CHECK/index, RLS baseline + policy SELECT công khai, trigger `handle_new_user`/`updated_at`, seed `site_settings`; đã migrate trên Supabase Cloud | orchestrator |
