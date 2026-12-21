@@ -1,7 +1,7 @@
 # 01 — Plan & Roadmap
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.3 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 đã scaffold ngày 21/12/2026)
+**Phiên bản:** 0.4 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026)
 **Cập nhật:** 21/12/2026
 
 ---
@@ -82,14 +82,14 @@ D1–D4 chốt
 |---|---|---|---|---|---|
 | P0-01 | ✅ Chốt D1–D4, tạo ADR (xong 21/12/2026) | orchestrator | — | 4 ADR trong `docs/adr/` (stack, contributions, i18n, domain/hosting) | — |
 | P0-02 ✅ | Khởi tạo repo, pnpm, Next.js App Router, TS strict, Tailwind, ESLint/Prettier, alias `@/*` | orchestrator | backend | `pnpm dev` chạy; cấu trúc thư mục đúng `03-ARCHITECTURE.md` — **Done 21/12/2026** (Next 16.5.3, TS 6.0.3, Tailwind 4.3.5, pnpm 12.30.1) | P0-01 |
-| P0-03 ◐ | CI skeleton (lint, typecheck, unit test, build) + branch protection | qa | backend | CI xanh trên PR đầu tiên; cache pnpm — **CI skeleton xong** (`.github/workflows/ci.yml`); branch protection chờ remote GitHub | P0-02 |
-| P0-04 ◐ | Supabase project + local dev + Drizzle config + baseline migration + seed script rỗng | backend | — | `pnpm db:migrate` và `pnpm db:seed` chạy local; kết nối qua pooler — **config, baseline migration (extension), seed skeleton xong**; chưa chạy migrate/seed thật vì chưa có Docker/Supabase project | P0-01, P0-02 |
+| P0-03 ✅ | CI skeleton (lint, typecheck, unit test, build) + branch protection | qa | backend | CI xanh trên PR đầu tiên; cache pnpm — **Done 21/12/2026**: repo public `GnasValluk/matcha-news`; CI xanh trên push đầu (33s) và PR #1 (34s) với `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`; `main` có branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh) | P0-02 |
+| P0-04 ✅ | Supabase project + local dev + Drizzle config + baseline migration + seed script rỗng | backend | — | `pnpm db:migrate` và `pnpm db:seed` chạy local; kết nối qua pooler — **Done 21/12/2026**: Supabase Cloud `MatchaAndNews` (region `ap-southeast-1`, Postgres 17.12), baseline migration áp dụng qua transaction pooler `6543` (extension `pgcrypto`, `pg_trgm`, `citext` trong schema `extensions`; bản ghi trong `drizzle.__drizzle_migrations`), seed skeleton chạy OK. Lưu ý: mạng máy dev chặn cổng `5432` nên `DIRECT_URL` tạm dùng pooler `6543`; Supabase local/Docker chưa dựng (không bắt buộc cho Gate 0) | P0-01, P0-02 |
 | P0-05 ✅ | `.env.example`, validate env bằng Zod, chặn thiếu biến, noindex non-production | backend | seo | App fail-fast nếu thiếu env; preview luôn `noindex` — **Done 21/12/2026** (unit test + kiểm tra HTML/robots.txt thực tế) | P0-02 |
 | P0-06 ✅ | Token v0 (CSS variables) + nạp 3 font + route `/lab` trống | brand | frontend | `/lab` hiển thị bảng màu/font cơ bản; không hard-code — **Done 21/12/2026** (`src/styles/tokens.css`, `/lab`, theme "Quán đêm") | P0-02 |
 | P0-07 ✅ | Đồng bộ tài liệu, cập nhật `AGENTS.md` (trạng thái + lệnh thật), tạo `docs/adr/` | orchestrator | tất cả | README/AGENTS khớp thực tế — **Done 21/12/2026** | P0-02..06 |
 
 **Gate 0:** repo sạch, CI xanh, app chạy local, DB migrate được, không có secret trong repo, tài liệu khớp.
-**Trạng thái Gate 0 (21/12/2026):** ◐ **Chờ hạ tầng** — repo/app/build/test/no-secret/tài liệu đạt; còn 2 mục cần tài khoản ngoài: chạy migrate + seed thật trên Supabase project (hoặc Docker local) và đẩy lên GitHub để bật branch protection + xác nhận CI xanh.
+**Trạng thái Gate 0 (21/12/2026):** ✅ **Đạt** — repo sạch + branch protection; CI xanh thật (push + PR); app chạy local (`pnpm check`, `pnpm build`); `pnpm db:migrate` + `pnpm db:seed` chạy trên Supabase Cloud; không có secret trong repo (`.env.local` gitignored, nằm ngoài git); tài liệu khớp thực tế. Chuyển sang Phase 1 (Brand & Design System) và P2-01 (schema bảng thật + RLS).
 
 ---
 
@@ -317,3 +317,4 @@ D1–D4 chốt
 | 21/12/2026 | Tạo bản 0.1: định hướng, backlog 6 phase, ước lượng, rủi ro, launch checklist | orchestrator |
 | 21/12/2026 | Bản 0.2: chốt D1–D4 (Next.js + Supabase + Vercel; `contributions.mode = apply`; tiếng Việt trước; placeholder domain), tạo ADR-0001..0004; đồng bộ luật index category/tag, mốc D4 = trước launch | orchestrator |
 | 21/12/2026 | Bản 0.3: scaffold Phase 0 (P0-02..P0-07), ghi version thực tế vào ADR-0001, bổ sung ghi chú Tailwind/token v0; P0-03 và P0-04 còn một phần chờ remote GitHub + Supabase/Docker | orchestrator |
+| 21/12/2026 | Bản 0.4: hoàn tất P0-03 (GitHub remote, CI xanh, branch protection) và P0-04 (Supabase Cloud project, baseline migration + seed chạy thật qua pooler 6543); Gate 0 đạt | orchestrator |
