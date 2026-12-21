@@ -5,9 +5,9 @@
 
 ## 0. Trạng thái hiện tại
 
-- **Giai đoạn:** Phase 0 — Foundation ✅ hoàn tất ngày 21/12/2026 (Gate 0 đạt); **P1-01** (test contrast token tự động) ✅. Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`). Bước kế tiếp: Phase 1 (P1-02.. — typography, texture, wordmark, Matchi) và P2-01 (schema bảng thật + RLS).
-- **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle 0.45 + Vitest; Supabase CLI 3.7.0 (`supabase/config.jsonc`). Chưa có bảng nghiệp vụ (mới chỉ baseline extension).
-- **Hạ tầng đã nối:** GitHub public `GnasValluk/matcha-news` — CI xanh, `main` có branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh). Supabase Cloud `MatchaAndNews` (region `ap-southeast-1`, Postgres 17.12) — đã chạy `pnpm db:migrate` (baseline: `pgcrypto`, `pg_trgm`, `citext` trong schema `extensions`) và `pnpm db:seed`.
+- **Giai đoạn:** Phase 0 — Foundation ✅ hoàn tất ngày 21/12/2026 (Gate 0 đạt); **P1-01** (test contrast token tự động) ✅; **P2-01** (schema Phase 2 + RLS baseline) ✅. Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`). Bước kế tiếp: Phase 1 (P1-02.. — typography, texture, wordmark, Matchi) và Phase 2 (P2-02 seed nội dung mẫu, P2-03 renderer an toàn…).
+- **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle 0.45 + Vitest; Supabase CLI 3.7.0 (`supabase/config.jsonc`). Schema Phase 2 trong `src/db/schema.ts` gồm 10 bảng (`profiles`, `media`, `categories`, `tags`, `posts`, `post_tags`, `post_revisions`, `seo_redirects`, `site_settings`, `audit_logs`) + RLS/trigger ở `drizzle/0002_rls_and_triggers.sql`; chưa có dữ liệu mẫu (P2-02).
+- **Hạ tầng đã nối:** GitHub public `GnasValluk/matcha-news` — CI xanh, `main` có branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh). Supabase Cloud `MatchaAndNews` (region `ap-southeast-1`, Postgres 17.12) — đã chạy 3 migration: baseline (`pgcrypto`, `pg_trgm`, `citext` trong schema `extensions`), schema Phase 2 (`0001`), RLS + trigger (`0002`); `pnpm db:seed` đã upsert `site_settings` id = 1.
 - **Chưa có:** Supabase local qua Docker (máy dev chưa có Docker/WSL); Playwright/`test:e2e` (Phase 5); `pnpm analyze`; tài khoản Vercel/Resend/Upstash thật.
 - **Môi trường local:** `.env.local` (đã gitignore) chứa giá trị thật của Supabase project; `.env.example` là mẫu. `getClientEnv()` fail-fast nếu thiếu biến public; mọi môi trường khác `production` tự động `noindex, nofollow`.
 - **Mạng máy dev chặn cổng 5432:** `DIRECT_URL` đang dùng chung transaction pooler cổng `6543`; trên mạng cho phép `5432` có thể đổi sang session pooler `:5432`.
@@ -92,7 +92,7 @@ pnpm format           # Prettier (bỏ qua docs/)
 pnpm format:check     # kiểm tra format
 pnpm db:generate      # sinh migration từ src/db/schema.ts (drizzle-kit)
 pnpm db:migrate       # chạy migration (cần DIRECT_URL/DATABASE_URL thật)
-pnpm db:seed          # seed skeleton — nạp .env.local, hiện chưa có dữ liệu
+pnpm db:seed          # seed tối thiểu idempotent (site_settings id = 1); nội dung mẫu ở P2-02
 pnpm db:studio        # Drizzle Studio (cần DB)
 pnpm exec supabase --version   # Supabase CLI 3.7.0 (devDependency); KHÔNG chạy `supabase start` khi chưa có Docker
 ```
