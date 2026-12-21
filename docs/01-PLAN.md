@@ -1,0 +1,317 @@
+# 01 — Plan & Roadmap
+
+**Dự án:** Matcha @ News
+**Phiên bản:** 0.2 — Kế hoạch thực thi (đã chốt D1–D4 ngày 21/12/2026)
+**Cập nhật:** 21/12/2026
+
+---
+
+## 1. Cách lập kế hoạch
+
+- Chia theo **phase có cổng nghiệm thu** (gate), bên trong là task nhỏ có ID, owner, đầu ra kiểm chứng được.
+- Mỗi task nên gọn trong **≤ 1 ngày làm việc của một agent**; task lớn hơn phải tách.
+- **Owner** là người chịu trách nhiệm cuối; **Support** là agent phối hợp. File ownership theo `docs/05-AGENTS.md`.
+- Thời lượng là ước lượng cho **1 dev + đội AI agent**, chưa gồm thời gian chủ dự án chờ duyệt nội dung/asset. Đơn vị: ngày làm việc.
+- Trạng thái task: `Todo` → `In progress` → `Review` → `Done` / `Blocked`. Chỉ đánh `Done` khi qua Definition of Done trong `AGENTS.md`.
+
+### Đội hình agent (chi tiết ở `05-AGENTS.md`)
+
+| Mã | Vai trò |
+|---|---|
+| `orchestrator` | Tech Lead / điều phối, chốt phạm vi, tích hợp, review cuối |
+| `brand` | Brand & Art Director: token, typography, logo, linh vật, minh hoạ |
+| `frontend` | Frontend Experience Engineer: trang, component, motion, a11y |
+| `backend` | Backend / Platform Engineer: DB, auth, API, media, search, bảo mật |
+| `seo` | SEO & Discovery Engineer: metadata, schema, sitemap, Trending, GSC |
+| `editorial` | Editorial / Content Strategist: chiến lược nội dung, seed, biên tập |
+| `qa` | QA & Performance Engineer: test, a11y, hiệu năng, release checklist |
+
+---
+
+## 2. Tổng quan lộ trình
+
+| Phase | Mục tiêu | Thời lượng gợi ý | Agent chính | Đầu ra / Cổng nghiệm thu |
+|---|---|---|---|---|
+| **0. Foundation** | Chốt quyết định, dựng xương sống repo & môi trường | 1–2 ngày | orchestrator, backend, qa | Repo chạy được, CI xanh, DB baseline, token v0 |
+| **1. Brand & Design System** | Biến "paper, cozy, matcha, tinh tế, nghệ thuật" thành hệ thống dùng được | 2–3 ngày | brand, frontend | Token, font, logo, Matchi, UI kit, `/lab` styleguide |
+| **2. Public Site & SEO Core** | Độc giả đọc được bài, tìm kiếm được, SEO nền tảng hoàn chỉnh | 4–6 ngày | frontend, backend, seo, editorial | Trang chủ, bài viết, chủ đề, search, trending shell, sitemap/RSS/JSON-LD/OG |
+| **3. Studio & Publishing** | Chủ dự án và cộng tác viên viết – duyệt – xuất bản an toàn | 4–6 ngày | backend, frontend, seo, editorial | Auth, Tiptap, media, workflow duyệt, lịch publish, newsletter, chống spam |
+| **4. Trending & SEO Cockpit** | "Đỉnh nóc" về xu hướng và đo lường tìm kiếm | 3–5 ngày | seo, backend, frontend | Event tracking, trending 24h/7d/30d, Trend Radar, GSC cockpit |
+| **5. QA, Launch & Growth** | Đủ chắc để mở cửa, đủ dữ liệu để học | 2–4 ngày | qa, tất cả | Test, a11y, perf, security, nội dung launch, GSC/Bing, go/no-go |
+| **Tổng MVP** | | **16–26 ngày** | | Launch công khai |
+
+> Có thể rút ngắn còn ~12–16 ngày nếu chọn D2 = `invite_only`/`off` (bỏ đơn cộng tác công khai) và lùi Trend Radar/GSC cockpit sang sau launch. Không nên rút Phase 0, 1, 2.
+
+---
+
+## 3. Phụ thuộc chính & đường găng
+
+```
+D1–D4 chốt
+   │
+   ▼
+[P0 Foundation] ──────────────► [P1 Brand & Design System] ─────┐
+   │                                                             │
+   ├──► [P2-01 Schema + data core] ──► [P2 Public pages & SEO] ◄─┘
+   │                                           │
+   │                                           ▼
+   │                                   [P3 Studio & Publishing]
+   │                                           │
+   │                                           ▼
+   └──────────────────────────────────► [P4 Trending & SEO Cockpit]
+                                               │
+                                               ▼
+                                       [P5 QA & Launch]
+```
+
+**Đường găng:** `P0 → P2-01 (schema) → P2 UI/SEO → P3 workflow → P4 trending/GSC → P5 launch`.
+
+**Có thể chạy song song sau P0:**
+- `brand` làm P1 (token, logo, Matchi, illustration) song song `backend` làm P2-01 (schema, seed skeleton).
+- Khi P1-06/07 xong, `frontend` làm P2 pages trong lúc `seo` làm P2-10/11 và `backend` làm P2-07/08.
+- P3: `backend` làm auth/workflow, `frontend` làm studio shell/editor UI; `seo` làm panel SEO + publish hooks.
+- P4: `backend` làm event/scoring, `seo` làm Trend Radar/GSC, `frontend` làm UI sau khi API chốt.
+
+---
+
+## 4. Backlog chi tiết
+
+### Phase 0 — Foundation
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P0-01 | ✅ Chốt D1–D4, tạo ADR (xong 21/12/2026) | orchestrator | — | 4 ADR trong `docs/adr/` (stack, contributions, i18n, domain/hosting) | — |
+| P0-02 | Khởi tạo repo, pnpm, Next.js App Router, TS strict, Tailwind, ESLint/Prettier, alias `@/*` | orchestrator | backend | `pnpm dev` chạy; cấu trúc thư mục đúng `03-ARCHITECTURE.md` | P0-01 |
+| P0-03 | CI skeleton (lint, typecheck, unit test, build) + branch protection | qa | backend | CI xanh trên PR đầu tiên; cache pnpm | P0-02 |
+| P0-04 | Supabase project + local dev + Drizzle config + baseline migration + seed script rỗng | backend | — | `pnpm db:migrate` và `pnpm db:seed` chạy local; kết nối qua pooler | P0-01, P0-02 |
+| P0-05 | `.env.example`, validate env bằng Zod, chặn thiếu biến, noindex non-production | backend | seo | App fail-fast nếu thiếu env; preview luôn `noindex` | P0-02 |
+| P0-06 | Token v0 (CSS variables) + nạp 3 font + route `/lab` trống | brand | frontend | `/lab` hiển thị bảng màu/font cơ bản; không hard-code | P0-02 |
+| P0-07 | Đồng bộ tài liệu, cập nhật `AGENTS.md` (trạng thái + lệnh thật), tạo `docs/adr/` | orchestrator | tất cả | README/AGENTS khớp thực tế | P0-02..06 |
+
+**Gate 0:** repo sạch, CI xanh, app chạy local, DB migrate được, không có secret trong repo, tài liệu khớp.
+
+---
+
+### Phase 1 — Brand & Design System
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P1-01 | Token màu light/dark, semantic tokens, radius, spacing, shadow, z-index, motion | brand | frontend | `tokens.css`; test contrast tự động cho mọi cặp chữ/nền; AA pass | P0-06 |
+| P1-02 | Hệ typography: scale fluid, vai trò 3 font, fallback, kiểm tra dấu tiếng Việt | brand | frontend | Trang mẫu có đủ chữ hoa/dấu/nặng; không CLS khi font load | P0-06 |
+| P1-03 | Paper texture, washi tape, stamp, torn edge, grain overlay bằng CSS/SVG nhẹ | brand | frontend | Asset ≤ vài KB, không ảnh nền nặng; giảm opacity ở dark mode | P1-01 |
+| P1-04 | Wordmark "Matcha @ News", favicon, app icon, avatar social, OG logo | brand | — | SVG gốc + PNG export; favicon 16/32/180/512; wordmark dùng được trên nền sáng/tối | P1-01, P1-02 |
+| P1-05 | Hồ sơ linh vật Matchi: pose gốc, 8 biểu cảm, 6 scene (hero-peek, search-empty, lost-404, letter-newsletter, spilled-tea-500, sleep-footer) | brand | editorial | SVG gốc + bảng usage; đúng luật "không vào thân bài" | P1-01 |
+| P1-06 | Core UI kit: Button, IconButton, Link, Tag, Stamp, Input, Textarea, Select, Checkbox, Dialog, Sheet, Dropdown, Tabs, Toast, Tooltip, Skeleton, EmptyState | frontend | brand | Mọi state (default/hover/active/focus/disabled/error/loading); keyboard; Radix primitives | P1-01, P1-02 |
+| P1-07 | Editorial components: Masthead, Footer, ArticleCard (Feature/Sheet/Clipping/Note), TrendingList, SectionHeading, Breadcrumb, TOC, NewsletterForm, SearchDialog shell | frontend | brand | Responsive 360/768/1440; dark mode; dùng token | P1-06 |
+| P1-08 | Illustration kit cho 5 trụ cột: cover template + spot illustration + pattern | brand | — | 5 cover template dùng được với OG động; license tự tạo | P1-01, P1-04 |
+| P1-09 | `/lab` styleguide đầy đủ + visual QA checklist | frontend | qa, brand | `/lab` liệt kê token, component, mascot, motion; axe không lỗi serious; noindex | P1-03..08 |
+
+**Gate 1:** `/lab` là "nguồn thẩm mỹ" duy nhất; brand + orchestrator duyệt; không còn màu/font/shadow hard-code ngoài token.
+
+---
+
+### Phase 2 — Public Site & SEO Core
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P2-01 | Schema Phase 2: `profiles, posts, categories, tags, post_tags, media, post_revisions, seo_redirects, site_settings` + migration + RLS baseline + index | backend | — | Migration sạch; rollback được; seed tối thiểu | P0-04 |
+| P2-02 | Seed 12–20 bài mẫu (đủ 5 trụ cột, 3 định dạng), tác giả, category, tag, ảnh placeholder tự tạo | editorial | backend, brand | Seed idempotent; nội dung đánh dấu rõ là mẫu; không bịa nguồn | P2-01, P1-08 |
+| P2-03 | Renderer: Tiptap JSON → HTML an toàn (allowlist), trích TOC, reading time, excerpt, text search | backend | frontend | Unit test XSS (script, onerror, iframe lạ, javascript: URL) đều bị chặn | P2-01 |
+| P2-04 | Trang chủ: feature, "Đang được nhắc nhiều" (fallback biên tập), bài mới, chủ đề, Matcha chọn, newsletter | frontend | editorial | ISR; đúng art direction; LCP ảnh hero được tối ưu | P1-07, P2-01, P2-02 |
+| P2-05 | Trang bài viết: prose, drop cap, TOC sticky, progress, share, copy link, lưu local, nguồn, cập nhật, tác giả, bài liên quan | frontend | backend | Đọc mượt 360–1440; keyboard; không layout shift | P2-03, P1-07 |
+| P2-06 | Trang chủ đề, tag, tác giả + phân trang; luật index (category: cần mô tả + ≥ 2 bài; tag: cần mô tả + ≥ 3 bài; thiếu → noindex, follow) | frontend | seo, backend | Canonical đúng; phân trang self-canonical; breadcrumb | P2-04 |
+| P2-07 | Search: API + trang `/tim-kiem` + dialog ⌘K; không dấu vẫn ra kết quả | backend | frontend | Test "matcha"/"machta"? (typo nhẹ), "cong nghe" → "công nghệ"; debounce; cache | P2-01, P1-06 |
+| P2-08 | Trending shell: `/xu-huong` (24h/7d/30d) + rail trang chủ dùng dữ liệu biên tập/fallback; API sẵn sàng cho P4 | backend | frontend | UI đủ 3 tab; empty state có Matchi; chưa cần thuật toán thật | P2-04, P2-01 |
+| P2-09 | Trang tĩnh: Giới thiệu, Nguyên tắc biên tập, Liên hệ, Bản tin, 404, 500 | frontend | editorial | Nội dung có thể cập nhật từ DB/markdown nội bộ; 404 có Matchi | P1-05, P1-07 |
+| P2-10 | SEO core: metadata, canonical, robots, `@graph` JSON-LD, sitemap index (pages/posts/categories/authors/news), News sitemap, RSS, JSON Feed, `llms.txt` | seo | backend | Tất cả bài publish có mặt; bài draft/private không lọt; schema validate | P2-01, P2-05 |
+| P2-11 | OG image động (next/og) theo template bài/chủ đề/tác giả + fallback tĩnh + cache immutable | seo | frontend, brand | 1200×630; < 300KB; tiếng Việt hiển thị đúng; cache header đúng | P1-04, P1-08, P2-10 |
+| P2-12 | Tối ưu hiệu năng & a11y: font subset/preload, ảnh AVIF/WebP, texture nhẹ, skip link, focus, reduced motion | frontend | qa | Đạt ngân sách CWV/JS ở `03-ARCHITECTURE.md`; axe không lỗi serious | P2-04..09 |
+
+**Gate 2:** public site đầy đủ; mọi bài mẫu có metadata/JSON-LD/OG/sitemap/RSS; tìm kiếm không dấu hoạt động; Lighthouse mobile đạt ngưỡng; sẵn sàng đấu nối Studio.
+
+---
+
+### Phase 3 — Studio & Publishing
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P3-01 | Auth: magic link/OTP + Google; `profiles`, role `reader/contributor/author/editor/admin`; route guard; trang đăng nhập/đăng ký noindex | backend | frontend | E2E đăng nhập; không có route studio nào lọt khi chưa đăng nhập; không tự nâng quyền | P2-01 |
+| P3-02 | Studio shell: layout, sidebar, dashboard theo vai trò, thông báo | frontend | backend | Editor thấy đủ; contributor chỉ thấy mục được phép | P3-01, P1-06 |
+| P3-03 | Danh sách bài: filter theo status/category/author, tìm kiếm, phân trang, tạo bài mới | frontend | backend | URL state rõ ràng; không N+1 query | P3-02 |
+| P3-04 | Tiptap editor: heading, list, link, ảnh, quote, callout, code block, embed allowlist (YouTube/Vimeo privacy), table; autosave; preview | frontend | backend | Autosave debounce; không mất nội dung; paste sạch; ảnh từ media library | P3-02, P2-03 |
+| P3-05 | Media library: upload (giới hạn MIME/size), re-encode, alt/caption/credit bắt buộc khi chèn, thư viện chọn ảnh, chặn xoá ảnh đang dùng | backend | frontend | Upload ảnh 10MB bị từ chối đúng thông báo; SVG bị chặn; ảnh tự tối ưu | P3-01 |
+| P3-06 | SEO panel: title/meta/slug/canonical/OG preview, checklist, điểm sẵn sàng, đổi slug tự sinh redirect 301, schedule, noindex | seo | frontend, backend | Checklist phản ánh đúng dữ liệu bài; preview giống kết quả tìm kiếm; không cho publish nếu thiếu trường bắt buộc | P2-10, P3-04 |
+| P3-07 | Workflow: `draft → in_review → changes_requested → scheduled → published → archived`; revision; phản hồi biên tập; audit log | backend | frontend | Ma trận chuyển trạng thái hợp lệ; contributor không publish được; editor duyệt được | P3-04, P3-06 |
+| P3-08 | Cộng tác viên: form gửi đơn, hàng chờ duyệt, cấp role; feature flag `contributions.mode` (`off / invite_only / apply`) | backend | frontend, editorial | Bật/tắt không cần deploy; chống spam/rate limit; email thông báo | P3-01, P3-07 |
+| P3-09 | Publish hooks: revalidate tag/đường dẫn, IndexNow, RSS/sitemap refresh, cron đăng bài theo lịch + retry | backend | seo | Bài scheduled tự publish đúng giờ ± 5 phút; lỗi cron có log + retry; revalidate xác thực secret | P3-07, P2-10 |
+| P3-10 | Newsletter: form + double opt-in + unsubscribe + Resend template + danh sách subscriber trong studio | backend | frontend | Không gửi khi chưa xác nhận; link huỷ hoạt động; rate limit; không lộ danh sách email | P3-01, P2-09 |
+| P3-11 | Trang tài khoản: thông tin cá nhân, bio, link, đổi tên hiển thị; đổi slug author tạo redirect | frontend | backend | Tác giả sửa được hồ sơ; ảnh hưởng author page + `sameAs` | P3-01 |
+
+**Gate 3:** luồng E2E "owner viết → preview → publish" và "contributor gửi → editor yêu cầu sửa → contributor sửa → editor publish" chạy; không có đường vòng publish; upload an toàn; newsletter hoạt động.
+
+---
+
+### Phase 4 — Trending & SEO Cockpit
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P4-01 | Event API `/api/events`: `view`, `read_complete`, `share`, `newsletter_click`; dedupe, rate limit, bot filter, không lưu IP thô/PII | backend | seo | Spam 100 request cùng session chỉ tính 1; bot UA bị loại; payload sai bị từ chối | P2-05, P3-09 |
+| P4-02 | Tổng hợp giờ/ngày: `post_stats_hourly`, `post_stats_daily`; rollup cron; retention (raw dedupe key TTL, aggregate giữ 13 tháng) | backend | — | Tổng khớp giữa hourly → daily; rollup idempotent; timezone rõ ràng | P4-01 |
+| P4-03 | Scoring lib + cron: công thức trong `04-SEO-TRENDING.md`, percentile, recency decay, quality multiplier, cold-start fallback; lưu `trending_snapshots` | backend | seo, qa | Test vector cố định; kết quả tất định; top N ổn định giữa 2 lần chạy cùng dữ liệu | P4-02 |
+| P4-04 | UI Trending: 3 khung thời gian, lý do xếp hạng, "Biên tập chọn" tách riêng, số liệu cập nhật lần cuối, `ItemList` JSON-LD | frontend | seo | Không nhảy thứ hạng liên tục; accessible; có empty/small-data state | P4-03, P2-08 |
+| P4-05 | Search analytics: log truy vấn chuẩn hoá + zero-result, bảng xếp hạng từ khoá tìm kiếm nội bộ | backend | seo, frontend | Không lưu PII; hiển thị trong studio | P2-07 |
+| P4-06 | Trend Radar: Google Trends RSS VN + GSC rising queries + internal search + chấm điểm cơ hội + tạo brief nháp; **không auto-publish** | seo | backend, editorial, frontend | Cron idempotent; brief có nguồn cần kiểm chứng; nút "tạo draft" chỉ tạo draft | P4-05, P3-07 |
+| P4-07 | SEO Cockpit: GSC sync (query/page/country/device, 90 ngày), striking distance, CTR thấp, bài cũ cần refresh, IndexNow log, lỗi 404 | seo | backend, frontend | Sync incremental; cache; API lỗi không làm sập studio; số liệu khớp GSC | P3-09 |
+| P4-08 | Analytics tổng hợp (Plausible/Umami) + sự kiện tuỳ chỉnh + tài liệu đo lường | frontend | seo | Không cookie xâm phạm; script tải trễ; không ảnh hưởng CWV | P2-12 |
+
+**Gate 4:** trending minh bạch, chống spam, cập nhật theo giờ; Trend Radar tạo brief nháp có nguồn; SEO Cockpit hiển thị dữ liệu GSC thật; không có gì tự động publish.
+
+---
+
+### Phase 5 — QA, Launch & Growth
+
+| ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
+|---|---|---|---|---|---|
+| P5-01 | Unit + integration test cho module quan trọng: sanitizer, SEO builder, slug/redirect, scoring, permission matrix, newsletter | qa | tất cả | Coverage module quan trọng ≥ 80%; test chạy trong CI | P3, P4 |
+| P5-02 | Playwright E2E: đọc bài, tìm kiếm, xu hướng, lưu bài, đăng nhập, viết/gửi duyệt/publish, newsletter, 404 (desktop + mobile) | qa | frontend | 100% critical journeys pass trên CI | P3, P4 |
+| P5-03 | Accessibility audit: axe toàn site + kiểm tra bàn phím + trình đọc màn hình (VoiceOver/NVDA) + contrast + reduced motion | qa | frontend | 0 lỗi serious/critical; ghi chú các điểm chưa đạt | P2, P3, P4 |
+| P5-04 | Performance audit: Lighthouse CI (home/article/category/trending, mobile), bundle analyzer, kiểm tra ảnh/font/third-party | qa | frontend | Đạt ngân sách; ghi lại baseline | P2-12 |
+| P5-05 | Security review: headers/CSP, authz matrix, rate limit, upload, dependency audit, secret scan, backup/restore thử | backend | qa | 0 lỗ hổng critical/high; backup restore thử thành công | P3, P4 |
+| P5-06 | SEO launch audit: crawl toàn site, rich results test, sitemap/RSS validator, kiểm tra canonical/noindex, GSC + Bing verify, submit sitemap, IndexNow key | seo | qa | Checklist SEO 100% pass; không có URL rác bị index | P2-10, P3-09 |
+| P5-07 | Nội dung launch: 12–20 bài đã fact-check; 5 trang chủ đề có mô tả; Giới thiệu, Nguyên tắc biên tập, Chính sách bảo mật, Điều khoản, Liên hệ | editorial | orchestrator | Không còn `[CẦN KIỂM CHỨNG]`; mọi bài có nguồn/alt/credit | P2-02 |
+| P5-08 | Monitoring & runbook: uptime, error tracking, alert cron fail, backup schedule, rollback, xử lý sự cố | backend | orchestrator | Runbook trong `docs/runbook.md`; alert gửi email chủ dự án | P3-09, P4 |
+| P5-09 | Go/no-go review + launch | orchestrator | tất cả | Ký checklist launch; tag phiên bản; thông báo launch | P5-01..08 |
+
+**Gate 5 (Launch Gate):** xem mục 6.
+
+---
+
+## 5. Ước lượng & mốc bàn giao
+
+| Mốc | Nội dung bàn giao | Thời điểm gợi ý |
+|---|---|---|
+| **M0 — Blueprint** | Bộ tài liệu này + D1–D4 được chốt | Ngày 0 |
+| **M1 — Nền móng** | Repo + CI + DB + token v0 | Sau 1–2 ngày |
+| **M2 — Bộ nhận diện sống** | `/lab`, logo, Matchi, UI kit | Sau 3–5 ngày |
+| **M3 — Bản xem trước công khai** | Public site + 12–20 bài mẫu + SEO core (chưa có studio) | Sau 7–11 ngày |
+| **M4 — Studio hoàn chỉnh** | Viết, duyệt, lịch, media, newsletter, cộng tác viên | Sau 11–17 ngày |
+| **M5 — Trending & SEO Cockpit** | Bảng xếp hạng thật + Trend Radar + GSC | Sau 14–22 ngày |
+| **M6 — Launch** | QA, nội dung, GSC/Bing, go/no-go | Sau 16–26 ngày |
+
+> Nếu muốn launch sớm để bắt đầu tích luỹ SEO: có thể tách **M3 + một phần P3** thành "Soft Launch" (chỉ chủ dự án viết), rồi bổ sung cộng tác viên/Trend Radar sau 2–3 tuần. Quyết định này sẽ được chốt cùng D2.
+
+---
+
+## 6. Acceptance criteria MVP (Launch Gate)
+
+### Kỹ thuật & hiệu năng
+
+- [ ] CI xanh: lint, typecheck, unit/integration, build, E2E critical paths.
+- [ ] Không còn secret trong repo; preview/staging luôn `noindex`.
+- [ ] Trang chủ, bài viết, chủ đề, tìm kiếm, xu hướng đạt ngân sách CWV/JS trong `03-ARCHITECTURE.md` (Lighthouse mobile Performance ≥ 90, A11y/Best Practices/SEO ≥ 95; CWV lab đạt ngưỡng).
+- [ ] Không có lỗi console trên trang public; 404/500 đúng thiết kế.
+
+### Thiết kế & trải nghiệm
+
+- [ ] 100% trang public dùng token, không hard-code màu/font/shadow.
+- [ ] Kiểm tra 360 / 768 / 1024 / 1440px; Chrome, Safari, Firefox, Edge; iOS Safari + Android Chrome.
+- [ ] Dark mode "Quán đêm" đạt contrast; không nháy trắng khi tải.
+- [ ] Bàn phím dùng được toàn bộ; focus rõ; skip link; dialog bẫy focus; `prefers-reduced-motion` tôn trọng.
+- [ ] Matchi xuất hiện đúng chỗ, không che nội dung, không vào thân bài.
+
+### SEO & Trending
+
+- [ ] 100% bài publish có title, meta, canonical, OG, JSON-LD hợp lệ, trong sitemap + RSS.
+- [ ] `/studio`, `/dang-nhap`, `/dang-ky`, `/tim-kiem`, preview: `noindex`. Tag/category mỏng: `noindex, follow`.
+- [ ] Sitemap index + News sitemap + RSS + JSON Feed + `llms.txt` + robots.txt truy cập công khai, đúng nội dung.
+- [ ] GSC + Bing Webmaster đã verify; sitemap đã submit; IndexNow key hoạt động.
+- [ ] Trending 24h/7d/30d cập nhật theo giờ, có dedupe/bot filter, có giải thích; editorial picks tách riêng.
+- [ ] Ít nhất 5 bài "pillar/explainer" và 12–20 bài launch đã qua checklist SEO + fact-check.
+
+### Bảo mật & vận hành
+
+- [ ] Ma trận phân quyền được test: reader/contributor/author/editor/admin; contributor không thể publish/sửa bài người khác/xem dữ liệu nhạy cảm.
+- [ ] Rate limit hoạt động trên auth, search, newsletter, events, contributor form.
+- [ ] Upload chặn file lạ, giới hạn dung lượng, re-encode ảnh; không cho SVG người dùng.
+- [ ] Backup DB đã bật + đã thử restore; rollback deploy đã thử; cron fail có alert.
+- [ ] Trang Chính sách bảo mật, Điều khoản, Nguyên tắc biên tập, Liên hệ đã public.
+
+---
+
+## 7. Rủi ro & giảm thiểu
+
+| # | Rủi ro | Xác suất | Tác động | Giảm thiểu | Owner |
+|---|---|---|---|---|---|
+| R1 | "Siêu nghệ thuật" đội vốn thời gian, layout rối | Cao | Cao | Chốt token + component ở `/lab`; mỗi màn hình 1 điểm nhấn; review visual theo checklist | brand, orchestrator |
+| R2 | Thiếu nội dung/ảnh chất lượng lúc launch | Cao | Cao | Seed + brief từ sớm; ảnh minh hoạ tự tạo theo template; chốt 12 bài tối thiểu | editorial |
+| R3 | Hiệu ứng làm chậm trang, rớt CWV | Trung bình | Cao | Ngân sách hiệu năng trong CI; texture CSS/SVG nhẹ; hạn chế JS client; ảnh AVIF/WebP | frontend, qa |
+| R4 | Kỳ vọng SEO "top 1" không đạt trong ngắn hạn | Cao | Trung bình | Đặt KPI theo leading indicators; minh bạch cách đo; không hứa hạng; kiên trì 3–6 tháng | seo, orchestrator |
+| R5 | Cộng tác viên ngoài spam, nội dung kém, vi phạm bản quyền | Trung bình | Cao | Duyệt đơn + duyệt bài; giới hạn tần suất; checklist nguồn; có thể chuyển `invite_only` | editorial, backend |
+| R6 | XSS qua editor/embed/upload | Thấp | Rất cao | Allowlist HTML/embed; sanitize server; chặn SVG; CSP; test XSS bắt buộc | backend |
+| R7 | Google Search Console API lỗi/quota, làm sập studio | Trung bình | Trung bình | Cache + sync incremental; cockpit degrade riêng; không chặn publish | seo, backend |
+| R8 | Trending bị spam view hoặc dữ liệu ít gây nhiễu | Trung bình | Trung bình | Dedupe/rate limit/bot filter; ngưỡng view tối thiểu; fallback biên tập; công thức đơn giản, test được | backend, qa |
+| R9 | Cron đăng lịch/revalidate không chạy | Trung bình | Trung bình | Chọn nền tảng cron phù hợp gói; retry + alert; cơ chế fallback kiểm tra giờ publish khi request | backend |
+| R10 | Chi phí dịch vụ vượt dự kiến | Thấp | Trung bình | Free tier/ISR/cache; theo dõi usage; danh sách dịch vụ tuỳ chọn có thể tắt | orchestrator |
+| R11 | Lỗi hiển thị dấu tiếng Việt ở font/OG image | Trung bình | Trung bình | Chỉ dùng font đã kiểm tra Vietnamese subset; test ảnh OG với chuỗi dấu dài | brand, seo |
+| R12 | Bản quyền ảnh/trích dẫn | Trung bình | Cao | Chỉ dùng ảnh tự tạo/có giấy phép; lưu credit; trích dẫn ngắn + link nguồn | editorial |
+
+---
+
+## 8. Launch checklist (rút gọn — bản đầy đủ ở `docs/runbook.md` khi triển khai)
+
+**Hạ tầng**
+- [ ] Domain + DNS + HTTPS + redirect `www`/non-`www` thống nhất.
+- [ ] Biến môi trường production đủ; không có biến dev trong production.
+- [ ] Cron (publish, trending, GSC sync) hoạt động; alert khi lỗi.
+- [ ] Backup DB + thử restore; rollback deploy đã thử.
+- [ ] Error monitoring + uptime check.
+
+**SEO**
+- [ ] `robots.txt` đúng; sitemap index + news sitemap + RSS + JSON Feed + `llms.txt` trả 200.
+- [ ] GSC + Bing verify; submit sitemap; kiểm tra URL Inspection cho 3–5 bài chủ lực.
+- [ ] Rich Results Test pass cho Article/NewsArticle, Breadcrumb, Organization, WebSite.
+- [ ] OG image debugger (Facebook/Z) hiển thị đúng; Twitter Card validator.
+- [ ] Không có trang mỏng/rác bị index; 404 trả đúng 404; slug cũ 301.
+- [ ] IndexNow key file công khai; test ping thành công.
+
+**Nội dung**
+- [ ] 12–20 bài đã fact-check, đủ nguồn, alt text, credit ảnh.
+- [ ] Giới thiệu, Nguyên tắc biên tập, Chính sách bảo mật, Điều khoản, Liên hệ.
+- [ ] Author page đầy đủ bio + ảnh + link; Organization `sameAs`.
+- [ ] Newsletter double opt-in được test thật; email không vào spam.
+
+**Trải nghiệm**
+- [ ] Kiểm tra thiết bị thật (iOS/Android), dark mode, reduced motion, keyboard, screen reader.
+- [ ] Lighthouse CI đạt ngân sách; không lỗi console.
+- [ ] 404/500/offline có Matchi và đường quay lại.
+
+**Go/No-go**
+- [ ] Không còn bug critical/high.
+- [ ] Chủ dự án ký duyệt nội dung + thương hiệu.
+- [ ] Có người trực theo dõi lỗi trong 48 giờ đầu sau launch.
+
+---
+
+## 9. Growth backlog (sau launch — chưa lên lịch)
+
+| ID | Hạng mục | Giá trị | Ghi chú |
+|---|---|---|---|
+| G-01 | Bình luận (Giscus hoặc tự xây có kiểm duyệt) | Tăng tương tác, tín hiệu cộng đồng | Cân nhắc moderation + chống spam |
+| G-02 | Bản tiếng Anh chọn lọc (`/en`) | Mở rộng khán giả, backlink quốc tế | Dùng `hreflang`, chỉ dịch bài chất lượng |
+| G-03 | Newsletter nâng cao: archive công khai, segmentation, automation | Giữ chân, tăng quay lại | Tuân thủ consent |
+| G-04 | Reading list đồng bộ tài khoản | Người đọc quay lại | Cần auth cho reader |
+| G-05 | Series / collection / chuyên mục dài kỳ | Tăng chiều sâu, internal link | Schema `ItemList`/`CreativeWorkSeries` |
+| G-06 | Audio đọc bài + podcast mini | Tiếp cận người nghe | Disclosure giọng AI, text alternative |
+| G-07 | Nhắc làm mới nội dung theo chu kỳ (content decay) | Giữ thứ hạng | Dựa trên GSC + trend |
+| G-08 | Thử nghiệm tiêu đề/OG (A/B có kiểm soát) | Tăng CTR | Không gây nhầm lẫn/clickbait |
+| G-09 | Chương trình cộng tác viên có nhuận bút | Mở rộng sản lượng | Quy trình hợp đồng, biên tập |
+| G-10 | Sự kiện/offline nhỏ "Đọc matcha cuối tuần" | Cộng đồng thương hiệu | Không ảnh hưởng roadmap kỹ thuật |
+
+---
+
+## 10. Nhật ký thay đổi kế hoạch
+
+| Ngày | Thay đổi | Người cập nhật |
+|---|---|---|
+| 21/12/2026 | Tạo bản 0.1: định hướng, backlog 6 phase, ước lượng, rủi ro, launch checklist | orchestrator |
+| 21/12/2026 | Bản 0.2: chốt D1–D4 (Next.js + Supabase + Vercel; `contributions.mode = apply`; tiếng Việt trước; placeholder domain), tạo ADR-0001..0004; đồng bộ luật index category/tag, mốc D4 = trước launch | orchestrator |

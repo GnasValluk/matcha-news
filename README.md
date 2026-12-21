@@ -1,0 +1,95 @@
+# Matcha @ News
+
+> **Tin tức ủ chậm. Góc nhìn chín kỹ.**
+> Một tạp chí số ấm như tờ giấy washi, tinh tế như một chén matcha, và sắc như một góc nhìn được viết tử tế.
+
+**Trạng thái:** Phase 0 — Blueprint đã chốt D1–D4 (21/12/2026). Chưa scaffold code, chưa cài dependency; chờ lệnh bắt đầu triển khai.
+**Tên dự án:** Matcha @ News
+**Ngôn ngữ:** Tiếng Việt trước (EN là phase sau)
+**Thư mục:** `D:\codespace\Matcha&News`
+
+---
+
+## 1. Tóm tắt định hướng
+
+**Matcha @ News** là một blog/tạp chí cá nhân mở rộng cho cộng tác viên bên ngoài:
+
+- **Chủ dự án** toàn quyền: viết, biên tập, xuất bản, cấu hình SEO, theo dõi xu hướng.
+- **Người ngoài** có thể đọc công khai; nếu được bật, có thể đăng ký tài khoản → gửi đơn làm cộng tác viên → viết bản nháp → gửi biên tập duyệt → xuất bản sau khi được duyệt. **Mặc định chỉ biên tập viên (editor/admin) hoặc người được admin cấp quyền `author` mới được tự xuất bản.**
+- **Phong cách:** paper, cozy, washi tape, giấy ngà, mực xanh rêu, matcha; linh vật **Matchi** dễ thương nhưng tiết chế, đặt trong một hệ thống thiết kế biên tập (editorial design) nghiêm túc và giàu tính nghệ thuật.
+- **SEO & Trending:** tối ưu kỹ thuật tối đa (SSG/ISR, structured data, sitemap, News sitemap, RSS, OG động, Core Web Vitals), quy trình nội dung E-E-A-T, bảng xếp hạng xu hướng minh bạch và "Trend Radar" cho biên tập. Không hứa hẹn top 1; xây hệ thống để tối đa xác suất được tìm thấy, được chọn và được đọc.
+
+### Câu chuyện thương hiệu
+
+Một **quán matcha nhỏ nằm trong hiệu sách cũ**: có mùi giấy, tiếng thìa khuấy, một tờ tạp chí gấp gọn trên bàn, và một sinh vật nhỏ tên Matchi đang ngồi đọc cùng bạn. Mỗi bài viết là một "trang giấy" được ủ kỹ: đủ chậm để tử tế, đủ nhanh khi thời cuộc cần.
+
+### Trụ cột nội dung
+
+| Trụ cột | Vai trò | Ví dụ định dạng |
+|---|---|---|
+| Thời cuộc | Giải thích điều đang xảy ra, bắt trend có trách nhiệm | Tin ngắn 3 phút, Explainer, Matcha Radar |
+| Văn hoá – Nghệ thuật | Chiều sâu cảm xúc, thẩm mỹ, góc nhìn bản địa | Phóng sự, bình luận, chân dung |
+| Công nghệ | Công nghệ với con người, không phải thông cáo báo chí | Explainer, trải nghiệm, đánh giá |
+| Đời sống | Những điều nhỏ làm ngày dễ sống hơn | Tản văn, hướng dẫn, danh sách có chiều sâu |
+| Góc nhìn | Quan điểm cá nhân, có luận cứ, có nguồn | Opinion, lá thư biên tập |
+
+---
+
+## 2. Bản đồ tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md) | Tầm nhìn, khán giả, cá tính thương hiệu, phạm vi MVP, giả định & quyết định cần chốt |
+| [docs/01-PLAN.md](docs/01-PLAN.md) | Lộ trình 6 phase, backlog chi tiết, tiêu chí nghiệm thu, rủi ro, launch checklist |
+| [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md) | Art direction, màu, font, grid, paper texture, bộ component, linh vật Matchi, motion, accessibility |
+| [docs/03-ARCHITECTURE.md](docs/03-ARCHITECTURE.md) | Tech stack, sơ đồ hệ thống, routes, data model, auth/roles, editor, search, hạ tầng & bảo mật |
+| [docs/04-SEO-TRENDING.md](docs/04-SEO-TRENDING.md) | Chiến lược SEO, schema, sitemap/feed, Google News/Discover, Trend Radar, thuật toán trending, SEO Cockpit, KPI |
+| [docs/05-AGENTS.md](docs/05-AGENTS.md) | Đội hình AI agent, phân quyền, handoff, prompt template, guardrails |
+| [docs/adr/](docs/adr/README.md) | Nhật ký quyết định kiến trúc — ADR-0001..0004 đã được chốt |
+| [AGENTS.md](AGENTS.md) | Hợp đồng làm việc ngắn gọn dành cho mọi coding agent |
+
+---
+
+## 3. Stack đã chốt (ADR-0001..0004)
+
+- **D1 — Stack & deploy:** Next.js + Supabase + Drizzle + Vercel.
+- **D2 — Người ngoài:** đăng ký công khai → gửi đơn cộng tác → editor duyệt → `contributor` gửi bài → editor duyệt/publish (`contributions.mode = apply`).
+- **D3 — Ngôn ngữ:** tiếng Việt trước, URL không prefix, kiến trúc sẵn sàng cho `/en`.
+- **D4 — Domain & tài khoản:** dùng placeholder `NEXT_PUBLIC_SITE_URL`; tạo Supabase/Vercel/Resend/Upstash ở Phase 0; mua domain trước launch.
+
+| Lớp | Lựa chọn | Lý do ngắn gọn |
+|---|---|---|
+| Framework | **Next.js (App Router) + React + TypeScript strict** | SSG/ISR tốt cho SEO, metadata API mạnh, hệ sinh thái lớn, dễ chia việc cho agent |
+| Giao diện | **Tailwind CSS + CSS variables + Radix Primitives**, component tự thiết kế | Kiểm soát hoàn toàn thẩm mỹ, accessibility chuẩn, không bị "giao diện template" |
+| Dữ liệu & Auth | **Supabase** (Postgres, Auth, Storage) + **Drizzle ORM** | Một dịch vụ gọn cho DB/Auth/Media, vẫn truy vấn bằng SQL/TypeScript rõ ràng |
+| Nội dung | **Tiptap** (lưu JSONB + render HTML đã sanitize) | Editor đẹp cho chủ dự án; người ngoài không bao giờ chạy MDX/code tùy ý |
+| Tìm kiếm | Postgres FTS + `unaccent`/`pg_trgm` (nâng cấp Meilisearch/Typesense khi cần) | Không phụ thuộc dịch vụ ngoài ở MVP; tìm tiếng Việt không dấu |
+| Cache/Rate limit | **Upstash Redis** (tuỳ chọn nhưng khuyến nghị) | Dedupe view, rate limit, bộ đếm trending |
+| Email | **Resend + React Email** | Newsletter double opt-in, email giao dịch |
+| Analytics | First-party events + **Plausible/Umami** (privacy-first) + Google Search Console | Không cookie xâm phạm, dữ liệu trending thuộc về mình |
+| Deploy | **Vercel** + Supabase + Cloudflare DNS | ISR, image optimization, cron, preview deployment |
+
+> Chi tiết và phương án thay thế: [docs/03-ARCHITECTURE.md](docs/03-ARCHITECTURE.md).
+
+---
+
+## 4. Điểm nhấn thẩm mỹ
+
+- **Bảng màu:** giấy washi `#F7F2E7`, mực xanh rêu `#1F2A22`, matcha `#36573F → #A9C293`, hojicha `#8A5A3C`, persimmon `#B14A38` (con dấu), kinako `#EFE0C2`. Dark mode "Quán đêm": `#15201A`.
+- **Typography:** **Fraunces** (tiêu đề, display), **Newsreader** (thân bài), **Be Vietnam Pro** (UI, nhãn). Cả ba đã được kiểm tra có Vietnamese subset.
+- **Chất liệu:** nhiễu giấy SVG nhẹ, mép giấy xé, washi tape, con dấu đỏ son, số kỳ báo, folio ở lề, drop cap, pull quote, ghi chú bên lề. Tất cả có kỷ luật: mỗi khung hình tối đa 1–2 chi tiết "scrapbook", không lòe loẹt.
+- **Linh vật Matchi:** một viên mochi matcha nhỏ với mầm trà trên đầu và dấu `@` thêu trên tạp dề. Xuất hiện ở hero, trạng thái trống, 404, 500, newsletter, lỗi mạng, footer — **không chen vào thân bài**.
+- **Chuyển động:** nhẹ, chậm, có mục đích (steam 6–8s, hover lift 150–240ms), tôn trọng `prefers-reduced-motion`.
+
+Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
+
+---
+
+## 5. Bước tiếp theo
+
+1. ~~Chủ dự án chốt 4 quyết định D1–D4~~ → **Đã chốt ngày 21/12/2026**, ghi tại [docs/adr/](docs/adr/README.md).
+2. **Chờ lệnh bắt đầu Phase 0:** scaffold repo, Next.js, Supabase, Drizzle, CI, token v0, `.env.example`.
+3. Phase 1 (Brand & Design System) chạy song song với P2-01 (schema + seed skeleton) sau khi có "hợp đồng" token + schema.
+4. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án, tài khoản dịch vụ (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
+
+> Chưa có mã nguồn nào được tạo trong bước này — đúng theo yêu cầu "đề ra phương hướng và note plan, agent trước".

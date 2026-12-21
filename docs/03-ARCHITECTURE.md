@@ -1,0 +1,641 @@
+# 03 — Kiến trúc hệ thống
+
+**Dự án:** Matcha @ News
+**Phiên bản:** 0.2 — Kiến trúc đã chốt D1–D4 ngày 21/12/2026
+**Cập nhật:** 21/12/2026
+
+---
+
+## 1. Nguyên tắc kiến trúc
+
+1. **Content-first, SEO-first, nhưng không over-engineer.** Một ứng dụng Next.js duy nhất (không monorepo) + Postgres/Supabase; chỉ thêm dịch vụ khi có lý do rõ ràng.
+2. **Server mặc định.** Server Components, truy vấn DB trực tiếp ở server, ít JavaScript client. Client component chỉ cho nơi cần tương tác.
+3. **Nội dung là dữ liệu có cấu trúc, không phải code.** Tiptap JSON + HTML đã sanitize; không render MDX/HTML thô từ người dùng.
+4. **Mọi thứ publish được đều có thể được tìm thấy.** Publish/update kích hoạt revalidate, sitemap, RSS, IndexNow, OG image một cách nhất quán.
+5. **Đo lường được và giải thích được.** Trending, SEO cockpit, event tracking đều có công thức và test; không "hộp đen".
+6. **An toàn theo chiều sâu.** Phân quyền server-side + RLS + validate + rate limit + CSP + audit log.
+7. **Thay thế được.** Search, analytics, email, trending buffer đều nằm sau interface/adapter để đổi nhà cung cấp không viết lại toàn bộ.
+
+---
+
+## 2. Tech stack đề xuất
+
+| Lớp | Lựa chọn | Phương án thay thế | Lý do |
+|---|---|---|---|
+| Ngôn ngữ | **TypeScript strict** | — | An toàn kiểu cho schema, SEO builder, scoring |
+| Framework | **Next.js (App Router, bản stable mới nhất khi scaffold) + React** | Astro + islands; Nuxt; SvelteKit | SSG/ISR + Server Actions + Metadata API + OG động + hệ sinh thái lớn |
+| Styling | **Tailwind CSS (v4+) + CSS variables + Radix Primitives** | CSS Modules + Radix | Token nhất quán, accessibility chuẩn, không bị giao diện template |
+| Database | **Postgres (Supabase)** | Neon; self-host Postgres | FTS tiếng Việt, JSONB, quan hệ, RLS, gói free/khởi đầu tốt |
+| ORM / migration | **Drizzle ORM + drizzle-kit** | Prisma; SQL thuần | SQL-like, type-safe, migration rõ ràng, nhẹ |
+| Auth | **Supabase Auth** (magic link/OTP + Google OAuth) + `@supabase/ssr` | Auth.js; Better Auth | Có sẵn email/OAuth, cookie SSR, bảo mật nền tảng |
+| Lưu trữ ảnh | **Supabase Storage** (bucket public cho media đã tối ưu) | Cloudflare R2; UploadThing | Cùng hệ sinh thái, phân quyền upload qua server |
+| Editor | **Tiptap** (bản stable mới nhất) | Lexical; Plate | JSON có cấu trúc, extension phong phú, UX tốt, dễ sanitize khi render |
+| Tìm kiếm | **Postgres FTS (`simple` + normalized) + `pg_trgm`** | Meilisearch; Typesense; Algolia | Không thêm dịch vụ ở MVP; đủ tốt cho vài nghìn bài; có adapter nâng cấp |
+| Cache / dedupe / rate limit | **Upstash Redis** (khuyến nghị; fallback Postgres cho dedupe) | Postgres-only | Serverless-friendly, TTL, đếm nguyên tử |
+| Email | **Resend + React Email** | Postmark; Loops | Template bằng React, double opt-in, log giao dịch |
+| Analytics | First-party events + **Plausible hoặc Umami** (privacy-first) + **Google Search Console** + Bing Webmaster | Vercel Analytics; PostHog | Không cookie xâm phạm; GSC là nguồn dữ liệu tìm kiếm chính |
+| Deploy | **Vercel** + Supabase + Cloudflare DNS | Cloudflare Workers/Pages; VPS | ISR, image optimization, preview, cron |
+| Test / chất lượng | **Vitest + Testing Library + Playwright + axe + Lighthouse CI** | Jest | Nhanh, hợp Next.js, kiểm tra được CWV/a11y |
+| Package manager | **pnpm** | npm | Nhanh, tiết kiệm đĩa, workspace-ready |
+
+**Nguyên tắc phiên bản:** khi scaffold, cài bản stable mới nhất của các gói trên và khoá version trong lockfile; không dùng bản canary/beta cho production. Ghi lại version thực tế vào ADR-0001.
+
+### Phương án thay thế nếu chủ dự án muốn
+
+- **Astro + Sanity:** cực nhanh cho nội dung tĩnh, nhưng studio/auth/trending phức tạp hơn khi tự xây; phù hợp nếu muốn dùng CMS ngoài.
+- **Nuxt + Directus / Strapi:** tốt nếu đội quen Vue; hệ sinh thái SEO/OG động kém thuận tiện hơn Next.js một chút.
+- **Self-host (VPS + Docker):** kiểm soát chi phí, nhưng phải tự lo CI/CD, backup, image optimization, cron, TLS — không khuyến nghị cho MVP.
+
+---
+
+## 3. Sơ đồ hệ thống
+
+```
+┌──────────────────────────── Trình duyệt ─────────────────────────────┐
+│  Độc giả (public)          Cộng tác viên / Biên tập viên (studio)     │
+│  · Trang chủ, bài viết     · Auth (magic link / Google)              │
+│  · Tìm kiếm ⌘K             · Tiptap editor, media, SEO panel          │
+│  · Trending, lưu bài       · Trend Radar, SEO Cockpit                 │
+│  · Event beacon (ẩn danh)                                             │
+└───────────────┬───────────────────────────────┬──────────────────────┘
+                │ HTTPS (HTML, RSC, API)        │
+                ▼                               ▼
+┌──────────────────────────── Vercel / Next.js ─────────────────────────┐
+│  App Router (RSC)                                                    │
+│  ├─ Public pages: SSG/ISR + tag-based revalidation                   │
+│  ├─ Studio (/studio): dynamic, auth guard, noindex                   │
+│  ├─ Route Handlers: /api/search, /api/events, /api/newsletter,       │
+│  │                  /api/revalidate, /api/cron/[job], /api/og       │
+│  └─ SEO routes: sitemap index, news sitemap, RSS, JSON Feed, robots, │
+│                 llms.txt                                             │
+│  Cron (Vercel Cron hoặc GitHub Actions) → /api/cron/* (secret)       │
+└───────┬───────────────────────┬───────────────────────┬──────────────┘
+        │ Drizzle (pooled)      │ Supabase SDK          │ HTTP
+        ▼                       ▼                       ▼
+┌──────────────────┐   ┌──────────────────┐   ┌────────────────────────┐
+│ Supabase Postgres│   │ Supabase Auth    │   │ Upstash Redis          │
+│ · content        │   │ Supabase Storage │   │ · dedupe view          │
+│ · revisions      │   └──────────────────┘   │ · rate limit           │
+│ · stats/trending │                          │ · đếm event tạm        │
+│ · GSC cache      │                          └────────────────────────┘
+└────────┬─────────┘
+         │
+         ▼
+┌──────────────────────── Dịch vụ ngoài ────────────────────────────────┐
+│ Resend (email) · Google Search Console API · Google Trends RSS (VN)   │
+│ IndexNow (Bing/Yandex/Naver/Seznam) · Plausible/Umami · Sentry (tùy chọn) │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 4. Cấu trúc thư mục dự kiến
+
+```
+matcha-news/
+├─ AGENTS.md
+├─ README.md
+├─ docs/
+│  ├─ 00-PROJECT-BRIEF.md ... 05-AGENTS.md
+│  ├─ adr/                       # quyết định kiến trúc (ADR)
+│  └─ runbook.md                 # vận hành, sự cố, rollback (Phase 5)
+├─ public/
+│  ├─ mascot/                    # SVG/PNG linh vật
+│  ├─ images/                    # ảnh tĩnh, cover mẫu
+│  ├─ fonts/                     # font tĩnh cho OG (nếu cần)
+│  └─ <indexnow-key>.txt
+├─ src/
+│  ├─ app/
+│  │  ├─ (public)/               # route group công khai
+│  │  │  ├─ page.tsx
+│  │  │  ├─ bai-viet/[slug]/page.tsx + opengraph-image.tsx
+│  │  │  ├─ chu-de/[slug]/page.tsx
+│  │  │  ├─ tag/[slug]/page.tsx
+│  │  │  ├─ tac-gia/[slug]/page.tsx
+│  │  │  ├─ xu-huong/page.tsx
+│  │  │  ├─ tim-kiem/page.tsx
+│  │  │  ├─ gioi-thieu/page.tsx
+│  │  │  ├─ nguyen-tac-bien-tap/page.tsx
+│  │  │  ├─ lien-he/page.tsx
+│  │  │  └─ ban-tin/page.tsx
+│  │  ├─ (auth)/dang-nhap, dang-ky
+│  │  ├─ studio/                 # CMS (noindex, dynamic)
+│  │  │  ├─ layout.tsx, page.tsx
+│  │  │  ├─ posts/, posts/new, posts/[id]
+│  │  │  ├─ media/, contributions/, trends/, seo/, newsletter/, settings/
+│  │  ├─ api/
+│  │  │  ├─ search/route.ts
+│  │  │  ├─ events/route.ts
+│  │  │  ├─ newsletter/route.ts (+ confirm, unsubscribe)
+│  │  │  ├─ revalidate/route.ts
+│  │  │  └─ cron/[job]/route.ts
+│  │  ├─ rss.xml/route.ts
+│  │  ├─ feed.json/route.ts
+│  │  ├─ sitemap.xml/route.ts
+│  │  ├─ sitemaps/[name]/route.ts
+│  │  ├─ news-sitemap.xml/route.ts
+│  │  ├─ robots.ts
+│  │  ├─ llms.txt/route.ts
+│  │  ├─ lab/page.tsx            # styleguide (noindex)
+│  │  ├─ not-found.tsx, error.tsx, global-error.tsx
+│  │  ├─ layout.tsx, globals.css
+│  │  └─ [...slug]/page.tsx      # fallback tra redirect 301 rồi notFound
+│  ├─ components/{ui,editorial,article,mascot,seo,studio}/
+│  ├─ features/
+│  │  ├─ posts/ taxonomy/ search/ trending/ newsletter/
+│  │  ├─ contributions/ seo/ analytics/ auth/ media/
+│  ├─ db/
+│  │  ├─ schema.ts, index.ts
+│  │  ├─ queries/ (posts, taxonomy, stats, gsc, settings)
+│  │  └─ seed.ts
+│  ├─ lib/
+│  │  ├─ auth/ (server client, guards, permissions)
+│  │  ├─ seo/ (metadata, jsonld, sitemap, feeds, indexnow, gsc)
+│  │  ├─ trending/ (score.ts — seo sở hữu; aggregate/snapshots — backend)
+│  │  ├─ editor/ (tiptap config, render, sanitize, extract)
+│  │  ├─ search/ (normalize, provider)
+│  │  ├─ analytics/ (events, providers)
+│  │  ├─ email/ (resend, templates)
+│  │  ├─ date.ts, slug.ts, reading-time.ts, rate-limit.ts, env.ts, utils.ts
+│  ├─ styles/{tokens.css, base.css, prose.css, paper.css}
+│  └─ content/seed/               # markdown/JSON mẫu chuyển thành bài seed
+├─ drizzle/                       # migrations + meta
+├─ tests/{unit,integration,e2e}/
+├─ .env.example
+├─ next.config.ts, tailwind config, eslint, prettier, vitest, playwright
+└─ package.json
+```
+
+> Đây là cấu trúc đích; agent nào tạo thư mục mới ngoài danh sách này phải ghi rõ trong handoff.
+
+---
+
+## 5. Routes, rendering & caching
+
+### 5.1. Public routes
+
+| Route | Nội dung | Rendering / cache | Index |
+|---|---|---|---|
+| `/` | Trang chủ: feature, trending top 5, bài mới, chủ đề, Matcha chọn, newsletter | ISR + tag `home`, `posts`, `trending`; fallback revalidate 300s | Index |
+| `/bai-viet/[slug]` | Bài viết | SSG cho bài published + ISR; tag `post:{id}`, `posts`, `sitemap`; on-demand revalidate khi publish/update | Index |
+| `/chu-de/[slug]` | Trang chủ đề + danh sách bài, phân trang `?page=` | ISR 300s; tag `category:{slug}` | Index khi có mô tả riêng và ≥ 2 bài published; chưa đủ → `noindex, follow` |
+| `/tag/[slug]` | Danh sách theo tag | ISR 300s | Chỉ index khi ≥ 3 bài published **và** có mô tả riêng; ngược lại `noindex, follow` |
+| `/tac-gia/[slug]` | Hồ sơ tác giả + bài viết | ISR 300s; tag `author:{slug}` | Index (ProfilePage) |
+| `/xu-huong` | Trending 24h/7d/30d + giải thích + biên tập chọn | ISR 600s; tag `trending` | Index (CollectionPage/ItemList) |
+| `/tim-kiem` | Tìm kiếm đầy đủ (`?q=&category=`) | Dynamic, cache kết quả 60s phía API | **`noindex, follow`** |
+| `/gioi-thieu`, `/nguyen-tac-bien-tap`, `/lien-he`, `/ban-tin` | Trang tĩnh/nội dung biên tập | ISR 3600s hoặc static | Index |
+| `/lab` | Styleguide nội bộ | Chỉ bật ngoài production hoặc yêu cầu đăng nhập | **`noindex, nofollow`** |
+| `/dang-nhap`, `/dang-ky` | Auth | Dynamic | **`noindex, nofollow`** |
+| `/studio/*` | CMS | Dynamic, `no-store`, auth guard | **`noindex, nofollow`** |
+
+- **Chi tiết bài viết:** dùng `generateStaticParams` cho các bài published phổ biến (hoặc toàn bộ nếu < 1000 bài) + `dynamicParams = true` để bài mới vẫn SSR/ISR được; `notFound()` nếu không tồn tại/không public.
+- **Revalidate:** sau khi publish/update/delete, gọi nội bộ `revalidateTag('posts')`, `revalidateTag('post:{id}')`, `revalidatePath('/bai-viet/{slug}')`, `revalidateTag('sitemap')`, `revalidateTag('feed')`; với trang chủ thêm `revalidateTag('home')`.
+- **Chống cache dữ liệu nháp:** mọi truy vấn public lọc `status = 'published' AND visibility = 'public' AND published_at <= now()`; preview dùng route riêng có token, `noindex`, không cache.
+- **Giờ đăng bài:** lưu UTC; hiển thị `Asia/Ho_Chi_Minh`; `published_at` là thời điểm publish thực tế (với bài scheduled = `scheduled_for`).
+
+### 5.2. SEO routes
+
+| Route | Nội dung | Cache |
+|---|---|---|
+| `/sitemap.xml` | Sitemap index trỏ tới các sitemap con | 300s, revalidate tag `sitemap` |
+| `/sitemaps/pages.xml` | Trang tĩnh quan trọng | 300s |
+| `/sitemaps/posts.xml` | Tất cả bài published public (kèm `lastmod` = `content_updated_at`) | 300s |
+| `/sitemaps/categories.xml`, `/sitemaps/authors.xml` | Chủ đề, tác giả có bài | 300s |
+| `/sitemaps/news.xml` | **News sitemap**: bài publish trong 48 giờ qua, tối đa 1.000 URL | 300s |
+| `/news-sitemap.xml` | Alias công khai trỏ cùng nội dung news (nếu cần cho công cụ) | 300s |
+| `/rss.xml` | RSS 2.0, 50 bài mới nhất (full content hoặc excerpt — chốt ở Phase 2, mặc định full content + link canonical) | 300s |
+| `/feed.json` | JSON Feed 1.1 | 300s |
+| `/robots.txt` | Allow public; disallow `/studio`, `/api`, `/tim-kiem`, `/dang-nhap`, `/dang-ky`; trỏ sitemap index; khai báo AI crawler rõ ràng | static |
+| `/llms.txt` | Tóm tắt site + link trụ cột/bài tiêu biểu (không phải yếu tố xếp hạng, chỉ hỗ trợ AI đọc đúng) | 3600s |
+
+### 5.3. API routes
+
+| Route | Method | Mục đích | Bảo vệ |
+|---|---|---|---|
+| `/api/search` | GET | Tìm kiếm (q, category, limit, cursor) | Rate limit theo IP hash; validate Zod |
+| `/api/events` | POST | Ghi nhận event ẩn danh cho trending | Rate limit; validate; chỉ bài published; dedupe |
+| `/api/newsletter` | POST | Đăng ký nhận bản tin (gửi email xác nhận) | Honeypot + rate limit + double opt-in |
+| `/api/newsletter/confirm` | GET | Xác nhận email | Token một lần, hết hạn |
+| `/api/newsletter/unsubscribe` | GET/POST | Huỷ nhận | Token ký, không cần đăng nhập |
+| `/api/revalidate` | POST | Revalidate tag/path nội bộ (gọi từ publish hooks) | `REVALIDATE_SECRET` + origin check |
+| `/api/cron/[job]` | GET/POST | `publish-scheduled`, `trending-hourly`, `rollup-daily`, `gsc-sync`, `trend-radar`, `cleanup` | `CRON_SECRET` (header `Authorization: Bearer ...`) |
+| `/api/og/...` (hoặc `opengraph-image.tsx`) | GET | Render OG image động | Public, cache immutable |
+
+> Mọi response lỗi dùng cấu trúc `{ error: { code, message } }`; không lộ stack trace/chi tiết DB ra client.
+
+---
+
+## 6. Data model
+
+### 6.1. Enum
+
+```
+user_role:              reader | contributor | author | editor | admin
+post_status:            draft | in_review | changes_requested | scheduled | published | archived
+post_visibility:        public | unlisted | private
+article_type:           news | explainer | feature | opinion | radar | evergreen
+trending_window:        24h | 7d | 30d
+contribution_status:    pending | approved | rejected | withdrawn
+subscriber_status:      pending | confirmed | unsubscribed | bounced
+media_status:           active | archived
+redirect_status:        301 | 308
+```
+
+### 6.2. Bảng Phase 2 (core content)
+
+**`profiles`** — hồ sơ người dùng, 1-1 với `auth.users`
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `id` | uuid PK | FK → `auth.users(id)` on delete cascade |
+| `username` | text unique | handle nội bộ |
+| `display_name` | text | Tên hiển thị |
+| `slug` | text unique | ASCII kebab-case cho `/tac-gia/[slug]` |
+| `avatar_media_id` | uuid null | FK `media.id` |
+| `bio` | text null | Bio ngắn |
+| `role` | `user_role` default `reader` | Chỉ admin/server được đổi |
+| `social_links` | jsonb default `{}` | `{ facebook, x, linkedin, website, threads, ... }` |
+| `expertise` | text[] default `{}` | Lĩnh vực phụ trách |
+| `created_at`, `updated_at` | timestamptz | UTC |
+
+**`posts`**
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| `id` | uuid PK | `gen_random_uuid()` |
+| `slug` | text unique | ASCII kebab-case; đổi sau publish phải tạo redirect |
+| `title`, `dek`, `excerpt` | text | `dek` = đoạn dưới H1; `excerpt` = meta/summary |
+| `content_json` | jsonb | Tiptap JSON (nguồn chính) |
+| `content_html` | text | HTML đã render + sanitize (nguồn đọc/feed) |
+| `content_text` | text | Plain text cho search/reading time |
+| `toc` | jsonb default `[]` | `[{ id, text, level }]` trích từ heading |
+| `reading_minutes` | smallint | Tính từ `content_text` |
+| `article_type` | `article_type` default `explainer` | Chọn JSON-LD, template hiển thị |
+| `status` | `post_status` default `draft` | State machine ở mục 8 |
+| `visibility` | `post_visibility` default `public` | `private` không bao giờ public |
+| `author_id` | uuid | FK `profiles.id` |
+| `editor_id` | uuid null | Người duyệt/publish gần nhất |
+| `primary_category_id` | uuid | FK `categories.id` |
+| `cover_media_id`, `og_media_id` | uuid null | Ảnh bìa / ảnh OG tùy chỉnh |
+| `published_at` | timestamptz null | Lần publish đầu tiên |
+| `scheduled_for` | timestamptz null | Lịch đăng |
+| `content_updated_at` | timestamptz null | Chỉ cập nhật khi nội dung thay đổi thực chất; dùng cho "Cập nhật" + `dateModified` |
+| `is_featured`, `featured_rank` | boolean, int null | Feature trang chủ |
+| `editorial_rank` | int null | "Matcha chọn" / biên tập ghim (tách khỏi trending) |
+| `is_evergreen` | boolean default false | Bài pillar/cần làm mới định kỳ |
+| `is_trend_eligible` | boolean default true | Cho phép vào trending |
+| `quality_multiplier` | numeric(4,2) default 1.00 | 0.80–1.20, editorial |
+| `seo_title`, `seo_description` | text null | Nếu trống fallback title/excerpt |
+| `focus_keyword` | text null | Từ khóa chính |
+| `secondary_keywords` | text[] default `{}` | Từ khóa phụ |
+| `canonical_url` | text null | Chỉ đặt khi cần (syndication) |
+| `noindex` | boolean default false | Chặn index thủ công |
+| `key_takeaways` | jsonb default `[]` | `[{ text }]` |
+| `faq` | jsonb default `[]` | `[{ question, answer }]` — chỉ khi có thật |
+| `sources` | jsonb default `[]` | `[{ title, url, publisher, accessed_at }]` |
+| `search_document` | tsvector | Generated/maintained on save |
+| `search_text` | text | Bản chuẩn hoá không dấu |
+| `content_version` | int default 1 | Tăng mỗi lần publish/update nội dung; dùng cho cache OG |
+| `created_at`, `updated_at` | timestamptz | `updated_at` cho mọi thay đổi metadata |
+
+Index: `(status, published_at desc)`, `(primary_category_id)`, `(author_id)`, GIN `search_document`, GIN `search_text gin_trgm_ops`, unique `slug`, partial index cho trending-eligible.
+
+**`categories`**: `id`, `slug` unique, `name`, `description`, `seo_title`, `seo_description`, `cover_media_id`, `accent_token` (giới hạn trong `matcha-700`, `matcha-600`, `persimmon-600`, `hojicha-600`, `kinako`), `sort_order`, `created_at`, `updated_at`.
+
+**`tags`**: `id`, `slug` unique, `name`, `description`, `created_at`. (Indexability tính động: `publishedCount >= 3 && description`.)
+
+**`post_tags`**: `post_id`, `tag_id`, PK `(post_id, tag_id)`.
+
+**`media`**: `id`, `uploader_id`, `storage_path` unique, `url`, `width`, `height`, `mime_type`, `size_bytes`, `alt_text`, `caption`, `credit`, `blur_data_url`, `status` (`active/archived`), `created_at`. Ràng buộc: `alt_text` bắt buộc khi gắn vào bài (có thể rỗng nếu ảnh trang trí thuần, nhưng phải xác nhận trong UI).
+
+**`post_revisions`**: `id`, `post_id`, `editor_id`, `snapshot_json` (title, dek, content_json, seo fields, ...), `change_note`, `created_at`. Giữ tối thiểu 30 bản gần nhất hoặc 90 ngày; dọn bằng cron.
+
+**`seo_redirects`**: `id`, `from_path` unique, `to_path`, `status_code` default 301, `created_by`, `created_at`, `note`.
+
+**`site_settings`** (singleton, `id = 1`): `site_title`, `default_seo_description`, `social_links` jsonb, `organization_logo_url`, `trending_weights` jsonb, `contributions_mode` (`off|invite_only|apply`), `announcement` jsonb null, `contact_email`, `updated_at`.
+
+**`audit_logs`**: `id`, `actor_id` null, `action`, `entity_type`, `entity_id`, `meta` jsonb, `ip_hash` text null, `created_at`.
+
+### 6.3. Bảng Phase 3 (auth, cộng tác, newsletter)
+
+**`contributor_applications`**: `id`, `user_id`, `message`, `sample_urls` text[], `status` (`pending/approved/rejected/withdrawn`), `reviewed_by`, `review_note`, `created_at`, `reviewed_at`. Mỗi user chỉ có 1 đơn `pending` tại một thời điểm (partial unique index).
+
+**`newsletter_subscribers`**: `id`, `email` (citext unique), `status`, `source`, `confirm_token_hash`, `unsubscribe_token` (random, lưu hash hoặc mã hoá; dùng để tạo link huỷ), `confirm_expires_at`, `confirmed_at`, `unsubscribed_at`, `created_at`. Không lưu IP thô.
+
+### 6.4. Bảng Phase 4 (discovery, trending, SEO)
+
+**`post_stats_hourly`**: `post_id`, `bucket_start` timestamptz (tròn giờ UTC), `unique_views` int, `engaged_reads` int, `shares` int, `newsletter_clicks` int, `updated_at`; PK `(post_id, bucket_start)`.
+
+**`post_stats_daily`**: `post_id`, `day` date (theo `Asia/Ho_Chi_Minh`), các cột tổng hợp như trên; PK `(post_id, day)`.
+
+**`trending_snapshots`**: `id`, `window` (`trending_window`), `computed_at` timestamptz, `post_id`, `rank` int, `score` numeric(6,2), `views` int, `completion_rate` numeric(5,4), `shares` int, `breakdown` jsonb (các thành phần chuẩn hoá để giải thích), unique `(window, computed_at, post_id)`. Truy vấn bảng xếp hạng = batch `computed_at` mới nhất của mỗi `window`; cron dọn snapshot cũ > 90 ngày.
+
+**`search_query_stats`**: `day` date, `query_norm` text, `results_count` int, `zero_result` boolean, `count` int; PK `(day, query_norm, zero_result)`.
+
+**`gsc_query_stats`**: `date` date, `query` text, `page` text, `country` text, `device` text, `clicks` int, `impressions` int, `ctr` numeric, `position` numeric; unique `(date, query, page, country, device)`.
+
+**`gsc_page_stats`**: `date`, `page`, `country`, `device`, `clicks`, `impressions`, `ctr`, `position`; unique tương tự.
+
+**`trend_signals`**: `id`, `source` (`google_trends_rss | gsc_rising | internal_search | editorial`), `title`, `url`, `geo` default `VN`, `score` numeric, `payload` jsonb, `captured_at`, `expires_at`.
+
+**`trend_opportunities`**: `id`, `title`, `angle`, `query_cluster` text[], `score` numeric, `rationale`, `status` (`new | shortlisted | brief_created | dismissed | published`), `brief_post_id` uuid null, `created_at`, `updated_at`.
+
+**`indexnow_submissions`**: `id`, `url`, `status` (`pending | success | failed`), `response_code` int null, `submitted_at`, `error` text null.
+
+### 6.5. Quan hệ chính
+
+```
+auth.users 1──1 profiles
+profiles 1──N posts (author_id)        profiles 1──N posts (editor_id)
+categories 1──N posts                  posts N──N tags (post_tags)
+media 1──N posts (cover/og)            posts 1──N post_revisions
+posts 1──N post_stats_hourly/daily     posts 1──N trending_snapshots
+profiles 1──N contributor_applications profiles 1──N audit_logs
+```
+
+- **Xoá mềm:** bài viết dùng `archived`; media dùng `archived`; không xoá cứng nếu còn tham chiếu trong revision/stats. Xoá cứng chỉ qua script admin có audit log.
+- **RLS baseline:** bật RLS trên toàn bộ bảng; policy `select` công khai chỉ cho bài `published + public + published_at <= now()`, category/tag/author công khai; mọi ghi dữ liệu đi qua server bằng role phù hợp; Storage bucket media cho phép đọc công khai, ghi qua server. Server-side authorization vẫn là lớp chính.
+
+---
+
+## 7. Auth, vai trò & phân quyền
+
+### 7.1. Cơ chế
+
+- **Supabase Auth** với email magic link/OTP và Google OAuth; session cookie HTTP-only qua `@supabase/ssr`.
+- Trigger `handle_new_user` tạo `profiles` với `role = 'reader'` khi user đăng ký. **Không bao giờ tin `role` từ client.**
+- Bootstrap admin đầu tiên bằng script seed chạy local/production có kiểm soát (dùng email chủ dự án), không qua UI công khai.
+- Route `/studio/*`: layout server check session + role; API/Server Action tự kiểm tra lại quyền (không chỉ dựa middleware).
+- Helper trung tâm: `can(user, action, resource)` thuần TypeScript, có test ma trận quyền; dùng chung cho UI ẩn/hiện và server check.
+
+### 7.2. Ma trận quyền (tóm tắt)
+
+| Hành động | reader | contributor | author | editor | admin |
+|---|---|---|---|---|---|
+| Đọc bài public, tìm kiếm, lưu local | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Gửi đơn cộng tác | ✅ | — | — | — | — |
+| Tạo bản nháp của mình | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Sửa bản nháp / `changes_requested` của mình | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Gửi duyệt (`in_review`) | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Sửa bài của người khác | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Publish / schedule bài của mình | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Publish / schedule bài bất kỳ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Xem/tải media library | ❌ | ✅ (upload của mình) | ✅ | ✅ | ✅ |
+| Quản lý category/tag | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Duyệt đơn cộng tác, đổi role contributor | ❌ | ❌ | ❌ | ✅ (chỉ contributor) | ✅ |
+| Đổi role author/editor/admin | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Xem SEO Cockpit, GSC, analytics tổng | ❌ | ❌ | Chỉ số liệu bài của mình | ✅ | ✅ |
+| Quản lý newsletter | ❌ | ❌ | ❌ | ✅ (gửi campaign) | ✅ |
+| Cấu hình site, tích hợp, xoá dữ liệu | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+> **Luồng người ngoài mặc định (`contributions.mode = apply`):** đăng ký (`reader`) → gửi đơn → editor duyệt → `contributor` → viết nháp → gửi duyệt → editor duyệt/publish (hoặc yêu cầu sửa). Chỉ admin mới có thể nâng một người đáng tin lên `author`; khi đó họ được tự publish bài của mình và được ghi rõ trong audit log.
+
+---
+
+## 8. Editor, nội dung & media
+
+### 8.1. Luồng nội dung
+
+```
+draft ──submit──► in_review ──approve──► scheduled ──(đến giờ)──► published ──archive──► archived
+  ▲                    │                      │                         │
+  │                    ├──request_changes──► changes_requested ──resubmit──┘
+  │                    └──reject/archive──► archived
+  └──────────────────────────(author/editor tạo mới hoặc khôi phục từ revision)
+```
+
+- **Ai được chuyển trạng thái:** contributor chỉ `draft → in_review` (và `changes_requested → in_review`); editor/admin chuyển được mọi bước; author tự publish/schedule bài của mình; `published → draft` chỉ editor/admin (gỡ bài khỏi public ngay + revalidate).
+- **Schedule:** `status = scheduled`, `scheduled_for` ở tương lai; cron `publish-scheduled` chạy mỗi 5 phút, idempotent: tìm bài `scheduled` có `scheduled_for <= now()`, publish, set `published_at = scheduled_for`, `content_updated_at = now()`, revalidate, IndexNow. Nếu lỗi, bài vẫn ở `scheduled` và được thử lại lần chạy kế tiếp; 3 lần lỗi liên tiếp → alert.
+- **Revision:** snapshot tự động khi gửi duyệt, yêu cầu sửa, publish, archive, và khi bấm "Lưu phiên bản"; autosave chỉ cập nhật bản nháp hiện tại (không tạo snapshot mỗi lần gõ). Có thể xem diff/xem lại và khôi phục (khôi phục tạo bản mới, không ghi đè lịch sử).
+- **Audit log:** ghi các hành động publish/unpublish/delete/role change/application review/login admin.
+
+### 8.2. Pipeline render an toàn
+
+```
+Tiptap JSON (client)
+  → Zod/schema validate cấu trúc node + attribute
+  → server-side generateHTML với allowlist extension cố định
+  → sanitize-html allowlist (tag, attr, protocol; iframe chỉ youtube-nocookie.com/vimeo)
+  → lưu content_json + content_html + content_text + toc + reading_minutes
+```
+
+- **Extension cho phép:** paragraph, heading (H2–H4), bold, italic (hạn chế), strike, link (http/https/mailto), bullet/ordered list, blockquote, code, codeBlock, horizontalRule, hardBreak, image (chỉ URL từ media library), table (head/row/cell), callout/sidenote (custom node), embed (YouTube/Vimeo privacy-enhanced), footnote/source. **Không cho phép** `<script>`, `<style>`, `<object>`, `<embed>`, `<form>`, event handler attributes, `javascript:`/`data:` URL (trừ ảnh nội bộ đã kiểm soát), iframe ngoài allowlist.
+- **Paste:** làm sạch HTML từ clipboard qua schema; dán ảnh từ clipboard → upload vào media library trước khi chèn.
+- **Client không bao giờ gửi `content_html` để lưu.** Server luôn tự render lại từ JSON (trừ khi nhập từ seed nội bộ có kiểm duyệt).
+- **Autosave:** debounce 2–3s sau khi ngừng gõ; lưu `content_json`, `title`, `dek`, ...; hiển thị "Đã lưu lúc HH:mm"; xung đột phiên bản → thông báo, không âm thầm ghi đè.
+
+### 8.3. Media library
+
+- Upload qua Server Action/Route Handler có auth; **kiểm tra MIME bằng magic bytes**, không tin phần mở rộng; chặn SVG và file thực thi.
+- Giới hạn: ảnh ≤ 8MB, kích thước tối đa 6000px mỗi chiều; re-encode bằng `sharp` sang WebP (chất lượng ~82), resize bản gốc tối đa 2400px; tạo `blur_data_url`; tên file UUID.
+- Hiển thị bằng `next/image` với `sizes` phù hợp (hoặc Supabase Image Transformations nếu bật); không dùng `unoptimized` bừa bãi.
+- Bắt buộc nhập `alt` khi chèn vào bài (trừ khi đánh dấu ảnh trang trí thuần); khuyến khích `caption` + `credit`.
+- Xoá: nếu media đang là cover/OG hoặc xuất hiện trong `content_json` của bài/revision → chuyển `archived`, không xoá cứng; cleanup định kỳ chỉ xoá media không tham chiếu quá 30 ngày.
+
+---
+
+## 9. Tìm kiếm
+
+- **Chuẩn hoá tiếng Việt:** lowercase, bỏ dấu (NFD + loại combining marks), `đ → d`; thực hiện bằng hàm SQL immutable hoặc TypeScript khi lưu (khuyến nghị cả hai: lưu `search_text` đã chuẩn hoá, function SQL cho truy vấn).
+- **`search_document`:** `setweight(to_tsvector('simple', title_norm), 'A') || setweight(to_tsvector('simple', dek || excerpt || key_takeaways || tags || category || author), 'B') || setweight(to_tsvector('simple', content_text_norm), 'C')`.
+- **Truy vấn:** chuẩn hoá input; nếu ≥ 2 ký tự: `websearch_to_tsquery('simple', q_norm || ':*')` kết hợp `ts_rank_cd`, cộng điểm thưởng cho title khớp và bài mới; fallback `similarity(title_norm, q_norm) > 0.25` (pg_trgm) hoặc `ILIKE` cho từ khóa 1 ký tự.
+- **Xếp hạng kết quả:** relevance (70%) + freshness (15%) + engagement nhẹ (15%); không trộn bài tài trợ.
+- **API:** `/api/search?q=&category=&limit=10&cursor=` — validate, rate limit 30 req/phút/IP hash, cache 60s cho cùng query; trả `{ items, nextCursor, total }`.
+- **Dialog ⌘K:** lazy-load component; debounce 200ms; hiển thị gợi ý khi rỗng (từ khóa đang được tìm + bài trending); điều hướng phím lên/xuống/Enter; thông báo cho trình đọc màn hình.
+- **Ghi log:** `search_query_stats` (không lưu PII) — phục vụ Trend Radar; bỏ qua query rỗng/quá ngắn.
+- **Nâng cấp:** interface `SearchProvider` với 2 implementation (`postgres`, `meilisearch`/`typesense`); chuyển khi > ~2.000 bài, cần typo tolerance/synonyms mạnh hoặc tìm kiếm đa ngôn ngữ.
+
+---
+
+## 10. Trending & event pipeline (tóm tắt — công thức chi tiết ở `04-SEO-TRENDING.md`)
+
+```
+Article page (client)
+  · view          : sau 5s tab visible
+  · read_complete : thời gian tab hiển thị ≥ 60% thời gian đọc ước tính (tối thiểu 15s)
+                    HOẶC đã cuộn ≥ 90% và thời gian hiển thị ≥ 20s
+  · share         : copy link / native share / mạng xã hội
+        │  navigator.sendBeacon / fetch keepalive, session_id ngẫu nhiên trong sessionStorage
+        ▼
+POST /api/events  ──► validate + bot filter + rate limit
+        │
+        ├─► Upstash Redis: dedupe key (TTL) + HINCRBY bộ đếm giờ
+        │        (fallback: bảng dedupe Postgres + upsert trực tiếp)
+        ▼
+Cron hourly: flush counters → post_stats_hourly → rollup daily (Asia/Ho_Chi_Minh)
+        │
+        ▼
+Trending scoring (percentile views, completion, shares, recency decay, quality multiplier)
+        │
+        ▼
+trending_snapshots (24h, 7d, 30d) → revalidateTag('trending')
+        │
+        ▼
+/xu-huong + rail trang chủ + ItemList JSON-LD
+```
+
+- **Dedupe:** `view` tính 1 lần / (bài, session) / 12 giờ; `read_complete` 1 lần / 24 giờ; `share` tối đa 5 lần / session / bài / ngày.
+- **Không PII:** không lưu IP thô; nếu cần chống lạm dụng, hash IP + UA + salt xoay vòng theo ngày, chỉ giữ trong Redis TTL ngắn.
+- **Loại trừ:** request từ studio/preview, trình thu thập bot (UA pattern), request thiếu `Origin`/`Referer` hợp lệ (khi bật), tần suất bất thường.
+- **Fallback dữ liệu ít:** khi bài chưa đủ ngưỡng (ví dụ < 20 unique views trong khung), trending dùng thứ hạng biên tập `editorial_rank` và ghi chú "Biên tập chọn"; không hiển thị bảng xếp hạng trống.
+
+---
+
+## 11. Tích hợp SEO & đo lường
+
+- **Metadata builder:** hàm thuần `buildMetadata(post, settings)` trả title, description, canonical, robots, OG/Twitter; test unit cho các trường hợp thiếu/độ dài/unicode. Preview (non-production) luôn `robots: noindex, nofollow`.
+- **JSON-LD builder:** `@graph` gồm Organization, WebSite, WebPage, Article/NewsArticle/BlogPosting, BreadcrumbList, Person, ImageObject, ItemList (trending/category), ProfilePage; loại bỏ node rỗng; test snapshot + JSON parse.
+- **OG image:** route `opengraph-image.tsx` theo bài (dùng `content_version` trong URL/cache key), fallback ảnh tĩnh; font Fraunces + Be Vietnam Pro đọc từ file trong repo; thời gian render giới hạn, cache `immutable`.
+- **IndexNow:** gọi khi publish/update/unpublish (unpublish gửi URL để báo gỡ) tới endpoint IndexNow; log vào `indexnow_submissions`; lỗi không chặn publish.
+- **Google Search Console:** service account read-only (`webmasters.readonly`) thêm làm user của property; cron `gsc-sync` lấy dữ liệu query/page theo ngày (90 ngày đầu), lưu cache; API lỗi → dùng dữ liệu cũ + cờ "stale" trong cockpit.
+- **Google Trends RSS VN:** `https://trends.google.com/trending/rss?geo=VN` lấy mỗi giờ; lưu `trend_signals`; không phụ thuộc API chính thức trả phí.
+- **Trend Radar:** tổng hợp tín hiệu → chấm điểm cơ hội → tạo `trend_opportunities` + brief nháp (draft) cho biên tập. **Không có bất kỳ đường tự động publish nào.**
+- **Analytics:** Plausible/Umami script tải trễ (`afterInteractive` hoặc chỉ khi idle), không cookie; sự kiện tuỳ chỉnh: `newsletter_signup`, `share`, `search`, `outbound_click`.
+
+Chi tiết công thức, schema, checklist: [04-SEO-TRENDING.md](04-SEO-TRENDING.md).
+
+---
+
+## 12. Bảo mật & quyền riêng tư
+
+### 12.1. Kiểm soát bảo mật
+
+- **AuthZ:** kiểm tra ở mọi Server Action/Route Handler/Studio layout bằng `requireUser()` + `can()`. Test ma trận quyền và test hồi quy "contributor không thể publish/sửa bài người khác".
+- **Validation:** Zod cho mọi input (body, query, params); giới hạn kích thước; từ chối field lạ.
+- **XSS:** render HTML đã sanitize allowlist; CSP chặt; không `dangerouslySetInnerHTML` cho nội dung chưa qua sanitizer; URL ngoài có `rel="noopener noreferrer nofollow"` khi phù hợp.
+- **CSRF:** cookie `SameSite=Lax` (hoặc Strict cho studio), kiểm tra `Origin` với request ghi; Server Actions của Next.js dùng cơ chế origin check mặc định + bổ sung.
+- **Headers:** HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` tối thiểu, `frame-ancestors 'none'`; CSP với nonce cho script inline cần thiết (theme init) — cấu hình ở middleware/next.config và test bằng securityheaders.com/không lỗi console.
+- **Rate limit:** theo IP hash + user id: auth (10/phút), search (30/phút), events (60/phút/session), newsletter (3/giờ/IP), contributor form (3/ngày/user), upload (20/giờ).
+- **Upload:** magic bytes, kích thước, re-encode, tên ngẫu nhiên, bucket public chỉ đọc; không cho phép SVG người dùng; quét dependency định kỳ.
+- **Bí mật:** `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `RESEND_API_KEY`, `CRON_SECRET`, `REVALIDATE_SECRET`, `INDEXNOW_KEY`, service account GSC chỉ tồn tại ở server env; không prefix `NEXT_PUBLIC_`.
+- **Audit & backup:** audit log thao tác nhạy cảm; backup tự động hằng ngày (Supabase) + thử restore trước launch; nhật ký cron.
+- **Dependency:** Renovate/Dependabot + `pnpm audit` trong CI; duyệt thủ công dependency mới.
+
+### 12.2. Quyền riêng tư
+
+- Không bán/chia sẻ dữ liệu độc giả; không dùng cookie quảng cáo; analytics không cookie.
+- Newsletter: consent rõ ràng, double opt-in, link huỷ trong mọi email, lưu thời điểm consent.
+- Event trending: không lưu IP thô, không fingerprint; session id ngẫu nhiên theo tab, xoá khi đóng tab.
+- Tài khoản: cho phép đổi/xoá thông tin cá nhân (ẩn danh hoá bài đã publish nếu cần); chính sách bảo mật công khai nêu rõ dữ liệu nào được thu thập, thời gian lưu, liên hệ.
+- Log lỗi (nếu dùng Sentry): cấu hình scrub PII, không gửi nội dung nháp/bí mật.
+
+---
+
+## 13. Ngân sách hiệu năng
+
+| Hạng mục | Ngân sách (mobile, lab/field) | Cách đạt |
+|---|---|---|
+| Lighthouse Performance (trang bài + trang chủ) | ≥ 90 (mobile lab) | RSC, ít JS, ảnh tối ưu, font subset |
+| LCP | Lab ≤ 1.8s; field p75 ≤ 2.5s | Preload ảnh LCP/`priority`, không lazy ảnh above-the-fold, HTML cache tốt |
+| INP | ≤ 200ms (field p75) | Hạn chế JS client, event handler nhẹ, lazy dialog/editor |
+| CLS | ≤ 0.05 | Kích thước ảnh rõ ràng, font fallback `size-adjust`, không chèn banner động |
+| TTFB (HTML cache) | ≤ 500ms | ISR/SSG, CDN Vercel, truy vấn DB có index |
+| JS phía client — trang bài | ≤ 120KB gzip | ShareBar/Save/SearchDialog lazy, không thư viện animation nặng |
+| JS phía client — trang chủ | ≤ 160KB gzip | Chỉ component tương tác nhỏ |
+| CSS | ≤ 50KB gzip | Tailwind purge, không CSS thừa |
+| Font above-the-fold | ≤ 150KB woff2 | Vietnamese + latin subset, chỉ preload font cần thiết |
+| Ảnh hero | ≤ 250KB (AVIF/WebP 1600w) | `next/image`, responsive `sizes`, quality hợp lý |
+| Third-party requests (trang bài) | ≤ 2 (analytics) | Không SDK mạng xã hội, không chat widget, không A/B tool nặng |
+| Studio (admin-only) | Không áp ngân sách public; lazy-load Tiptap | Tách bundle, không ảnh hưởng trang public |
+
+- **Đo lường:** Lighthouse CI trên `/`, `/bai-viet/[mẫu]`, `/chu-de/[mẫu]`, `/xu-huong` ở mobile; bundle size check trong CI; PageSpeed/CrUX theo dõi sau launch.
+- **Kỹ thuật:** Server Components mặc định; `next/dynamic` cho SearchDialog, Tiptap, OG preview; CSS animation thay vì JS animation; không dùng cả Radix lẫn một UI library khác; icon import theo nhu cầu hoặc inline SVG; analytics tải sau khi tương tác/idle.
+
+---
+
+## 14. Kiểm thử, CI/CD & vận hành
+
+### 14.1. Tầng test
+
+| Tầng | Công cụ | Phạm vi bắt buộc |
+|---|---|---|
+| Unit | Vitest | `normalize`, `slugify`, `reading-time`, sanitizer/renderer, metadata/JSON-LD builder, scoring trending, permission `can()`, date utils |
+| Integration | Vitest + Postgres test (Supabase local/branch) | Post workflow state machine, publish hooks, search query, newsletter token, GSC sync idempotent |
+| E2E | Playwright (Chromium desktop + mobile viewport; WebKit cho iOS) | Đọc bài, tìm kiếm, xu hướng, lưu local, newsletter, đăng nhập, contributor gửi → editor sửa → publish, scheduled publish, 404/redirect |
+| Accessibility | axe-core + thủ công | Home, article, category, search, dialog, studio editor |
+| Performance | Lighthouse CI + bundle analyzer | 4 trang mẫu public |
+| Bảo mật | test authz matrix, XSS payload suite, dependency audit, secret scan | Mọi release |
+
+### 14.2. CI pipeline (mỗi PR)
+
+`install (pnpm cache)` → `lint` → `typecheck` → `unit + integration` → `build` → `e2e (critical)` → `axe + lighthouse budgets` → `secret scan + pnpm audit`.
+
+- Branch: `main` (production), `staging` (tuỳ chọn), `feat/*`, `fix/*`, `content/*`, `design/*`, `seo/*`.
+- Preview deployment Vercel: **luôn `noindex`**; dùng Supabase staging hoặc branch DB; không gửi email thật/không ping IndexNow từ preview (guard bằng `VERCEL_ENV`).
+- Merge vào `main` → deploy production; tag phiên bản (`v0.1.0`, ...) sau launch.
+
+### 14.3. Môi trường
+
+| Môi trường | App | Database | Ghi chú |
+|---|---|---|---|
+| Local | `pnpm dev` | Supabase local (Docker) hoặc project dev | Seed dữ liệu mẫu, Stripe/Resend dùng test mode/log |
+| Staging/Preview | Vercel Preview | Supabase staging riêng | `noindex`; có thể bảo vệ bằng Vercel Authentication |
+| Production | Vercel Production | Supabase production | Domain thật, GSC/Bing, IndexNow, Resend production |
+
+### 14.4. Cron & lịch chạy
+
+| Job | Tần suất | Việc làm |
+|---|---|---|
+| `publish-scheduled` | Mỗi 5 phút | Publish bài đến giờ + revalidate + IndexNow |
+| `trending-hourly` | Mỗi giờ (phút thứ 5) | Flush counters, rollup hourly, tính snapshot trending, revalidate tag |
+| `rollup-daily` | 00:15 giờ VN | Rollup daily, dọn snapshot/revision hết hạn, dọn dedupe hết hạn |
+| `trend-radar` | Mỗi giờ / 2 giờ | Lấy Google Trends RSS VN, cập nhật `trend_signals`, tính cơ hội |
+| `gsc-sync` | Hằng ngày 02:00 giờ VN | Kéo dữ liệu GSC 90 ngày (incremental), lưu cache |
+| `cleanup` | Hằng tuần | Xoá media archived không dùng, log cũ, dedupe hết hạn |
+
+- **Nền tảng cron:** Vercel Cron nếu gói cho phép tần suất 5 phút; nếu dùng Vercel Hobby, dùng **GitHub Actions scheduled workflow** gọi `/api/cron/*` với secret (chấp nhận trễ vài phút) hoặc Supabase `pg_cron` + `pg_net`. Chốt khi biết gói deploy (D4).
+- Tất cả endpoint cron idempotent, có lock chống chạy chồng (Redis `SET NX` hoặc Postgres advisory lock), trả summary JSON, log lỗi.
+
+### 14.5. Quan sát & vận hành
+
+- **Error tracking:** Sentry (hoặc Vercel logs) cho server actions/cron; alert qua email/Slack khi lỗi 5xx tăng hoặc cron fail.
+- **Uptime:** kiểm tra `/`, `/bai-viet/[slug]`, `/sitemap.xml`, `/rss.xml` mỗi 5 phút (Better Stack/UptimeRobot).
+- **Runbook:** xử lý sự cố publish, rollback Vercel, khôi phục DB, rotate secret, cron fail, GSC API quota, bị spam cộng tác viên, bị report nội dung.
+- **Backup:** Supabase daily + PITR (nếu gói hỗ trợ); export content định kỳ; thử restore trước launch.
+
+---
+
+## 15. Biến môi trường (dự kiến)
+
+| Biến | Public? | Ghi chú |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | ✅ | URL chuẩn (không slash cuối) |
+| `NEXT_PUBLIC_SITE_ENV` | ✅ | `development`, `staging` hoặc `production` (dùng cho noindex) |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Anon key (RLS bảo vệ) |
+| `SUPABASE_SERVICE_ROLE_KEY` | ❌ | Chỉ server |
+| `DATABASE_URL` | ❌ | Pooled connection (pgBouncer) cho app |
+| `DIRECT_URL` | ❌ | Kết nối trực tiếp cho migration |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | ❌ | Dedupe/rate limit |
+| `RESEND_API_KEY`, `NEWSLETTER_FROM_EMAIL`, `CONTACT_INBOX_EMAIL` | ❌ | Email |
+| `CRON_SECRET`, `REVALIDATE_SECRET` | ❌ | Bảo vệ endpoint nội bộ |
+| `INDEXNOW_KEY` | ❌ (key file công khai) | Key IndexNow |
+| `GSC_SERVICE_ACCOUNT_EMAIL`, `GSC_SERVICE_ACCOUNT_PRIVATE_KEY`, `GSC_SITE_URL` | ❌ | Sync Search Console |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` (hoặc Umami) | ✅ | Analytics (tuỳ chọn) |
+| `SENTRY_DSN` | tuỳ | Error tracking (tuỳ chọn) |
+
+- Validate env tập trung bằng Zod trong `src/lib/env.ts`; tách `serverEnv` và `clientEnv`; app fail-fast nếu thiếu biến bắt buộc. `.env.example` chỉ chứa placeholder, không bao giờ chứa secret thật.
+
+---
+
+## 16. Quyết định kiến trúc (ADR) cần tạo ở Phase 0
+
+| ADR | Nội dung | Trạng thái |
+|---|---|---|
+| [ADR-0001](adr/0001-tech-stack.md) | Chọn stack Next.js + Supabase + Drizzle + Vercel (D1) | **Accepted** 21/12/2026 |
+| [ADR-0002](adr/0002-contributor-mode.md) | Cơ chế cộng tác viên: đăng ký + duyệt, `contributions.mode = apply` (D2) | **Accepted** 21/12/2026 |
+| [ADR-0003](adr/0003-language-strategy.md) | Chiến lược ngôn ngữ: tiếng Việt trước, sẵn sàng cho `/en` (D3) | **Accepted** 21/12/2026 |
+| [ADR-0004](adr/0004-domain-hosting-env.md) | Domain placeholder, hosting, môi trường staging, cron (D4) | **Accepted** 21/12/2026 (chi tiết cron chốt ở Phase 0) |
+| ADR-0005 | Lưu nội dung dạng Tiptap JSON + HTML sanitize, không MDX cho user | Proposed |
+| ADR-0006 | Search dùng Postgres FTS trước, adapter cho Meilisearch/Typesense | Proposed |
+| ADR-0007 | Trending dùng first-party events + Upstash dedupe, snapshot theo giờ | Proposed |
+| ADR-0008 | Cron: Vercel Cron (Pro) hoặc GitHub Actions (Hobby) | Proposed — chốt khi tạo tài khoản Vercel |
+
+---
+
+## 17. Ngoài phạm vi tài liệu này
+
+- Thiết kế chi tiết UI/mascot: xem `02-DESIGN-SYSTEM.md`.
+- Công thức trending, schema, checklist SEO: xem `04-SEO-TRENDING.md`.
+- Phân công & quy trình agent: xem `05-AGENTS.md`.
+- Runbook vận hành chi tiết: tạo ở Phase 5 (`docs/runbook.md`).
