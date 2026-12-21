@@ -3,10 +3,12 @@
 > **Tin tức ủ chậm. Góc nhìn chín kỹ.**
 > Một tạp chí số ấm như tờ giấy washi, tinh tế như một chén matcha, và sắc như một góc nhìn được viết tử tế.
 
-**Trạng thái:** Phase 0 — Foundation đã scaffold (21/12/2026). Next.js 16 + Tailwind v4 + Drizzle + Vitest đã chạy local; còn chờ Supabase project/Docker để chạy migration thật và remote GitHub để bật branch protection.
+[![CI](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml/badge.svg)](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml)
+
+**Trạng thái:** Phase 0 — Foundation ✅ hoàn tất (Gate 0 đạt, 21/12/2026). Next.js 16 + Tailwind v4 + Drizzle + Vitest; CI xanh + branch protection trên GitHub; baseline migration + seed đã chạy trên Supabase Cloud.
 **Tên dự án:** Matcha @ News
 **Ngôn ngữ:** Tiếng Việt trước (EN là phase sau)
-**Thư mục:** `D:\codespace\Matcha&News`
+**Repo:** https://github.com/GnasValluk/matcha-news · **Thư mục local:** `D:\codespace\Matcha&News`
 
 ---
 
@@ -91,16 +93,15 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 **Đã xong (21/12/2026):**
 - P0-01: chốt D1–D4, ADR-0001..0004.
 - P0-02: git repo, pnpm 12.30.1, Next.js 16.5.3 (App Router/Turbopack), TS 6.0.3 strict, Tailwind 4.3.5, ESLint 9 + Prettier, alias `@/*`, cấu trúc thư mục theo `docs/03-ARCHITECTURE.md`.
-- P0-03: CI skeleton `.github/workflows/ci.yml` (lint → typecheck → unit test → build, cache pnpm). Branch protection chờ remote GitHub.
-- P0-04 (một phần): Drizzle config, baseline migration `drizzle/0000_baseline.sql` (pgcrypto, pg_trgm, citext), seed skeleton. **Chưa chạy migrate/seed thật** vì máy chưa có Docker/Supabase project.
+- P0-03: CI `.github/workflows/ci.yml` (install frozen → lint → typecheck → unit test → build, cache pnpm); repo public `GnasValluk/matcha-news`; CI xanh trên push đầu (33s) và PR #1; `main` bật branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh).
+- P0-04: Drizzle config, baseline migration `drizzle/0000_baseline.sql` (`pgcrypto`, `pg_trgm`, `citext`), seed skeleton; đã chạy thật trên Supabase Cloud `MatchaAndNews` (`ap-southeast-1`, Postgres 17.12) qua transaction pooler `6543` — extension nằm trong schema `extensions`. Máy dev chưa có Docker/WSL nên chưa dựng Supabase local; mạng hiện tại chặn cổng `5432` nên `DIRECT_URL` tạm dùng pooler `6543`.
 - P0-05: `.env.example`, validate env bằng Zod (`src/lib/env.ts`), fail-fast, `noindex` + `robots.txt` disallow cho mọi môi trường ngoài production/preview.
 - P0-06: token v0 (`src/styles/tokens.css`), 3 font qua `next/font`, `/lab` styleguide (noindex) có chuyển "Quán đêm".
 - P0-07: đồng bộ tài liệu, cập nhật `AGENTS.md`.
 
 **Bước tiếp theo:**
-1. Tạo Supabase project (hoặc cài Docker cho Supabase local) → điền `.env.local` thật → chạy `pnpm db:migrate` và `pnpm db:seed` để nghiệm thu P0-04.
-2. Đẩy repo lên GitHub, bật branch protection cho `main`, xác nhận CI xanh.
-3. Bắt đầu Phase 1 (Brand & Design System) song song P2-01 (schema + seed skeleton) theo `docs/01-PLAN.md`.
-4. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án, tài khoản dịch vụ (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
+1. Bắt đầu **Phase 1 (Brand & Design System — P1-01..)** song song **P2-01** (schema bảng thật + RLS + seed nội dung mẫu) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
+2. Khi có điều kiện: cài Docker Desktop + WSL2 để dựng Supabase local (tuỳ chọn); tạo project Vercel + kết nối GitHub; tạo tài khoản Resend/Upstash khi tới phase cần.
+3. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 
 **Lệnh nhanh:** `pnpm dev` · `pnpm check` · `pnpm build` · `pnpm db:seed` — chi tiết trong [AGENTS.md](AGENTS.md) mục 4.

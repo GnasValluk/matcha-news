@@ -35,8 +35,9 @@ Chi tiết: `docs/03-ARCHITECTURE.md`.
 
 **Việc cần làm**
 - [x] Phase 0: scaffold, khoá version, ghi version thực tế vào ADR này (xem mục dưới).
-- [x] Tạo `.env.example`, validate env, CI skeleton.
-- [ ] Tạo Supabase local + project dev; chạy baseline migration; bật RLS baseline (P2-01).
+- [x] Tạo `.env.example`, validate env, CI skeleton + branch protection trên GitHub (`GnasValluk/matcha-news`).
+- [x] Tạo Supabase Cloud project dev (`MatchaAndNews`, region `ap-southeast-1`, Postgres 17.12) + chạy baseline migration + seed skeleton.
+- [ ] Bật RLS baseline + bảng nghiệp vụ (P2-01).
 
 ### Phiên bản đã khoá khi scaffold (21/12/2026)
 
@@ -53,9 +54,13 @@ Chi tiết: `docs/03-ARCHITECTURE.md`.
 | Zod | 4.6.7 | Validate env |
 | Drizzle ORM / drizzle-kit | 0.45.4 / 0.31.11 | Driver `postgres` 4.3.0 |
 | Vitest | 5.1.2 | Unit test (`tests/unit`) |
+| Supabase CLI | 3.7.0 | devDependency; cấu hình `supabase/config.jsonc` (`project_id: matcha-news`) |
 | Font | Fraunces, Newsreader, Be Vietnam Pro | `next/font/google`, Vietnamese + Latin subset; Be Vietnam Pro `preload: false` để giữ ngân sách font above-the-fold |
 
-**Ghi chú triển khai:** `cacheComponents`/`partialPrefetching` chưa bật ở Phase 0 để giữ mô hình cache ISR/revalidateTag đơn giản theo `docs/03-ARCHITECTURE.md`; sẽ cân nhắc khi làm public site (Phase 2).
+**Ghi chú triển khai:**
+- `cacheComponents`/`partialPrefetching` chưa bật ở Phase 0 để giữ mô hình cache ISR/revalidateTag đơn giản theo `docs/03-ARCHITECTURE.md`; sẽ cân nhắc khi làm public site (Phase 2).
+- **Supabase Cloud (dev):** project `MatchaAndNews` (`ap-southeast-1`, Postgres 17.12). Kết nối ứng dụng qua transaction pooler `aws-1-ap-southeast-1.pooler.supabase.com:6543`; mạng máy dev chặn cổng `5432` nên `DIRECT_URL` tạm dùng pooler `6543` (trên mạng cho phép `5432` có thể đổi sang session pooler `:5432`). API key dùng định dạng mới của Supabase: publishable key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`) và secret key (`SUPABASE_SERVICE_ROLE_KEY`); secret thật chỉ nằm trong `.env.local` / biến môi trường nền tảng.
+- **CI:** Node 24, pnpm 12; các action được ghim major `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`; build CI đặt `NEXT_PUBLIC_SITE_ENV=staging` để luôn `noindex`.
 
 ## Phương án đã cân nhắc
 

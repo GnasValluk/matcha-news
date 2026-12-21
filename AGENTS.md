@@ -5,10 +5,12 @@
 
 ## 0. Trạng thái hiện tại
 
-- **Giai đoạn:** Phase 0 — Foundation đã scaffold ngày 21/12/2026 (P0-02..P0-07). Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`).
-- **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle + Vitest. Chưa có dữ liệu/bảng thật (baseline chỉ bật extension).
-- **Chưa chạy được:** `pnpm db:migrate` / seed thật với DB (chưa có Docker/Supabase project); branch protection + CI thật (chưa có remote GitHub); Playwright/`test:e2e` (Phase 5).
-- **Môi trường local:** sao chép `.env.example` → `.env.local` (đã gitignore). `getClientEnv()` fail-fast nếu thiếu biến public; mọi môi trường khác `production` tự động `noindex`.
+- **Giai đoạn:** Phase 0 — Foundation ✅ hoàn tất ngày 21/12/2026 (Gate 0 đạt). Blueprint đã chốt D1–D4 (`docs/adr/0001..0004`). Bước kế tiếp: Phase 1 (Brand & Design System) và P2-01 (schema bảng thật + RLS).
+- **Đã có code:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle 0.45 + Vitest; Supabase CLI 3.7.0 (`supabase/config.jsonc`). Chưa có bảng nghiệp vụ (mới chỉ baseline extension).
+- **Hạ tầng đã nối:** GitHub public `GnasValluk/matcha-news` — CI xanh, `main` có branch protection (bắt buộc PR + check `Lint · Typecheck · Test · Build`, linear history, cấm force-push/xóa nhánh). Supabase Cloud `MatchaAndNews` (region `ap-southeast-1`, Postgres 17.12) — đã chạy `pnpm db:migrate` (baseline: `pgcrypto`, `pg_trgm`, `citext` trong schema `extensions`) và `pnpm db:seed`.
+- **Chưa có:** Supabase local qua Docker (máy dev chưa có Docker/WSL); Playwright/`test:e2e` (Phase 5); `pnpm analyze`; tài khoản Vercel/Resend/Upstash thật.
+- **Môi trường local:** `.env.local` (đã gitignore) chứa giá trị thật của Supabase project; `.env.example` là mẫu. `getClientEnv()` fail-fast nếu thiếu biến public; mọi môi trường khác `production` tự động `noindex, nofollow`.
+- **Mạng máy dev chặn cổng 5432:** `DIRECT_URL` đang dùng chung transaction pooler cổng `6543`; trên mạng cho phép `5432` có thể đổi sang session pooler `:5432`.
 - Khi thêm lệnh/tính năng mới, cập nhật mục "Trạng thái" và mục "Lệnh" trong file này.
 
 ## 1. Đọc gì trước khi làm
@@ -92,7 +94,10 @@ pnpm db:generate      # sinh migration từ src/db/schema.ts (drizzle-kit)
 pnpm db:migrate       # chạy migration (cần DIRECT_URL/DATABASE_URL thật)
 pnpm db:seed          # seed skeleton — nạp .env.local, hiện chưa có dữ liệu
 pnpm db:studio        # Drizzle Studio (cần DB)
+pnpm exec supabase --version   # Supabase CLI 3.7.0 (devDependency); KHÔNG chạy `supabase start` khi chưa có Docker
 ```
+
+**Quy trình Git (đã bật branch protection trên `main`):** tạo nhánh → commit → push → mở PR → chờ CI `Lint · Typecheck · Test · Build` xanh → squash merge (linear history). Không push trực tiếp lên `main`.
 
 **Chưa có (sẽ thêm ở phase sau):** `pnpm test:e2e` (Playwright — Phase 5), `pnpm analyze` (bundle analyzer — khi cần), `pnpm test:integration` (cần Postgres test — Phase 2+).
 
