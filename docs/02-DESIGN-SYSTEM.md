@@ -137,7 +137,7 @@
 - Chữ trên nút primary: `--color-on-accent` trên `--color-accent` đạt 7.26 (light) / 8.64 (dark) — AAA.
 - Màu `kinako-200`, `hojicha-300`, `matcha-300` (trên nền sáng) **không dùng làm màu chữ**; chỉ làm nền/trang trí.
 - Trạng thái không bao giờ chỉ phân biệt bằng màu: luôn kèm icon/chữ (ví dụ xu hướng tăng có mũi tên + `+3`).
-- Trong Phase 1, viết script test contrast cho mọi cặp ngữ nghĩa và chạy trong CI.
+- **Đã tự động hoá (P1-01, 21/12/2026):** `src/lib/contrast.ts` (công thức WCAG 2.x) + `src/lib/token-contrast.ts` đọc trực tiếp `src/styles/tokens.css` và kiểm tra mọi cặp chữ/nền ngữ nghĩa ở cả hai theme trong `pnpm test` (và CI). Bảng kết quả hiển thị tại `/lab` mục 07. Thêm màu/chữ mới phải khai báo cặp trong `CONTRAST_CHECKS`; test sẽ đỏ nếu tụt dưới ngưỡng.
 
 ### 3.4. Quy tắc dùng màu
 
@@ -186,7 +186,7 @@
 - **Số & ngày:** dùng `font-variant-numeric: tabular-nums` cho số liệu, bảng trending, thống kê.
 - **Drop cap:** Fraunces 700, ~4.2 dòng, chỉ bật từ ≥ 768px; ký tự đầu phải là chữ cái tiếng Việt hợp lệ (xử lý cả chữ có dấu).
 
-> **Đã hiện thực ở Phase 0 (token v0, 21/12/2026):** `src/styles/tokens.css` chứa primitive + semantic + thang chữ/khoảng cách/bo góc/bóng/z-index/motion; `src/app/globals.css` ánh xạ sang Tailwind v4 bằng alias riêng để tránh trùng tên token: `bg-page`, `bg-sheet`, `bg-sunk`, `text-ink`, `text-muted`, `text-matcha`, `bg-matcha`, `bg-matcha-soft`, `text-on-matcha`, `text-hojicha`, `text-persimmon`, `border-line`; font: `font-heading` (Fraunces), `font-prose` (Newsreader), `font-sans` (Be Vietnam Pro); cỡ chữ: `text-display-xl` … `text-quote` (line-height/tracking/weight đi kèm). Component chỉ dùng token/utility này, không hard-code hex. Xem trực quan tại `/lab` (noindex). Test contrast tự động, bộ token đầy đủ cho button/card/mascot và tinh chỉnh dark thuộc Phase 1 (P1-01..).
+> **Đã hiện thực ở Phase 0 (token v0, 21/12/2026):** `src/styles/tokens.css` chứa primitive + semantic + thang chữ/khoảng cách/bo góc/bóng/z-index/motion; `src/app/globals.css` ánh xạ sang Tailwind v4 bằng alias riêng để tránh trùng tên token: `bg-page`, `bg-sheet`, `bg-sunk`, `text-ink`, `text-muted`, `text-matcha`, `bg-matcha`, `bg-matcha-soft`, `text-on-matcha`, `text-hojicha`, `text-persimmon`, `border-line`; font: `font-heading` (Fraunces), `font-prose` (Newsreader), `font-sans` (Be Vietnam Pro); cỡ chữ: `text-display-xl` … `text-quote` (line-height/tracking/weight đi kèm). Component chỉ dùng token/utility này, không hard-code hex. Xem trực quan tại `/lab` (noindex). **P1-01 (21/12/2026):** đã bổ sung test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa (light + dark) — `src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/contrast.test.ts`, `tests/unit/token-contrast.test.ts` — và bảng kiểm tra trực quan ở `/lab` mục 07. Bộ token đầy đủ cho button/card/mascot và tinh chỉnh dark sâu hơn sẽ làm cùng P1-06/P1-05 khi có component thật.
 
 ---
 

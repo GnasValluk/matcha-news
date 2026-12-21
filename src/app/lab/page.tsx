@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import {
   DARK_PRIMITIVES,
@@ -7,12 +9,34 @@ import {
   VIETNAMESE_DIACRITICS,
   type PrimitiveToken,
 } from "@/lib/design-tokens";
+import { evaluateThemes, parseTokenCss, type ContrastResult } from "@/lib/token-contrast";
 import { ThemeToggle } from "./_components/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Lab — Bảng thử token",
   robots: { index: false, follow: false },
 };
+
+// Đọc thẳng tokens.css để bảng tương phản luôn khớp nguồn sự thật (trang tĩnh, chạy lúc build).
+const tokenCssPath = path.join(process.cwd(), "src", "styles", "tokens.css");
+const contrast = evaluateThemes(parseTokenCss(readFileSync(tokenCssPath, "utf8")));
+const contrastChecks = contrast.light
+  .map((light, index) => ({ light, dark: contrast.dark[index] }))
+  .filter((pair): pair is { light: ContrastResult; dark: ContrastResult } => Boolean(pair.dark));
+const contrastPassing = contrastChecks.filter(({ light, dark }) => light.pass && dark.pass).length;
+
+function RatioCell({ result }: { result: ContrastResult }) {
+  return (
+    <td className="px-4 py-3 align-top whitespace-nowrap">
+      <span className={result.pass ? "font-semibold text-matcha" : "font-semibold text-persimmon"}>
+        {result.pass ? "Đạt" : "Chưa đạt"} · {result.ratio.toFixed(2)}:1
+      </span>
+      <span className="block font-sans text-caption text-muted">
+        {result.level} · cần ≥ {result.required}:1
+      </span>
+    </td>
+  );
+}
 
 function Swatch({ token }: { token: PrimitiveToken }) {
   return (
@@ -205,9 +229,73 @@ export default function LabPage() {
           </div>
         </section>
 
+        <section className="py-12">
+          <SectionHeading eyebrow="07 · Tiếp cận" title="Kiểm tra tương phản (tự động)" />
+          <p className="mb-4 max-w-3xl font-sans text-ui text-muted">
+            Tính trực tiếp từ <code className="font-mono">src/styles/tokens.css</code> theo công
+            thức WCAG 2.x. Cùng bộ kiểm tra này chạy trong{" "}
+            <code className="font-mono">pnpm test</code> (lint/CI sẽ đỏ nếu một cặp tụt dưới
+            ngưỡng). AA: ≥ 4.5:1 cho chữ thường, AAA: ≥ 7:1, UI/focus: ≥ 3:1.
+          </p>
+          <p
+            className={
+              contrastPassing === contrastChecks.length
+                ? "mb-6 font-sans text-ui font-semibold text-matcha"
+                : "mb-6 font-sans text-ui font-semibold text-persimmon"
+            }
+          >
+            {contrastPassing}/{contrastChecks.length} cặp đạt ngưỡng ở cả hai theme.
+          </p>
+          <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-sheet">
+            <table className="w-full min-w-[760px] text-left font-sans text-caption">
+              <caption className="sr-only">
+                Kết quả kiểm tra tương phản các cặp token ngữ nghĩa ở theme sáng và Quán đêm
+              </caption>
+              <thead className="border-b border-line font-sans text-label text-hojicha uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    Cặp token (chữ trên nền)
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Chuẩn
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Trang giấy
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Quán đêm
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Dùng cho
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {contrastChecks.map(({ light, dark }) => (
+                  <tr key={light.id} className="border-b border-line align-top last:border-b-0">
+                    <td className="px-4 py-3">
+                      <code className="block font-mono text-caption break-all text-ink">
+                        {light.foreground}
+                      </code>
+                      <code className="block font-mono text-caption break-all text-muted">
+                        trên {light.background}
+                      </code>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-ink">{light.level}</td>
+                    <RatioCell result={light} />
+                    <RatioCell result={dark} />
+                    <td className="px-4 py-3 text-muted">{light.usage}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">
           /lab — noindex, nofollow. Nguồn: <code className="font-mono">src/styles/tokens.css</code>{" "}
-          · <code className="font-mono">src/app/globals.css</code>
+          · <code className="font-mono">src/app/globals.css</code> ·{" "}
+          <code className="font-mono">src/lib/token-contrast.ts</code>
         </footer>
       </div>
     </main>
