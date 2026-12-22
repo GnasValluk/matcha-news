@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Hoạ tiết Đời sống — chén trà và lá matcha">
+  <title>Hoạ tiết Đời sống — chén trà và lá matcha</title>
+
+  <g transform="translate(42 44) rotate(-8) scale(0.82)"><ellipse cx="0" cy="16" rx="24" ry="6" fill="#f7f2e7" stroke="#1f2a22" stroke-width="3"/>
+  <path d="M-17 0H17C17 12 9 18 0 18S-17 12 -17 0Z" fill="#fcf8ef" stroke="#1f2a22" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="0" cy="0" rx="17" ry="5" fill="#a9c293" stroke="#1f2a22" stroke-width="3"/>
+  <path d="M-6 -8C-10 -14 -4 -18 -8 -26M6 -8C2 -14 8 -18 4 -26" fill="none" stroke="#536257" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22 8C32 6 34 -4 30 -12 24 -8 20 -2 22 8Z" fill="#a9c293" stroke="#1f2a22" stroke-width="3" stroke-linejoin="round"/></g>
+  <g transform="translate(118 116) rotate(9) scale(0.82)"><path d="M-16 14C-18 -4 -8 -18 12 -22 16 -4 8 10 -8 16Z" fill="#a9c293" stroke="#1f2a22" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M-14 12C-6 2 2 -8 10 -18" fill="none" stroke="#36573f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 10C24 2 30 0 34 -4" fill="none" stroke="#1f2a22" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="22" cy="16" r="4" fill="#b14a38"/></g>
+  <g fill="#6f9461" opacity="0.5">
+    <circle cx="128" cy="36" r="4"/><circle cx="140" cy="54" r="2.5"/><circle cx="28" cy="120" r="3.5"/><circle cx="56" cy="140" r="2.5"/>
+  </g>
+  <circle cx="80" cy="82" r="3" fill="#b14a38" opacity="0.8"/>
+  <path d="M12 86H20M146 70H154M66 150V158" fill="none" stroke="#536257" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+</svg>

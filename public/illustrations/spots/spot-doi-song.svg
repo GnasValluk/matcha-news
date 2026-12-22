@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Ấm trà, chén matcha và chậu cây">
+  <title>Ấm trà, chén matcha và chậu cây</title>
+
+  <circle cx="160" cy="160" r="150" fill="#fcf8ef" stroke="#1f2a22" stroke-width="10"/>
+  <circle cx="160" cy="160" r="132" fill="none" stroke="#c9d9b7" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <g transform="translate(18 22) scale(0.97)">
+  <ellipse cx="150" cy="284" rx="114" ry="13" fill="#eee7d7"/>
+  <g transform="translate(14 0)">
+    <path d="M232 122C222 106 238 96 228 78" fill="none" stroke="#536257" stroke-width="6" stroke-linecap="round"/>
+    <path d="M250 130C240 114 256 104 246 86" fill="none" stroke="#536257" stroke-width="6" stroke-linecap="round"/>
+    <path d="M70 174C36 172 30 214 68 220" fill="none" stroke="#1f2a22" stroke-width="14" stroke-linecap="round"/>
+    <path d="M226 174C252 168 262 148 258 126 242 132 228 144 220 158" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8" stroke-linejoin="round"/>
+    <ellipse cx="158" cy="190" rx="72" ry="60" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8"/>
+    <path d="M108 162C122 132 194 132 208 162Z" fill="#a9c293" stroke="#1f2a22" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="158" cy="134" r="11" fill="#b14a38" stroke="#1f2a22" stroke-width="6"/>
+    <path d="M96 190C110 206 206 206 220 190" fill="none" stroke="#a9c293" stroke-width="7" stroke-linecap="round"/>
+    <g transform="translate(216 232)">
+      <ellipse cx="0" cy="32" rx="38" ry="9" fill="#f7f2e7" stroke="#1f2a22" stroke-width="6"/>
+      <path d="M-28 4H28C28 24 14 34 0 34S-28 24 -28 4Z" fill="#fcf8ef" stroke="#1f2a22" stroke-width="7" stroke-linejoin="round"/>
+      <ellipse cx="0" cy="4" rx="28" ry="8" fill="#a9c293" stroke="#1f2a22" stroke-width="6"/>
+    </g>
+  </g>
+  <g transform="translate(44 246) scale(0.8)">
+    <path d="M-24 12H24L17 46H-17Z" fill="#d8b48f" stroke="#1f2a22" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="-28" y="6" width="56" height="12" rx="5" fill="#8a5a3c" stroke="#1f2a22" stroke-width="6"/>
+    <path d="M0 8V-20" fill="none" stroke="#1f2a22" stroke-width="6" stroke-linecap="round"/>
+    <path d="M0 -6C-22 -12 -30 -30 -24 -46 -6 -42 6 -26 2 -8Z" fill="#36573f" stroke="#1f2a22" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M2 -8C22 -18 32 -38 28 -54 10 -48 -2 -30 2 -8Z" fill="#a9c293" stroke="#1f2a22" stroke-width="6" stroke-linejoin="round"/>
+  </g></g>
+</svg>

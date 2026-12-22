@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Tờ báo gấp bên chiếc đồng hồ quả quýt">
+  <title>Tờ báo gấp bên chiếc đồng hồ quả quýt</title>
+
+  <circle cx="160" cy="160" r="150" fill="#fcf8ef" stroke="#1f2a22" stroke-width="10"/>
+  <circle cx="160" cy="160" r="132" fill="none" stroke="#c9d9b7" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <g transform="translate(18 22) scale(0.97)">
+  <ellipse cx="150" cy="282" rx="112" ry="13" fill="#eee7d7"/>
+  <g transform="rotate(6 214 118)">
+    <rect x="204" y="34" width="20" height="20" rx="5" fill="#d8b48f" stroke="#1f2a22" stroke-width="7"/>
+    <circle cx="214" cy="118" r="70" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8"/>
+    <circle cx="214" cy="118" r="54" fill="none" stroke="#c9d9b7" stroke-width="6"/>
+    <path d="M214 76V86M214 150V160M172 118H182M246 118H256" fill="none" stroke="#536257" stroke-width="6" stroke-linecap="round"/>
+    <path d="M214 118V86" fill="none" stroke="#1f2a22" stroke-width="8" stroke-linecap="round"/>
+    <path d="M214 118L242 134" fill="none" stroke="#1f2a22" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="214" cy="118" r="8" fill="#b14a38" stroke="#1f2a22" stroke-width="4"/>
+  </g>
+  <g transform="rotate(-7 130 196)">
+    <rect x="30" y="112" width="196" height="168" rx="7" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8"/>
+    <path d="M58 112V280" fill="none" stroke="#536257" stroke-width="4"/>
+    <rect x="72" y="130" width="96" height="12" rx="4" fill="#36573f"/>
+    <rect x="72" y="152" width="136" height="18" rx="3" fill="#536257"/>
+    <rect x="72" y="178" width="64" height="56" rx="5" fill="#c9d9b7" stroke="#1f2a22" stroke-width="5"/>
+    <circle cx="102" cy="202" r="13" fill="#d8b48f" stroke="#1f2a22" stroke-width="4"/>
+    <path d="M72 234C86 214 98 226 110 212 120 202 130 222 136 234Z" fill="#a9c293" stroke="#1f2a22" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#536257" opacity="0.55">
+      <rect x="148" y="180" width="58" height="8" rx="4"/><rect x="148" y="196" width="50" height="8" rx="4"/><rect x="148" y="212" width="56" height="8" rx="4"/><rect x="148" y="228" width="44" height="8" rx="4"/>
+      <rect x="72" y="248" width="134" height="8" rx="4"/><rect x="72" y="264" width="96" height="8" rx="4"/>
+    </g>
+  </g></g>
+</svg>

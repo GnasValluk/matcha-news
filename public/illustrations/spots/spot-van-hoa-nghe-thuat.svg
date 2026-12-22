@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Sách mở dưới chiếc đèn lồng giấy">
+  <title>Sách mở dưới chiếc đèn lồng giấy</title>
+
+  <circle cx="160" cy="160" r="150" fill="#fcf8ef" stroke="#1f2a22" stroke-width="10"/>
+  <circle cx="160" cy="160" r="132" fill="none" stroke="#c9d9b7" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <g transform="translate(18 22) scale(0.97)">
+  <ellipse cx="150" cy="284" rx="112" ry="13" fill="#eee7d7"/>
+  <path d="M150 14V48" fill="none" stroke="#1f2a22" stroke-width="6" stroke-linecap="round"/>
+  <rect x="128" y="46" width="44" height="14" rx="4" fill="#36573f" stroke="#1f2a22" stroke-width="6"/>
+  <ellipse cx="150" cy="100" rx="46" ry="44" fill="#d8b48f" stroke="#1f2a22" stroke-width="8"/>
+  <path d="M108 100C124 88 176 88 192 100M110 118C128 128 172 128 190 118M118 76C132 68 168 68 182 76" fill="none" stroke="#8a5a3c" stroke-width="4" stroke-linecap="round"/>
+  <rect x="132" y="140" width="36" height="12" rx="4" fill="#36573f" stroke="#1f2a22" stroke-width="6"/>
+  <path d="M150 152V186" fill="none" stroke="#b14a38" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 166C140 174 136 184 138 194M150 166C160 174 164 184 162 194" fill="none" stroke="#b14a38" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 186C116 166 82 166 48 180V260C82 246 116 248 150 266Z" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M150 186C184 166 218 166 252 180V260C218 246 184 248 150 266Z" fill="#fcf8ef" stroke="#1f2a22" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M150 186V266" fill="none" stroke="#1f2a22" stroke-width="6"/>
+  <g fill="#536257" opacity="0.5">
+    <rect x="66" y="198" width="64" height="7" rx="3.5"/><rect x="66" y="214" width="56" height="7" rx="3.5"/><rect x="66" y="230" width="62" height="7" rx="3.5"/>
+    <rect x="170" y="198" width="64" height="7" rx="3.5"/><rect x="176" y="214" width="52" height="7" rx="3.5"/><rect x="170" y="230" width="58" height="7" rx="3.5"/>
+  </g>
+  <path d="M48 136Q50 146 60 148 50 150 48 160 46 150 36 148 46 146 48 136Z" fill="#b14a38"/>
+  <path d="M252 126Q254 134 262 136 254 138 252 146 250 138 242 136 250 134 252 126Z" fill="#6f9461"/></g>
+</svg>
