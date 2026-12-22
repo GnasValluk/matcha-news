@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.8 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07, P1-08 đã hiện thực)
+**Phiên bản:** 0.9 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07, P1-08, P1-09 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -468,13 +468,14 @@
 
 | Token | Giá trị | Dùng cho |
 |---|---|---|
-| `--dur-fast` | 140ms | Hover, focus, underline |
-| `--dur-base` | 220ms | Dialog, dropdown, toast, card lift |
-| `--dur-slow` | 360ms | Sheet, accordion, page transition nhẹ |
-| `--dur-ambient` | 6000–8000ms | Hơi trà, mầm trà, chớp mắt |
-| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Vào màn hình, hover |
-| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Chuyển trạng thái |
-| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Đóng, ẩn |
+| `--duration-fast` | 120ms | Hover, focus, underline, nhấn nút |
+| `--duration-base` | 200ms | Dialog, dropdown, toast, nhấc thẻ 2px |
+| `--duration-slow` | 320ms | Sheet, accordion, vào màn hình nhẹ |
+| `--duration-ambient` | 7000ms | Hơi trà, mầm trà, chớp mắt (chu kỳ chậm) |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Vào màn hình, hover, đổi trạng thái nhanh |
+| `--ease-gentle` | `cubic-bezier(0.3, 0.7, 0.2, 1)` | Nhấc thẻ, mở dialog, chuyển cảnh mềm |
+
+> **Đã hiện thực ở P1-09 (22/12/2026):** giá trị thật nằm trong `src/styles/tokens.css` và `MOTION_TOKENS` (`src/lib/design-tokens.ts`); `/lab` mục 14 trưng bày bảng token + mẫu vào màn hình / nhấc thẻ / ambient, với `src/styles/lab.css` chỉ dùng `var(--duration-*)` + `var(--ease-*)` và tắt toàn bộ animation/transition khi `prefers-reduced-motion: reduce`. `src/styles/base.css`, `ui.css`, `editorial.css`, `lab.css` đều có nhánh reduced-motion.
 
 - **Nguyên tắc:** chuyển động để giải thích quan hệ nhân–quả hoặc tạo cảm giác giấy, không để "cho vui". Không bounce lò xo tràn lan; không animation lặp gây mất tập trung khi đang đọc.
 - **Hover card:** nhấc 2px + bóng tăng nhẹ trong 140–220ms; tiêu đề gạch chân kiểu nét cọ.
@@ -518,6 +519,8 @@
 
 ## 13. Checklist QA thiết kế (dùng trước mỗi PR UI)
 
+> **Đã hiện thực ở P1-09 (22/12/2026):** `/lab` mục 15 (`qa-showcase.tsx`) liệt kê đủ 12 mục dưới đây kèm nhãn nguồn bằng chứng (`src/lib/lab-qa.ts` — `QA_CHECKLIST`): **Tự động** (token/typography/contrast/reduced-motion trong `pnpm check`), **Tự động + thủ công**, hoặc **Thủ công** (responsive, dark mode, keyboard, decor, nội dung thật). `pnpm audit:a11y` chạy axe-core + jsdom trên `.next/server/app/lab.html` sau build (0 lỗi serious/critical; jsdom không đo màu/layout nên contrast do `token-contrast.test.ts` phụ trách, còn QA trình duyệt thật thuộc Phase 5).
+
 - [ ] Chỉ dùng token; không hard-code hex, font, shadow, duration.
 - [ ] Đúng vai trò font; tiếng Việt có dấu hiển thị trọn vẹn ở mọi cỡ, không bị cắt dấu.
 - [ ] Contrast AA cho mọi trạng thái (hover, focus, disabled, error, dark mode).
@@ -542,5 +545,5 @@
 - [x] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot — **P1-05, 22/12/2026** (`public/mascot/` + `src/lib/mascot.ts`); watermark OG động ở P2-11.
 - [x] 5 cover template + motif minh hoạ 5 trụ cột — **P1-08, 22/12/2026** (`public/illustrations/` + `src/lib/illustrations.ts`, `/lab` mục 13).
 - [ ] Core UI kit + Editorial components + Article components (trạng thái đầy đủ) — Core UI kit **P1-06**, Editorial components **P1-07** (22/12/2026) đã xong; Article components thuộc Phase 2.
-- [ ] `/lab` styleguide (noindex) + checklist QA thiết kế — đã có mục 04–13 (P1-02..P1-08); checklist QA + axe ở P1-09.
+- [x] `/lab` styleguide (noindex) + checklist QA thiết kế — **P1-09, 22/12/2026**: đủ 15 mục 01–15 (token, chữ, bề mặt, contrast, chất liệu, nhận diện, Matchi, UI kit, editorial, illustration, chuyển động, QA checklist); `pnpm audit:a11y` (axe-core + jsdom) chạy trong CI sau Build, 0 lỗi serious/critical; `/lab` `noindex, nofollow`.
 - [ ] Brand sign-off từ chủ dự án trước khi bước sang Phase 2 UI.
