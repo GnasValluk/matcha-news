@@ -1,0 +1,241 @@
+/* =============================================================================
+   Matcha @ News — Core UI kit (P1-06)
+   Chỉ dùng token ngữ nghĩa; không hex/rgb/URL ngoài. Chuyển động đều có nhánh
+   prefers-reduced-motion: reduce (xem cuối file).
+   ============================================================================= */
+
+@layer components {
+  /* ----- Overlay & Dialog ------------------------------------------------- */
+  .ui-overlay {
+    background-color: color-mix(in srgb, var(--ink) 46%, transparent);
+  }
+
+  .ui-overlay[data-state="open"] {
+    animation: ui-fade-in var(--duration-base) var(--ease-standard);
+  }
+
+  .ui-overlay[data-state="closed"] {
+    animation: ui-fade-out var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-dialog-content[data-state="open"] {
+    animation: ui-pop-in var(--duration-base) var(--ease-gentle);
+  }
+
+  .ui-dialog-content[data-state="closed"] {
+    animation: ui-pop-out var(--duration-fast) var(--ease-standard);
+  }
+
+  /* ----- Sheet ------------------------------------------------------------ */
+  .ui-sheet-content[data-side="right"][data-state="open"] {
+    animation: ui-slide-in-right var(--duration-base) var(--ease-gentle);
+  }
+
+  .ui-sheet-content[data-side="right"][data-state="closed"] {
+    animation: ui-slide-out-right var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-sheet-content[data-side="left"][data-state="open"] {
+    animation: ui-slide-in-left var(--duration-base) var(--ease-gentle);
+  }
+
+  .ui-sheet-content[data-side="left"][data-state="closed"] {
+    animation: ui-slide-out-left var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-sheet-content[data-side="bottom"][data-state="open"] {
+    animation: ui-slide-in-bottom var(--duration-base) var(--ease-gentle);
+  }
+
+  .ui-sheet-content[data-side="bottom"][data-state="closed"] {
+    animation: ui-slide-out-bottom var(--duration-fast) var(--ease-standard);
+  }
+
+  /* ----- Dropdown / Tooltip / Toast -------------------------------------- */
+  .ui-dropdown-content[data-state="open"] {
+    animation: ui-pop-in var(--duration-fast) var(--ease-gentle);
+  }
+
+  .ui-tooltip-content[data-state="delayed-open"],
+  .ui-tooltip-content[data-state="instant-open"] {
+    animation: ui-fade-in var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-toast-root[data-state="open"] {
+    animation: ui-toast-in var(--duration-base) var(--ease-gentle);
+  }
+
+  .ui-toast-root[data-state="closed"] {
+    animation: ui-toast-out var(--duration-fast) var(--ease-standard);
+  }
+
+  /* ----- Tabs (underline variant) ---------------------------------------- */
+  .ui-tabs-trigger--underline[data-state="active"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--space-2);
+    bottom: 0;
+    height: 2px;
+    background-color: var(--color-text);
+  }
+
+  /* ----- Skeleton shimmer ------------------------------------------------- */
+  .ui-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-surface-muted);
+  }
+
+  .ui-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ink) 6%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: ui-shimmer 1.8s var(--ease-standard) infinite;
+  }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes ui-pop-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes ui-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ui-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ui-slide-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes ui-slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-slide-out-bottom {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ui-toast-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay,
+  .ui-dialog-content,
+  .ui-sheet-content,
+  .ui-dropdown-content,
+  .ui-tooltip-content,
+  .ui-toast-root {
+    animation: none !important;
+  }
+
+  .ui-skeleton::after {
+    display: none;
+    animation: none !important;
+  }
+}
