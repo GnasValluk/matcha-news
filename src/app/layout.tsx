@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fraunces, Newsreader } from "next/font/google";
+import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { getClientEnv } from "@/lib/env";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteRobots } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -37,16 +38,63 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 const { NEXT_PUBLIC_SITE_URL } = getClientEnv();
+const DEFAULT_TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
+const OG_IMAGE = BRAND_DIMENSIONS.ogLogo;
 
 export const metadata: Metadata = {
   metadataBase: new URL(NEXT_PUBLIC_SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: DEFAULT_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   robots: siteRobots(),
+  icons: {
+    icon: [
+      { url: BRAND_ASSETS.mark, type: "image/svg+xml" },
+      {
+        url: BRAND_ASSETS.favicon32,
+        sizes: `${BRAND_DIMENSIONS.favicon32.width}x${BRAND_DIMENSIONS.favicon32.height}`,
+        type: "image/png",
+      },
+      {
+        url: BRAND_ASSETS.favicon16,
+        sizes: `${BRAND_DIMENSIONS.favicon16.width}x${BRAND_DIMENSIONS.favicon16.height}`,
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: BRAND_ASSETS.appleTouchIcon,
+        sizes: `${BRAND_DIMENSIONS.appleTouchIcon.width}x${BRAND_DIMENSIONS.appleTouchIcon.height}`,
+        type: "image/png",
+      },
+    ],
+    shortcut: BRAND_ASSETS.favicon32,
+  },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: BRAND_ASSETS.ogLogo,
+        width: OG_IMAGE.width,
+        height: OG_IMAGE.height,
+        type: "image/png",
+        alt: DEFAULT_TITLE,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: BRAND_ASSETS.ogLogo, alt: DEFAULT_TITLE }],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

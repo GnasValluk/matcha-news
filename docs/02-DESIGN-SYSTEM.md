@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.3 — Định hướng thị giác (P1-01, P1-02, P1-03 đã hiện thực)
+**Phiên bản:** 0.4 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -49,6 +49,19 @@
   - App icon 180/512px: mặt Matchi tối giản trên nền matcha-700 bo góc 22%.
 - **Nền sử dụng:** trên `paper` dùng bản mực xanh `ink`/`matcha-700`, dấu `@` màu `persimmon-600`; trên nền `matcha-900` dùng bản màu `paper`. Không đặt logo lên ảnh phức tạp nếu không có nền giấy/đệm tương phản.
 - **Không làm:** kéo giãn, đổi font, thêm bóng đổ, xoay quá 8°, đổi màu `@` sang màu ngoài bảng, đặt sát mép.
+
+> **Đã hiện thực ở P1-04 (22/12/2026):** asset gốc trong `public/brand/`, sinh lại bằng `pnpm build && pnpm brand:export` (`scripts/export-brand-assets.mjs` — chỉ là devDependency build-time `fontkit` + `sharp`, không vào bundle client). Glyph Fraunces/Be Vietnam Pro được chuyển thành path nên SVG hiển thị độc lập với font; offline không gọi mạng. `src/lib/brand.ts` là nguồn đường dẫn/kích thước/màu; `src/app/layout.tsx` gắn icons + OG/Twitter mặc định; `src/app/manifest.ts` xuất `/manifest.webmanifest`; `/lab` mục 09 trưng bày; `tests/unit/brand.test.ts` khoá kích thước, byte budget, an toàn SVG, palette token và contrast.
+>
+> | Asset | Kích thước | Dùng cho |
+> |---|---|---|
+> | `wordmark-horizontal-{light,dark}.svg/.png` | 592×98 (PNG cao 220) | Masthead, OG, ấn phẩm — bản sáng trên `paper`, bản tối trên Quán đêm / `matcha-900` |
+> | `wordmark-vertical-{light,dark}.svg/.png` | 282×213 (PNG cao 360) | Tem, footer, ấn phẩm dọc |
+> | `mark.svg` + `favicon-16/32.png` | 512 vuông (favicon 16/32) | Favicon SVG/PNG, link rel icon |
+> | `app-icon.svg` / `app-icon-square.svg` → `app-icon-192/512.png`, `app-icon-maskable-512.png`, `apple-touch-icon.png` | 180/192/512 vuông | Manifest, Apple touch, maskable (nền tràn viền) |
+> | `social-avatar.svg` → `social-avatar-512.png` | 512×512 | Avatar social |
+> | `og-logo.svg` → `og-logo-1200x630.png` | 1200×630, 32KB | OG/Twitter mặc định (fallback tĩnh tới P2-11) |
+>
+> Màu trong SVG chỉ lấy từ primitive trong `tokens.css`; bản tối của wordmark dùng toàn `paper`, bản sáng dùng `ink` + `matcha-700` + dấu `@` `persimmon-600` (đều đạt ≥ AA, đã test).
 
 ### 2.3. Con dấu & tem (stamp system)
 
@@ -496,8 +509,8 @@
 
 - [ ] `src/styles/tokens.css` đầy đủ primitive + semantic + dark theme; script test contrast trong CI.
 - [ ] Cấu hình font (next/font) + thang chữ + fallback; trang mẫu kiểm tra dấu tiếng Việt.
-- [ ] Bộ asset giấy: grain, tape, stamp, torn edge, brush underline (CSS/SVG nhẹ).
-- [ ] Wordmark, logo dọc, favicon, app icon, avatar social (SVG + PNG).
+- [x] Bộ asset giấy: grain, tape, stamp, torn edge, brush underline (CSS/SVG nhẹ) — **P1-03, 22/12/2026**.
+- [x] Wordmark, logo dọc, favicon, app icon, avatar social, OG logo (SVG + PNG) — **P1-04, 22/12/2026** (`public/brand/` + `src/lib/brand.ts`).
 - [ ] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot + watermark OG.
 - [ ] 5 cover template + motif minh hoạ 5 trụ cột.
 - [ ] Core UI kit + Editorial components + Article components (trạng thái đầy đủ).

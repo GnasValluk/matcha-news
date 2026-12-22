@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import Image from "next/image";
+import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import {
   DARK_PRIMITIVES,
   LIGHT_PRIMITIVES,
@@ -23,6 +25,9 @@ export const metadata: Metadata = {
 // Đọc thẳng tokens.css để bảng tương phản luôn khớp nguồn sự thật (trang tĩnh, chạy lúc build).
 const tokenCssPath = path.join(process.cwd(), "src", "styles", "tokens.css");
 const contrast = evaluateThemes(parseTokenCss(readFileSync(tokenCssPath, "utf8")));
+// Nền cố định cho tile trưng bày logo sáng/tối, lấy từ danh mục primitive thay vì hex cứng.
+const LIGHT_PAPER = LIGHT_PRIMITIVES.find((token) => token.cssVar === "--paper")?.hex;
+const DARK_PAPER = DARK_PRIMITIVES.find((token) => token.cssVar === "--paper")?.hex;
 const contrastChecks = contrast.light
   .map((light, index) => ({ light, dark: contrast.dark[index] }))
   .filter((pair): pair is { light: ContrastResult; dark: ContrastResult } => Boolean(pair.dark));
@@ -392,6 +397,175 @@ export default function LabPage() {
             <code className="font-mono">aria-hidden=&quot;true&quot;</code>; con dấu mang nghĩa thì
             để chữ đọc được; không phủ grain lên vùng chữ dài ở opacity cao.
           </p>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading eyebrow="09 · Nhận diện" title="Wordmark, biểu tượng & OG logo" />
+          <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
+            Asset gốc ở <code className="font-mono">public/brand/</code>, vẽ từ glyph thật (Fraunces
+            + Be Vietnam Pro) bằng{" "}
+            <code className="font-mono">scripts/export-brand-assets.mjs</code> sau{" "}
+            <code className="font-mono">pnpm build</code>. SVG không nhúng raster/URL ngoài, màu
+            khớp primitive trong <code className="font-mono">tokens.css</code>; PNG xuất 16/32/180/
+            192/512 + maskable + avatar + OG 1200×630.
+          </p>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-7">
+              <p className="font-sans text-label text-hojicha uppercase">
+                Wordmark ngang · bản sáng
+              </p>
+              <div
+                className="mt-4 flex items-center rounded-[var(--radius-sm)] border border-line px-6 py-8"
+                style={{ backgroundColor: LIGHT_PAPER }}
+              >
+                <Image
+                  src={BRAND_ASSETS.wordmarkHorizontalLight}
+                  alt="Matcha @ News"
+                  width={BRAND_DIMENSIONS.wordmarkHorizontal.width}
+                  height={BRAND_DIMENSIONS.wordmarkHorizontal.height}
+                  unoptimized
+                  className="h-auto w-full max-w-[520px]"
+                />
+              </div>
+              <p className="mt-3 font-sans text-caption text-muted">
+                Trên nền <code className="font-mono">paper</code> /{" "}
+                <code className="font-mono">paper-raised</code>; bề ngang tối thiểu 140px.
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-5">
+              <p className="font-sans text-label text-hojicha uppercase">
+                Wordmark ngang · bản tối
+              </p>
+              <div
+                className="mt-4 flex items-center rounded-[var(--radius-sm)] border border-line px-5 py-6"
+                style={{ backgroundColor: DARK_PAPER }}
+              >
+                <Image
+                  src={BRAND_ASSETS.wordmarkHorizontalDark}
+                  alt="Matcha @ News — bản cho nền tối"
+                  width={BRAND_DIMENSIONS.wordmarkHorizontal.width}
+                  height={BRAND_DIMENSIONS.wordmarkHorizontal.height}
+                  unoptimized
+                  className="h-auto w-full"
+                />
+              </div>
+              <p className="mt-3 font-sans text-caption text-muted">
+                Trên Quán đêm / <code className="font-mono">matcha-900</code>: toàn bộ mực giấy.
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-4">
+              <p className="font-sans text-label text-hojicha uppercase">Mark & favicon 16/32</p>
+              <div className="mt-4 flex flex-wrap items-end gap-5">
+                <Image
+                  src={BRAND_ASSETS.mark}
+                  alt="Biểu tượng Matcha @ News"
+                  width={96}
+                  height={96}
+                  unoptimized
+                />
+                <div className="flex items-end gap-3">
+                  <Image src={BRAND_ASSETS.favicon32} alt="Favicon 32px" width={32} height={32} />
+                  <Image src={BRAND_ASSETS.favicon16} alt="Favicon 16px" width={16} height={16} />
+                </div>
+              </div>
+              <p className="mt-4 font-sans text-caption text-muted">
+                Con dấu <code className="font-mono">@</code> + mầm lá trên{" "}
+                <code className="font-mono">matcha-700</code>, bo góc 112/512 (~22%).
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-4">
+              <p className="font-sans text-label text-hojicha uppercase">
+                App icon 192/512 + maskable
+              </p>
+              <div className="mt-4 flex flex-wrap items-end gap-5">
+                <Image
+                  src={BRAND_ASSETS.appIcon512}
+                  alt="App icon Matcha @ News — mặt Matchi"
+                  width={112}
+                  height={112}
+                />
+                <Image
+                  src={BRAND_ASSETS.appIconMaskable512}
+                  alt="App icon maskable 512px"
+                  width={80}
+                  height={80}
+                />
+              </div>
+              <p className="mt-4 font-sans text-caption text-muted">
+                Apple touch 180px dùng nền bo góc; maskable nền tràn viền, nội dung trong vùng an
+                toàn.
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-4">
+              <p className="font-sans text-label text-hojicha uppercase">Wordmark dọc · sáng/tối</p>
+              <div className="mt-4 flex gap-4">
+                <div
+                  className="flex-1 rounded-[var(--radius-sm)] border border-line p-3"
+                  style={{ backgroundColor: LIGHT_PAPER }}
+                >
+                  <Image
+                    src={BRAND_ASSETS.wordmarkVerticalLight}
+                    alt="Matcha @ News — wordmark dọc bản sáng"
+                    width={BRAND_DIMENSIONS.wordmarkVertical.width}
+                    height={BRAND_DIMENSIONS.wordmarkVertical.height}
+                    unoptimized
+                    className="h-auto w-full"
+                  />
+                </div>
+                <div
+                  className="flex-1 rounded-[var(--radius-sm)] border border-line p-3"
+                  style={{ backgroundColor: DARK_PAPER }}
+                >
+                  <Image
+                    src={BRAND_ASSETS.wordmarkVerticalDark}
+                    alt="Matcha @ News — wordmark dọc bản tối"
+                    width={BRAND_DIMENSIONS.wordmarkVertical.width}
+                    height={BRAND_DIMENSIONS.wordmarkVertical.height}
+                    unoptimized
+                    className="h-auto w-full"
+                  />
+                </div>
+              </div>
+              <p className="mt-4 font-sans text-caption text-muted">
+                Kẹp giữa hai đường kẻ mảnh — dùng cho tem, footer, ấn phẩm.
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-8">
+              <p className="font-sans text-label text-hojicha uppercase">
+                OG logo 1200×630 & avatar social
+              </p>
+              <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
+                <Image
+                  src={BRAND_ASSETS.ogLogo}
+                  alt="Matcha @ News — Tin tức ủ chậm. Góc nhìn chín kỹ."
+                  width={BRAND_DIMENSIONS.ogLogo.width}
+                  height={BRAND_DIMENSIONS.ogLogo.height}
+                  className="h-auto w-full max-w-[420px] rounded-[var(--radius-sm)] border border-line"
+                />
+                <div className="shrink-0">
+                  <Image
+                    src={BRAND_ASSETS.socialAvatar512}
+                    alt="Ảnh đại diện social Matcha @ News"
+                    width={112}
+                    height={112}
+                    className="rounded-full border border-line"
+                  />
+                  <p className="mt-2 max-w-[120px] font-sans text-caption text-muted">
+                    Avatar social 512px
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 font-sans text-caption text-muted">
+                Ảnh OG tĩnh 32KB (&lt; 300KB), fallback cho tới khi có OG động P2-11;{" "}
+                <code className="font-mono">layout.tsx</code> đã trỏ mặc định icons + OG/Twitter.
+              </p>
+            </article>
+          </div>
         </section>
 
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">
