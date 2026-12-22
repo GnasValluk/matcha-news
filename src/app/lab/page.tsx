@@ -329,6 +329,71 @@ export default function LabPage() {
           </div>
         </section>
 
+        <section className="py-12">
+          <SectionHeading eyebrow="08 · Chất liệu" title="Giấy, washi tape, con dấu & mép xé" />
+          <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
+            Chất liệu nằm trong <code className="font-mono">src/styles/texture.css</code>: grain
+            toàn trang qua <code className="font-mono">body::before</code>, washi tape, con dấu mask
+            mực in và mép xé — tất cả SVG data URI nội tuyến ≤ 2KB, không ảnh raster. Màu đọc từ
+            token; dark theme giảm <code className="font-mono">--texture-decor-opacity</code> xuống
+            0.82, grain tăng nhẹ lên 4.2%.
+          </p>
+          <div className="grid gap-8 md:grid-cols-3">
+            <article className="relative rounded-[var(--radius-md)] border border-line bg-sheet p-6 pt-10 shadow-[var(--shadow-paper)]">
+              <span
+                className="washi-tape washi-tape--kinako washi-tape--tilt-left absolute -top-2.5 left-8"
+                aria-hidden="true"
+              />
+              <p className="font-sans text-label text-hojicha uppercase">Washi tape</p>
+              <h3 className="mt-2 font-heading text-h3 text-ink">Giấy dán ba tông</h3>
+              <div className="mt-5 flex flex-wrap items-center gap-5">
+                <span
+                  className="washi-tape washi-tape--matcha washi-tape--short washi-tape--tilt-right"
+                  aria-hidden="true"
+                />
+                <span
+                  className="washi-tape washi-tape--hojicha washi-tape--long washi-tape--slim washi-tape--tilt-left"
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="mt-4 font-sans text-caption text-muted">
+                72–120px · cao 20–24px · xoay ±4° · opacity 0.68 × decor
+              </p>
+            </article>
+
+            <article className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-line bg-sheet p-6 shadow-[var(--shadow-paper)]">
+              <p className="font-sans text-label text-hojicha uppercase">Con dấu</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="stamp-ink">Mới</span>
+                <span className="stamp-ink stamp-ink--rect stamp-ink--tilt-right">Matcha chọn</span>
+              </div>
+              <p className="font-sans text-caption text-muted">
+                Mực <code className="font-mono">--color-stamp</code>, viền đôi, mask nhiễu in, tối
+                đa 1 tem/thẻ. Chữ hiển thị dạng in hoa.
+              </p>
+            </article>
+
+            <article className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-sheet shadow-[var(--shadow-paper)]">
+              <div className="bg-sheet p-6">
+                <p className="font-sans text-label text-hojicha uppercase">Mép xé</p>
+                <h3 className="mt-2 font-heading text-h3 text-ink">Divider / đáy hero</h3>
+              </div>
+              <div className="torn-edge" aria-hidden="true" />
+              <div className="bg-sunk p-6">
+                <p className="font-sans text-caption text-muted">
+                  Mask SVG lặp ngang 120px, màu qua <code className="font-mono">--torn-color</code>;
+                  không cắt ngang thân bài.
+                </p>
+              </div>
+            </article>
+          </div>
+          <p className="mt-6 max-w-3xl font-sans text-caption text-muted">
+            Quy tắc: mỗi khung hình tối đa 1–2 chi tiết; washi tape luôn{" "}
+            <code className="font-mono">aria-hidden=&quot;true&quot;</code>; con dấu mang nghĩa thì
+            để chữ đọc được; không phủ grain lên vùng chữ dài ở opacity cao.
+          </p>
+        </section>
+
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">
           /lab — noindex, nofollow. Nguồn: <code className="font-mono">src/styles/tokens.css</code>{" "}
           · <code className="font-mono">src/app/globals.css</code> ·{" "}

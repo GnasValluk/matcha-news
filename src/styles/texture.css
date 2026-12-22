@@ -1,0 +1,214 @@
+/* =============================================================================
+   Matcha @ News — Chất liệu giấy & chi tiết thủ công (P1-03)
+   Toàn bộ là CSS + SVG data URI nội tuyến (mỗi asset ≤ 2KB, không ảnh raster,
+   không URL ngoài). Màu lấy từ token; opacity & theme nằm trong tokens.css.
+   Dùng tiết chế: tối đa 1–2 chi tiết / khung hình (docs/02-DESIGN-SYSTEM.md §6).
+   ============================================================================= */
+
+:root {
+  /* Nhiễu grain giấy (feTurbulence, đơn sắc) — phủ toàn trang ở opacity token. */
+  --texture-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Mực in hơi khuyết (mask alpha) cho con dấu. */
+  --texture-ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 -3.2'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* Mép xé răng cưa mềm (mask) cho divider/hero. */
+  --texture-torn-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14V6l6 3 6-5 6 4 6-3 6 5 6-6 6 4 6-2 6 5 6-6 6 3 6-3 6 5 6-5 6 3 6-4 6 5 6-5 6 2 6-3V14z'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  /* Sợi giấy rất nhẹ trên nền --paper; grain phủ bằng body::before. */
+  body {
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--ink) 1.8%, transparent) 0 1px,
+        transparent 1px 9px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink) 1.3%, transparent) 0 1px,
+        transparent 1px 13px
+      );
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-grain);
+    pointer-events: none;
+    background-image: var(--texture-grain-image);
+    background-size: 160px 160px;
+    background-repeat: repeat;
+    opacity: var(--texture-grain-opacity);
+  }
+
+  @media print {
+    body::before {
+      display: none;
+    }
+  }
+}
+
+@layer components {
+  /* ----- Washi tape -------------------------------------------------------
+     Dải giấy dán: rộng 72–120px, cao 20–28px, hai đầu răng cưa, xoay ±4°,
+     opacity 55–75% (nhân --texture-decor-opacity để dịu ở dark).
+     Luôn là trang trí: thêm aria-hidden="true" khi dùng. */
+  .washi-tape {
+    --tape-color: var(--kinako-200);
+    --tape-width: 6.5rem; /* 104px */
+    --tape-height: 1.5rem; /* 24px */
+    --tape-rotate: -2deg;
+    --tape-opacity: 0.68;
+    display: block;
+    width: var(--tape-width);
+    height: var(--tape-height);
+    pointer-events: none;
+    background-color: var(--tape-color);
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink) 9%, transparent) 0 1px,
+        transparent 1px 9px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--ink) 5%, transparent) 0 1px,
+        transparent 1px 7px
+      );
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      97% 12%,
+      100% 25%,
+      97% 38%,
+      100% 50%,
+      97% 63%,
+      100% 75%,
+      97% 88%,
+      100% 100%,
+      0 100%,
+      3% 88%,
+      0 75%,
+      3% 63%,
+      0 50%,
+      3% 38%,
+      0 25%,
+      3% 12%
+    );
+    transform: rotate(var(--tape-rotate));
+    opacity: calc(var(--tape-opacity) * var(--texture-decor-opacity));
+  }
+
+  .washi-tape--kinako {
+    --tape-color: var(--kinako-200);
+  }
+
+  .washi-tape--matcha {
+    --tape-color: var(--matcha-200);
+  }
+
+  .washi-tape--hojicha {
+    --tape-color: var(--hojicha-300);
+  }
+
+  .washi-tape--short {
+    --tape-width: 4.5rem; /* 72px */
+  }
+
+  .washi-tape--long {
+    --tape-width: 7.5rem; /* 120px */
+  }
+
+  .washi-tape--slim {
+    --tape-height: 1.25rem; /* 20px */
+  }
+
+  .washi-tape--tilt-left {
+    --tape-rotate: -4deg;
+  }
+
+  .washi-tape--tilt-right {
+    --tape-rotate: 3.5deg;
+  }
+
+  /* ----- Con dấu (stamp) --------------------------------------------------
+     Viền đôi, mực --color-stamp, xoay nhẹ, mask mực khuyết. Tối đa 1 tem/thẻ. */
+  .stamp-ink {
+    --stamp-rotate: -3deg;
+    --stamp-opacity: 0.92;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.75rem;
+    min-height: 3.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--color-stamp);
+    border-radius: var(--radius-full);
+    color: var(--color-stamp);
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-label);
+    font-weight: var(--weight-label);
+    line-height: var(--leading-label);
+    letter-spacing: var(--tracking-label);
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(var(--stamp-rotate));
+    opacity: calc(var(--stamp-opacity) * var(--texture-decor-opacity));
+    -webkit-mask-image: var(--texture-ink-mask);
+    mask-image: var(--texture-ink-mask);
+    -webkit-mask-size: 96px 96px;
+    mask-size: 96px 96px;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+  }
+
+  .stamp-ink::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .stamp-ink--rect {
+    min-width: 0;
+    min-height: 0;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+  }
+
+  .stamp-ink--straight {
+    --stamp-rotate: 0deg;
+  }
+
+  .stamp-ink--tilt-right {
+    --stamp-rotate: 2deg;
+  }
+
+  /* ----- Mép xé (torn edge) ----------------------------------------------
+     Chỉ dùng ở divider hoặc đáy hero; không cắt ngang thân bài. */
+  .torn-edge {
+    --torn-color: var(--color-surface);
+    --torn-height: 14px;
+    display: block;
+    width: 100%;
+    height: var(--torn-height);
+    background-color: var(--torn-color);
+    opacity: var(--texture-decor-opacity);
+    -webkit-mask-image: var(--texture-torn-mask);
+    mask-image: var(--texture-torn-mask);
+    -webkit-mask-size: 120px 100%;
+    mask-size: 120px 100%;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+  }
+
+  .torn-edge--flip {
+    transform: scaleY(-1);
+  }
+}
