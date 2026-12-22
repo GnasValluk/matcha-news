@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Sổ tay mở cùng bút máy">
+  <title>Sổ tay mở cùng bút máy</title>
+
+  <circle cx="160" cy="160" r="150" fill="#fcf8ef" stroke="#1f2a22" stroke-width="10"/>
+  <circle cx="160" cy="160" r="132" fill="none" stroke="#c9d9b7" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <g transform="translate(18 22) scale(0.97)">
+  <ellipse cx="150" cy="282" rx="114" ry="13" fill="#eee7d7"/>
+  <g transform="rotate(-4 148 186)">
+    <rect x="32" y="84" width="116" height="180" rx="9" fill="#36573f" stroke="#1f2a22" stroke-width="8"/>
+    <rect x="152" y="84" width="116" height="180" rx="9" fill="#36573f" stroke="#1f2a22" stroke-width="8"/>
+    <rect x="46" y="98" width="102" height="152" rx="5" fill="#fcf8ef" stroke="#1f2a22" stroke-width="6"/>
+    <rect x="152" y="98" width="102" height="152" rx="5" fill="#fcf8ef" stroke="#1f2a22" stroke-width="6"/>
+    <g fill="#536257" opacity="0.5">
+      <rect x="62" y="122" width="68" height="7" rx="3.5"/><rect x="62" y="138" width="58" height="7" rx="3.5"/><rect x="62" y="154" width="64" height="7" rx="3.5"/><rect x="62" y="170" width="48" height="7" rx="3.5"/><rect x="62" y="186" width="60" height="7" rx="3.5"/>
+      <rect x="168" y="122" width="68" height="7" rx="3.5"/><rect x="168" y="138" width="52" height="7" rx="3.5"/><rect x="168" y="154" width="62" height="7" rx="3.5"/><rect x="168" y="170" width="58" height="7" rx="3.5"/><rect x="168" y="186" width="42" height="7" rx="3.5"/>
+    </g>
+    <rect x="62" y="206" width="52" height="8" rx="4" fill="#36573f"/>
+    <rect x="168" y="206" width="56" height="8" rx="4" fill="#b14a38"/>
+    <g fill="#fcf8ef" stroke="#1f2a22" stroke-width="5">
+      <ellipse cx="150" cy="118" rx="11" ry="7"/><ellipse cx="150" cy="150" rx="11" ry="7"/><ellipse cx="150" cy="182" rx="11" ry="7"/><ellipse cx="150" cy="214" rx="11" ry="7"/>
+    </g>
+  </g>
+  <g transform="rotate(32 228 196)">
+    <rect x="216" y="104" width="22" height="120" rx="11" fill="#a9c293" stroke="#1f2a22" stroke-width="7"/>
+    <rect x="240" y="118" width="7" height="42" rx="3.5" fill="#b14a38" stroke="#1f2a22" stroke-width="4"/>
+    <rect x="216" y="220" width="22" height="16" fill="#fcf8ef" stroke="#1f2a22" stroke-width="6"/>
+    <path d="M216 236H238L227 272Z" fill="#d8b48f" stroke="#1f2a22" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M227 248V264" fill="none" stroke="#1f2a22" stroke-width="3"/>
+  </g></g>
+</svg>

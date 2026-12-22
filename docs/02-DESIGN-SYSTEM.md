@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.7 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07 đã hiện thực)
+**Phiên bản:** 0.8 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07, P1-08 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -447,6 +447,8 @@
 - Không đặt chữ tiêu đề lên ảnh bìa chính (tránh trùng lặp với H1 và khó đọc trên mobile); riêng OG image có chữ theo template.
 - Luôn có `alt` mô tả nội dung ảnh; ảnh trang trí thuần tuý dùng `alt=""`.
 
+> **Đã hiện thực ở P1-08 (22/12/2026):** `scripts/build-illustration-assets.mjs` (`pnpm illustrations:build`, dùng `sharp` sẵn có, không phụ thuộc `.next`) sinh `public/illustrations/`: 5 cover SVG 1600×900 (`cover-{matcha-cup,paper-collage,editorial-frame,pattern-motif,typographic-poster}.svg`) + 5 PNG OG tĩnh 1200×630 (`*-og.png`, ≤ 25KB mỗi file) để dùng làm fallback/OG động; 5 spot 320×320 (`spots/spot-{slug}.svg`) và 5 pattern 160×160 (`patterns/pattern-{slug}.svg`) khớp 5 slug trụ cột. SVG phẳng kiểu paper-cut, không `<text>`/raster/script/href ngoài, màu chỉ từ primitive `tokens.css`; riêng `pattern-motif` lặp tile bằng `<pattern>` nội bộ. Metadata/alt/usage/`ILLUSTRATION_SECTION_KITS`/`ILLUSTRATION_LICENSE` (tác phẩm gốc, không asset bên thứ ba) và `ILLUSTRATION_RULES` nằm ở `src/lib/illustrations.ts`; `/lab` mục 13 trưng bày cover + OG + spot + pattern; `tests/unit/illustrations.test.ts` (6 test).
+
 ### 9.4. Ảnh thật (nếu dùng)
 
 - Chỉ dùng ảnh có giấy phép rõ ràng (tự chụp, CC có ghi công, mua bản quyền). Lưu credit + nguồn trong `media.credit`.
@@ -537,8 +539,8 @@
 - [x] Cấu hình font (next/font) + thang chữ + fallback; trang mẫu kiểm tra dấu tiếng Việt — **P0-06/P1-02** (`/lab` mục 04–05).
 - [x] Bộ asset giấy: grain, tape, stamp, torn edge, brush underline (CSS/SVG nhẹ) — **P1-03, 22/12/2026**.
 - [x] Wordmark, logo dọc, favicon, app icon, avatar social, OG logo (SVG + PNG) — **P1-04, 22/12/2026** (`public/brand/` + `src/lib/brand.ts`).
-- [x] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot — **P1-05, 22/12/2026** (`public/mascot/` + `src/lib/mascot.ts`); watermark OG còn ở P1-08.
-- [ ] 5 cover template + motif minh hoạ 5 trụ cột.
+- [x] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot — **P1-05, 22/12/2026** (`public/mascot/` + `src/lib/mascot.ts`); watermark OG động ở P2-11.
+- [x] 5 cover template + motif minh hoạ 5 trụ cột — **P1-08, 22/12/2026** (`public/illustrations/` + `src/lib/illustrations.ts`, `/lab` mục 13).
 - [ ] Core UI kit + Editorial components + Article components (trạng thái đầy đủ) — Core UI kit **P1-06**, Editorial components **P1-07** (22/12/2026) đã xong; Article components thuộc Phase 2.
-- [ ] `/lab` styleguide (noindex) + checklist QA thiết kế — đã có mục 04–12 (P1-02..P1-07); checklist QA + axe ở P1-09.
+- [ ] `/lab` styleguide (noindex) + checklist QA thiết kế — đã có mục 04–13 (P1-02..P1-08); checklist QA + axe ở P1-09.
 - [ ] Brand sign-off từ chủ dự án trước khi bước sang Phase 2 UI.
