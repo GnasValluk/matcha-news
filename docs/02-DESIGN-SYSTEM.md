@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.6 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06 đã hiện thực)
+**Phiên bản:** 0.7 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06, P1-07 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -136,6 +136,12 @@
 | `--color-danger` | `--persimmon-600` | `--persimmon-300` |
 | `--color-inverse-surface` | `--matcha-900` | `--paper` (dark) |
 | `--color-on-inverse` | `--paper` | `--ink` (dark) |
+| `--color-on-inverse-muted` | `--matcha-200` | `--ink-muted` (dark) |
+| `--color-on-inverse-accent` | `--matcha-300` | `--matcha-300` |
+| `--color-focus-on-inverse` | `--matcha-200` | `--matcha-300` |
+| `--color-note-surface` | `--kinako-200` | `--kinako-200` |
+| `--color-on-note` | `--matcha-900` | `--matcha-900` |
+| `--color-on-note-muted` | `--matcha-700` | `--matcha-700` |
 
 ### 3.3. Kiểm tra tương phản (đã tính toán)
 
@@ -150,7 +156,8 @@
 | `matcha-500` trên nền giấy | 3.09 / 3.26 | — | **Không dùng cho chữ**; chỉ trang trí |
 
 - Chữ trên nút primary: `--color-on-accent` trên `--color-accent` đạt 7.26 (light) / 8.64 (dark) — AAA.
-- Bề mặt đảo (tooltip, toast đậm — P1-06): `--color-on-inverse` trên `--color-inverse-surface` đạt 10.84 (light) / 13.84 (dark) — AAA. `--color-on-accent` trên `--color-danger` đạt 4.82 (light) / 6.57 (dark) và trên `--color-success` đạt 4.77 (light) / 8.64 (dark) — AA; các cặp này đã khai báo trong `CONTRAST_CHECKS`.
+- Bề mặt đảo (tooltip, toast đậm — P1-06; footer, rail tối — P1-07): `--color-on-inverse` trên `--color-inverse-surface` đạt 10.84 (light) / 13.84 (dark) — AAA. `--color-on-accent` trên `--color-danger` đạt 4.82 (light) / 6.57 (dark) và trên `--color-success` đạt 4.77 (light) / 8.64 (dark) — AA; các cặp này đã khai báo trong `CONTRAST_CHECKS`.
+- Token bổ sung ở P1-07 (đã khai báo trong `CONTRAST_CHECKS`): `--color-on-inverse-muted` trên nền đảo 8.12/9.07 (AAA), `--color-on-inverse-accent` 6.24/8.64 (AA), `--color-focus-on-inverse` 8.12/8.64 (UI), `--color-on-note` trên `--color-note-surface` (`kinako-200`) 9.28 (AAA), `--color-on-note-muted` 4.47 (AA). Giấy note giữ màu kem ở cả hai theme; `on-note*` luôn là mực xanh đậm.
 - Màu `kinako-200`, `hojicha-300`, `matcha-300` (trên nền sáng) **không dùng làm màu chữ**; chỉ làm nền/trang trí.
 - Trạng thái không bao giờ chỉ phân biệt bằng màu: luôn kèm icon/chữ (ví dụ xu hướng tăng có mũi tên + `+3`).
 - **Đã tự động hoá (P1-01, 21/12/2026):** `src/lib/contrast.ts` (công thức WCAG 2.x) + `src/lib/token-contrast.ts` đọc trực tiếp `src/styles/tokens.css` và kiểm tra mọi cặp chữ/nền ngữ nghĩa ở cả hai theme trong `pnpm test` (và CI). Bảng kết quả hiển thị tại `/lab` mục 07. Thêm màu/chữ mới phải khai báo cặp trong `CONTRAST_CHECKS`; test sẽ đỏ nếu tụt dưới ngưỡng.
@@ -291,7 +298,7 @@
 | `EmptyState` | icon/minh hoạ, tiêu đề, mô tả, CTA | Dùng Matchi scene tương ứng; thân thiện, không đổ lỗi người dùng |
 | `Breadcrumb` | — | Ngăn bằng dấu `/` mảnh hoặc lá nhỏ; có JSON-LD `BreadcrumbList` |
 
-> **Đã hiện thực ở P1-06 (22/12/2026):** `src/components/ui/` gồm 19 module + barrel `index.ts` (`Button`, `IconButton`, `Link`, `Tag`, `Stamp`, `Spinner`, `icons`, `field`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`/`RadioItem`, `Dialog`, `Sheet`, `Dropdown`, `Tabs`, `Toast`, `Tooltip`, `Skeleton`, `EmptyState`). Tương tác dùng `radix-ui` 1.9.1 (dependency UI duy nhất, theo ADR-0001); `Select` dùng `<select>` native bọc token; `"use client"` chỉ ở module tương tác, `Button`/`Spinner`/`EmptyState` render được từ Server Component. `src/styles/ui.css` chứa overlay `color-mix`, keyframes dialog/sheet/dropdown/tooltip/toast, `.ui-skeleton` và tắt toàn bộ khi `prefers-reduced-motion: reduce`. Token mới `--color-inverse-surface`/`--color-on-inverse` (AAA ở cả hai theme). `/lab` mục 11 trưng bày đủ variant/state tĩnh + bản tương tác; `tests/unit/ui-kit.test.tsx` (16 test: SSR markup, aria/state, guard token/a11y/`"use client"`/dependency). `Breadcrumb`/`Popover` chưa hiện thực trong P1-06 (để P1-07 hoặc phase sau khi có ngữ cảnh sử dụng); `Radio` đã có trong kit qua `RadioGroup`/`RadioItem`.
+> **Đã hiện thực ở P1-06 (22/12/2026):** `src/components/ui/` gồm 19 module + barrel `index.ts` (`Button`, `IconButton`, `Link`, `Tag`, `Stamp`, `Spinner`, `icons`, `field`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`/`RadioItem`, `Dialog`, `Sheet`, `Dropdown`, `Tabs`, `Toast`, `Tooltip`, `Skeleton`, `EmptyState`). Tương tác dùng `radix-ui` 1.9.1 (dependency UI duy nhất, theo ADR-0001); `Select` dùng `<select>` native bọc token; `"use client"` chỉ ở module tương tác, `Button`/`Spinner`/`EmptyState` render được từ Server Component. `src/styles/ui.css` chứa overlay `color-mix`, keyframes dialog/sheet/dropdown/tooltip/toast, `.ui-skeleton` và tắt toàn bộ khi `prefers-reduced-motion: reduce`. Token mới `--color-inverse-surface`/`--color-on-inverse` (AAA ở cả hai theme). `/lab` mục 11 trưng bày đủ variant/state tĩnh + bản tương tác; `tests/unit/ui-kit.test.tsx` (16 test: SSR markup, aria/state, guard token/a11y/`"use client"`/dependency). `Breadcrumb`/`Popover` chưa hiện thực trong P1-06 (để P1-07 hoặc phase sau khi có ngữ cảnh sử dụng); `Radio` đã có trong kit qua `RadioGroup`/`RadioItem`. **Cập nhật P1-07:** `Breadcrumb` đã có trong `src/components/editorial/breadcrumb.tsx` (kèm JSON-LD `BreadcrumbList`); `Popover` vẫn chưa cần.
 
 ### 7.2. Editorial components (`src/components/editorial`)
 
@@ -310,6 +317,8 @@
 | `SearchDialog` | Overlay ⌘K: input lớn Fraunces, kết quả nhóm, gợi ý "đang được tìm", phím điều hướng | Mở bằng nút hoặc ⌘/Ctrl+K; đóng Esc; trả focus |
 | `TOC` | Mục lục sticky bên phải bài viết, active section theo IntersectionObserver; mobile dạng accordion | `aria-label="Mục lục"`; không che nội dung |
 | `Breadcrumb` | Đường dẫn Chủ đề › Bài viết | Kèm JSON-LD |
+
+> **Đã hiện thực ở P1-07 (22/12/2026):** `src/components/editorial/` gồm `masthead.tsx`, `footer.tsx`, `article-card.tsx` (5 variant `feature`/`sheet`/`clipping`/`note`/`rank`), `trending-list.tsx`, `section-heading.tsx`, `breadcrumb.tsx`, `toc.tsx`, `newsletter-form.tsx`, `search-dialog.tsx` + barrel `index.ts`; `src/components/seo/json-ld.tsx` (`JsonLd`, `serializeJsonLd` chống đóng thẻ `<script>`); `src/lib/site.ts` (nav, 3 nhóm link footer, 5 chuyên mục, colophon, chữ ký "ủ chậm — đọc kỹ — nghĩ sâu"); `src/lib/date.ts` thêm `getCurrentDate`/`getCurrentSiteYear`; `src/styles/editorial.css` import sau `ui.css` (hover nhấc thẻ, gạch chân nét cọ, `.masthead-sheet`, `.toc-link`, `.footer-torn` dùng `--color-bg` để mép xé hiện trên nền tối, focus sáng trên nền đảo, tắt chuyển động khi `prefers-reduced-motion`). Token mới `--color-on-inverse-muted`/`--color-on-inverse-accent`/`--color-focus-on-inverse` + cặp giấy note `--color-note-surface`/`--color-on-note`/`--color-on-note-muted` (đã vào `CONTRAST_CHECKS`). Responsive chốt: `<768px` menu `Sheet` toàn màn hình + nút tìm kiếm icon luôn hiện; tablet `768–1023px` hiện nav rút gọn 4 mục đầu; desktop `≥1024px` đủ 5 mục; wordmark mobile 1.75rem (gọn 1.5rem), tablet+ 2.5rem (gọn 2rem). Masthead sticky tự gọn khi cuộn >48px, đổi theme ghi `localStorage` `mn-theme` + `MutationObserver` đồng bộ `aria-pressed`; nhận `activeHref` từ server thay vì hook router. Footer nền tối ở cả hai theme nên luôn dùng wordmark bản mực sáng (`wordmark-horizontal-dark.svg`). `SearchDialog`: ⌘K/Ctrl+K, Esc, trả focus có điều kiện (`isConnected`), Enter trong ô chọn gợi ý active (bỏ qua khi đang IME composing) còn nút "Tìm toàn trang" luôn submit GET `/tim-kiem`, input không `focus:outline-none` để giữ focus ring toàn cục. `NewsletterForm`: validate email + consent, honeypot, `POST /api/newsletter` (double opt-in), trạng thái thành công có Matchi `letter-newsletter`, tiêu đề theo `headingLevel`. `/lab` mục 12 (tĩnh + tương tác, `searchHotkey={false}` vì nhiều demo); `tests/unit/editorial.test.tsx` (20 test: SSR markup, aria/JSON-LD, guard token/a11y/`"use client"`, contract nguồn). Nav "Chủ đề" tạm trỏ `/#chu-de` chờ trang danh mục ở P2-06. Chưa QA trình duyệt thật (axe/Playwright ở Phase 5).
 
 ### 7.3. Article components (`src/components/article`)
 
@@ -524,12 +533,12 @@
 
 ## 14. Bàn giao Phase 1 (Design Deliverables)
 
-- [ ] `src/styles/tokens.css` đầy đủ primitive + semantic + dark theme; script test contrast trong CI.
-- [ ] Cấu hình font (next/font) + thang chữ + fallback; trang mẫu kiểm tra dấu tiếng Việt.
+- [x] `src/styles/tokens.css` đầy đủ primitive + semantic + dark theme; script test contrast trong CI — **P0-06/P1-01** (bổ sung token inverse P1-06, token note P1-07).
+- [x] Cấu hình font (next/font) + thang chữ + fallback; trang mẫu kiểm tra dấu tiếng Việt — **P0-06/P1-02** (`/lab` mục 04–05).
 - [x] Bộ asset giấy: grain, tape, stamp, torn edge, brush underline (CSS/SVG nhẹ) — **P1-03, 22/12/2026**.
 - [x] Wordmark, logo dọc, favicon, app icon, avatar social, OG logo (SVG + PNG) — **P1-04, 22/12/2026** (`public/brand/` + `src/lib/brand.ts`).
-- [ ] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot + watermark OG.
+- [x] Hồ sơ Matchi + 8 biểu cảm + 6 scene + spot — **P1-05, 22/12/2026** (`public/mascot/` + `src/lib/mascot.ts`); watermark OG còn ở P1-08.
 - [ ] 5 cover template + motif minh hoạ 5 trụ cột.
-- [ ] Core UI kit + Editorial components + Article components (trạng thái đầy đủ).
-- [ ] `/lab` styleguide (noindex) + checklist QA thiết kế.
+- [ ] Core UI kit + Editorial components + Article components (trạng thái đầy đủ) — Core UI kit **P1-06**, Editorial components **P1-07** (22/12/2026) đã xong; Article components thuộc Phase 2.
+- [ ] `/lab` styleguide (noindex) + checklist QA thiết kế — đã có mục 04–12 (P1-02..P1-07); checklist QA + axe ở P1-09.
 - [ ] Brand sign-off từ chủ dự án trước khi bước sang Phase 2 UI.

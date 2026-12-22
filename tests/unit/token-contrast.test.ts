@@ -51,6 +51,11 @@ describe("token contrast catalogue", () => {
       "--color-success",
       "--color-danger",
       "--color-on-inverse",
+      "--color-on-inverse-muted",
+      "--color-on-inverse-accent",
+      "--color-focus-on-inverse",
+      "--color-on-note",
+      "--color-on-note-muted",
       "--color-focus",
     ];
     for (const role of roles) {
