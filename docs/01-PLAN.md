@@ -1,7 +1,7 @@
 # 01 — Plan & Roadmap
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.7 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026; P1-01, P2-01, P2-03 xong)
+**Phiên bản:** 0.8 — Kế hoạch thực thi (đã chốt D1–D4; Phase 0 hoàn tất, Gate 0 đạt ngày 21/12/2026; P1-01, P1-02, P2-01, P2-03 xong)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -98,7 +98,7 @@ D1–D4 chốt
 | ID | Task | Owner | Support | Đầu ra / Acceptance | Phụ thuộc |
 |---|---|---|---|---|---|
 | P1-01 ✅ | Token màu light/dark, semantic tokens, radius, spacing, shadow, z-index, motion | brand | frontend | `tokens.css`; test contrast tự động cho mọi cặp chữ/nền; AA pass — **Done 21/12/2026**: `src/lib/contrast.ts` + `src/lib/token-contrast.ts` đọc thẳng `tokens.css`, test mọi cặp ngữ nghĩa ở light + dark trong `pnpm test`/CI (AA/AAA/UI pass), bảng kết quả ở `/lab` mục 07 | P0-06 |
-| P1-02 | Hệ typography: scale fluid, vai trò 3 font, fallback, kiểm tra dấu tiếng Việt | brand | frontend | Trang mẫu có đủ chữ hoa/dấu/nặng; không CLS khi font load | P0-06 |
+| P1-02 ✅ | Hệ typography: scale fluid, vai trò 3 font, fallback, kiểm tra dấu tiếng Việt | brand | frontend | Trang mẫu có đủ chữ hoa/dấu/nặng; không CLS khi font load — **Done 22/12/2026**: tokens `--type-*` fluid clamp 13 vai trò + `--leading-*`/`--tracking-*`/`--weight-*`; `--font-stack-{display,body,ui}` fallback; `globals.css` map 100% về token; `layout.tsx` 3 font Vietnamese+latin, `display: swap`, `adjustFontFallback: true`, chỉ preload Fraunces/Newsreader; h4 dùng Be Vietnam Pro; `/lab` mục 04–05 có đủ 29 chữ cái hoa/thường + 60×2 nguyên âm thanh điệu; `tests/unit/typography.test.ts` (9 test) | P0-06 |
 | P1-03 | Paper texture, washi tape, stamp, torn edge, grain overlay bằng CSS/SVG nhẹ | brand | frontend | Asset ≤ vài KB, không ảnh nền nặng; giảm opacity ở dark mode | P1-01 |
 | P1-04 | Wordmark "Matcha @ News", favicon, app icon, avatar social, OG logo | brand | — | SVG gốc + PNG export; favicon 16/32/180/512; wordmark dùng được trên nền sáng/tối | P1-01, P1-02 |
 | P1-05 | Hồ sơ linh vật Matchi: pose gốc, 8 biểu cảm, 6 scene (hero-peek, search-empty, lost-404, letter-newsletter, spilled-tea-500, sleep-footer) | brand | editorial | SVG gốc + bảng usage; đúng luật "không vào thân bài" | P1-01 |
@@ -321,3 +321,4 @@ D1–D4 chốt
 | 21/12/2026 | Bản 0.5: hoàn tất P1-01 — tự động hoá kiểm tra tương phản token (WCAG 2.x) cho light/dark, bảng kết quả ở `/lab` mục 07 | orchestrator |
 | 21/12/2026 | Bản 0.6: hoàn tất P2-01 — schema 10 bảng Phase 2 + enum/FK/CHECK/index, RLS baseline + policy SELECT công khai, trigger `handle_new_user`/`updated_at`, seed `site_settings`; đã migrate trên Supabase Cloud | orchestrator |
 | 22/12/2026 | Bản 0.7: hoàn tất P2-03 — renderer Tiptap JSON → HTML allowlist không cần dependency mới, validate Zod + allowlist attr, XSS defense, TOC/reading time/excerpt/search text; test XSS/validation/render/extract/normalize | orchestrator |
+| 22/12/2026 | Bản 0.8: hoàn tất P1-02 — hệ typography fluid 13 vai trò dùng token leading/tracking/weight, font stack fallback + `adjustFontFallback`, sửa h4 về Be Vietnam Pro, bộ kiểm tra đủ chữ hoa/thường + thanh điệu tiếng Việt ở `/lab`, test tự động | orchestrator |

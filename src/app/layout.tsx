@@ -5,16 +5,25 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteRobots } from "@/lib/sit
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
+// adjustFontFallback tạo @font-face fallback có size-adjust theo metric thật của
+// font → văn bản chiếm đúng chiều cao trước khi font tải xong, hạn chế CLS.
+// Chỉ preload 2 font dùng above-the-fold; Be Vietnam Pro tải sau (preload: false).
 const fraunces = Fraunces({
   subsets: ["vietnamese", "latin"],
   display: "swap",
   variable: "--font-display",
+  preload: true,
+  adjustFontFallback: true,
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
 const newsreader = Newsreader({
   subsets: ["vietnamese", "latin"],
   display: "swap",
   variable: "--font-body",
+  preload: true,
+  adjustFontFallback: true,
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -23,6 +32,8 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
   variable: "--font-ui",
   preload: false,
+  adjustFontFallback: true,
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
 });
 
 const { NEXT_PUBLIC_SITE_URL } = getClientEnv();

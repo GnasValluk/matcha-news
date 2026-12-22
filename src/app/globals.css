@@ -11,9 +11,9 @@
  *   bg-page / bg-sheet / bg-sunk / text-ink / text-muted / text-matcha ...
  */
 @theme inline {
-  --font-heading: var(--font-display);
-  --font-prose: var(--font-body);
-  --font-sans: var(--font-ui);
+  --font-heading: var(--font-stack-display);
+  --font-prose: var(--font-stack-body);
+  --font-sans: var(--font-stack-ui);
 
   --color-page: var(--color-bg);
   --color-sheet: var(--color-surface);
@@ -29,61 +29,67 @@
   --color-line: var(--color-border);
 
   --text-display-xl: var(--type-display-xl);
-  --text-display-xl--line-height: 1.05;
-  --text-display-xl--letter-spacing: -0.03em;
-  --text-display-xl--font-weight: 600;
+  --text-display-xl--line-height: var(--leading-display-xl);
+  --text-display-xl--letter-spacing: var(--tracking-display-xl);
+  --text-display-xl--font-weight: var(--weight-display-xl);
 
   --text-display-lg: var(--type-display-lg);
-  --text-display-lg--line-height: 1.05;
-  --text-display-lg--letter-spacing: -0.025em;
-  --text-display-lg--font-weight: 600;
+  --text-display-lg--line-height: var(--leading-display-lg);
+  --text-display-lg--letter-spacing: var(--tracking-display-lg);
+  --text-display-lg--font-weight: var(--weight-display-lg);
 
   --text-h1: var(--type-h1);
-  --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h1--font-weight: 600;
+  --text-h1--line-height: var(--leading-h1);
+  --text-h1--letter-spacing: var(--tracking-h1);
+  --text-h1--font-weight: var(--weight-h1);
 
   --text-h2: var(--type-h2);
-  --text-h2--line-height: 1.18;
-  --text-h2--letter-spacing: -0.015em;
-  --text-h2--font-weight: 600;
+  --text-h2--line-height: var(--leading-h2);
+  --text-h2--letter-spacing: var(--tracking-h2);
+  --text-h2--font-weight: var(--weight-h2);
 
   --text-h3: var(--type-h3);
-  --text-h3--line-height: 1.28;
-  --text-h3--letter-spacing: -0.01em;
-  --text-h3--font-weight: 600;
+  --text-h3--line-height: var(--leading-h3);
+  --text-h3--letter-spacing: var(--tracking-h3);
+  --text-h3--font-weight: var(--weight-h3);
 
   --text-h4: var(--type-h4);
-  --text-h4--line-height: 1.4;
-  --text-h4--font-weight: 600;
+  --text-h4--line-height: var(--leading-h4);
+  --text-h4--letter-spacing: var(--tracking-h4);
+  --text-h4--font-weight: var(--weight-h4);
 
   --text-dek: var(--type-dek);
-  --text-dek--line-height: 1.5;
-  --text-dek--font-weight: 400;
+  --text-dek--line-height: var(--leading-dek);
+  --text-dek--letter-spacing: var(--tracking-dek);
+  --text-dek--font-weight: var(--weight-dek);
 
   --text-body-lg: var(--type-body-lg);
-  --text-body-lg--line-height: 1.72;
-  --text-body-lg--font-weight: 400;
+  --text-body-lg--line-height: var(--leading-body-lg);
+  --text-body-lg--letter-spacing: var(--tracking-body-lg);
+  --text-body-lg--font-weight: var(--weight-body-lg);
 
   --text-body: var(--type-body);
-  --text-body--line-height: 1.65;
-  --text-body--font-weight: 400;
+  --text-body--line-height: var(--leading-body);
+  --text-body--letter-spacing: var(--tracking-body);
+  --text-body--font-weight: var(--weight-body);
 
   --text-ui: var(--type-ui);
-  --text-ui--line-height: 1.5;
-  --text-ui--font-weight: 400;
+  --text-ui--line-height: var(--leading-ui);
+  --text-ui--letter-spacing: var(--tracking-ui);
+  --text-ui--font-weight: var(--weight-ui);
 
   --text-label: var(--type-label);
-  --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.08em;
-  --text-label--font-weight: 600;
+  --text-label--line-height: var(--leading-label);
+  --text-label--letter-spacing: var(--tracking-label);
+  --text-label--font-weight: var(--weight-label);
 
   --text-caption: var(--type-caption);
-  --text-caption--line-height: 1.45;
-  --text-caption--font-weight: 400;
+  --text-caption--line-height: var(--leading-caption);
+  --text-caption--letter-spacing: var(--tracking-caption);
+  --text-caption--font-weight: var(--weight-caption);
 
   --text-quote: var(--type-quote);
-  --text-quote--line-height: 1.25;
-  --text-quote--letter-spacing: -0.015em;
-  --text-quote--font-weight: 500;
+  --text-quote--line-height: var(--leading-quote);
+  --text-quote--letter-spacing: var(--tracking-quote);
+  --text-quote--font-weight: var(--weight-quote);
 }

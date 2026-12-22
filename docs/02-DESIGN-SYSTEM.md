@@ -1,8 +1,8 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.1 — Định hướng thị giác (chờ duyệt cùng Phase 1)
-**Cập nhật:** 21/12/2026
+**Phiên bản:** 0.2 — Định hướng thị giác (P1-01, P1-02 đã hiện thực)
+**Cập nhật:** 22/12/2026
 
 ---
 
@@ -186,7 +186,7 @@
 - **Số & ngày:** dùng `font-variant-numeric: tabular-nums` cho số liệu, bảng trending, thống kê.
 - **Drop cap:** Fraunces 700, ~4.2 dòng, chỉ bật từ ≥ 768px; ký tự đầu phải là chữ cái tiếng Việt hợp lệ (xử lý cả chữ có dấu).
 
-> **Đã hiện thực ở Phase 0 (token v0, 21/12/2026):** `src/styles/tokens.css` chứa primitive + semantic + thang chữ/khoảng cách/bo góc/bóng/z-index/motion; `src/app/globals.css` ánh xạ sang Tailwind v4 bằng alias riêng để tránh trùng tên token: `bg-page`, `bg-sheet`, `bg-sunk`, `text-ink`, `text-muted`, `text-matcha`, `bg-matcha`, `bg-matcha-soft`, `text-on-matcha`, `text-hojicha`, `text-persimmon`, `border-line`; font: `font-heading` (Fraunces), `font-prose` (Newsreader), `font-sans` (Be Vietnam Pro); cỡ chữ: `text-display-xl` … `text-quote` (line-height/tracking/weight đi kèm). Component chỉ dùng token/utility này, không hard-code hex. Xem trực quan tại `/lab` (noindex). **P1-01 (21/12/2026):** đã bổ sung test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa (light + dark) — `src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/contrast.test.ts`, `tests/unit/token-contrast.test.ts` — và bảng kiểm tra trực quan ở `/lab` mục 07. Bộ token đầy đủ cho button/card/mascot và tinh chỉnh dark sâu hơn sẽ làm cùng P1-06/P1-05 khi có component thật.
+> **Đã hiện thực ở Phase 0 (token v0, 21/12/2026):** `src/styles/tokens.css` chứa primitive + semantic + thang chữ/khoảng cách/bo góc/bóng/z-index/motion; `src/app/globals.css` ánh xạ sang Tailwind v4 bằng alias riêng để tránh trùng tên token: `bg-page`, `bg-sheet`, `bg-sunk`, `text-ink`, `text-muted`, `text-matcha`, `bg-matcha`, `bg-matcha-soft`, `text-on-matcha`, `text-hojicha`, `text-persimmon`, `border-line`; font: `font-heading` (Fraunces), `font-prose` (Newsreader), `font-sans` (Be Vietnam Pro); cỡ chữ: `text-display-xl` … `text-quote` (line-height/tracking/weight đi kèm). Component chỉ dùng token/utility này, không hard-code hex. Xem trực quan tại `/lab` (noindex). **P1-01 (21/12/2026):** đã bổ sung test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa (light + dark) — `src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/contrast.test.ts`, `tests/unit/token-contrast.test.ts` — và bảng kiểm tra trực quan ở `/lab` mục 07. Bộ token đầy đủ cho button/card/mascot và tinh chỉnh dark sâu hơn sẽ làm cùng P1-06/P1-05 khi có component thật. **P1-02 (22/12/2026):** mọi vai trò chữ có thêm token `--leading-*`, `--tracking-*`, `--weight-*` trong `tokens.css`; `globals.css` ánh xạ `--text-*` 100% về token (không literal); `--type-ui` thành fluid `15–16px`; h4 dùng `Be Vietnam Pro` (`font-sans text-h4`, `base.css` h4 dùng `--font-stack-ui`); font stack fallback `--font-stack-{display,body,ui}`; `layout.tsx` nạp đúng 3 font `vietnamese + latin`, `display: swap`, `adjustFontFallback: true`, fallback `Georgia/Times/serif` & `system-ui/Segoe UI/sans-serif`, chỉ preload Fraunces + Newsreader; `/lab` mục 04–05 hiển thị đủ 29 chữ cái hoa/thường + 60 nguyên âm thanh điệu hoa + 60 thường ở cả 3 font; `tests/unit/typography.test.ts` khoá bất biến này.
 
 ---
 

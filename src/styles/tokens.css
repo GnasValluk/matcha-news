@@ -27,20 +27,76 @@
 
   /* ----- Typography: font-family do next/font gán qua CSS variable --------- */
   /* --font-display (Fraunces) · --font-body (Newsreader) · --font-ui (Be Vietnam Pro) */
+  /* Fallback stack: chỉ 3 family, kèm generic serif/sans để hạn chế CLS khi font swap. */
+  --font-stack-display: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-stack-body: var(--font-body), Georgia, "Times New Roman", serif;
+  --font-stack-ui: var(--font-ui), system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  /* Thang chữ fluid: vai trò → cỡ; leading/tracking/weight theo docs/02-DESIGN-SYSTEM.md §4.2 */
   --type-display-xl: clamp(3rem, 7vw, 6rem);
+  --leading-display-xl: 1.05;
+  --tracking-display-xl: -0.03em;
+  --weight-display-xl: 600;
+
   --type-display-lg: clamp(2.5rem, 5vw, 4.5rem);
+  --leading-display-lg: 1.05;
+  --tracking-display-lg: -0.025em;
+  --weight-display-lg: 600;
+
   --type-h1: clamp(2rem, 4.2vw, 3.5rem);
+  --leading-h1: 1.1;
+  --tracking-h1: -0.02em;
+  --weight-h1: 600;
+
   --type-h2: clamp(1.5rem, 2.6vw, 2.25rem);
+  --leading-h2: 1.18;
+  --tracking-h2: -0.015em;
+  --weight-h2: 600;
+
   --type-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+  --leading-h3: 1.28;
+  --tracking-h3: -0.01em;
+  --weight-h3: 600;
+
   --type-h4: 1rem;
+  --leading-h4: 1.4;
+  --tracking-h4: 0em;
+  --weight-h4: 600;
+
   --type-dek: clamp(1.125rem, 1.6vw, 1.375rem);
+  --leading-dek: 1.5;
+  --tracking-dek: 0em;
+  --weight-dek: 400;
+
   --type-body-lg: clamp(1.1875rem, 1.05rem + 0.4vw, 1.25rem);
+  --leading-body-lg: 1.72;
+  --tracking-body-lg: 0em;
+  --weight-body-lg: 400;
+
   --type-body: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
-  --type-ui: 0.9375rem;
+  --leading-body: 1.65;
+  --tracking-body: 0em;
+  --weight-body: 400;
+
+  --type-ui: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --leading-ui: 1.5;
+  --tracking-ui: 0em;
+  --weight-ui: 400;
+
   --type-label: 0.75rem;
+  --leading-label: 1.2;
+  --tracking-label: 0.08em;
+  --weight-label: 600;
+
   --type-caption: 0.8125rem;
+  --leading-caption: 1.45;
+  --tracking-caption: 0em;
+  --weight-caption: 400;
+
   --type-quote: clamp(1.5rem, 2.8vw, 2.25rem);
+  --leading-quote: 1.25;
+  --tracking-quote: -0.015em;
+  --weight-quote: 500;
 
   /* ----- Spacing (4px base) ----------------------------------------------- */
   --space-1: 0.25rem;
