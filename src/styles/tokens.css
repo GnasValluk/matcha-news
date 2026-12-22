@@ -175,9 +175,16 @@
   --color-focus-halo: var(--matcha-200);
   --color-success: var(--matcha-600);
   --color-danger: var(--persimmon-600);
-  /* Bề mặt đảo (tooltip, toast đậm): nền tối + chữ sáng ở cả 2 theme */
+  /* Bề mặt đảo (tooltip, toast đậm, footer): nền tối + chữ sáng ở cả 2 theme */
   --color-inverse-surface: var(--matcha-900);
   --color-on-inverse: var(--paper);
+  --color-on-inverse-muted: var(--matcha-200);
+  --color-on-inverse-accent: var(--matcha-300);
+  --color-focus-on-inverse: var(--matcha-200);
+  /* Giấy note "Matcha chọn": luôn là giấy kem + mực xanh đậm ở cả 2 theme */
+  --color-note-surface: var(--kinako-200);
+  --color-on-note: var(--matcha-900);
+  --color-on-note-muted: var(--matcha-700);
 }
 
 /* ----- Dark theme: "Quán đêm" ---------------------------------------------- */
@@ -215,6 +222,10 @@
   --color-danger: var(--persimmon-300);
   --color-inverse-surface: var(--paper);
   --color-on-inverse: var(--ink);
+  --color-on-inverse-muted: var(--ink-muted);
+  --color-on-inverse-accent: var(--matcha-300);
+  --color-focus-on-inverse: var(--matcha-300);
+  /* Giấy note giữ chất liệu giấy kem ở Quán đêm; chữ vẫn là mực xanh đậm (kế thừa base) */
 
   /* Shadows are quieter at night; borders do the separating */
   --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 32px -18px rgba(0, 0, 0, 0.55);

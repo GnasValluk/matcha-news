@@ -81,3 +81,18 @@ export function toSiteIsoString(input: DateInput): string {
 export function toUtcIsoString(input: DateInput): string {
   return toValidDate(input).toISOString();
 }
+
+/** Ngày hiện tại — gom một chỗ để component không tự gọi new Date(). */
+export function getCurrentDate(): Date {
+  return new Date();
+}
+
+/** Năm hiện tại theo giờ Việt Nam (dòng bản quyền footer). */
+export function getCurrentSiteYear(): number {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: SITE_TIME_ZONE,
+      year: "numeric",
+    }).format(getCurrentDate()),
+  );
+}

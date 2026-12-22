@@ -24,6 +24,7 @@ import {
 } from "@/lib/design-tokens";
 import { evaluateThemes, parseTokenCss, type ContrastResult } from "@/lib/token-contrast";
 import { ThemeToggle } from "./_components/theme-toggle";
+import { EditorialShowcase } from "./_components/editorial-showcase";
 import { UiKitShowcase } from "./_components/ui-kit-showcase";
 
 export const metadata: Metadata = {
@@ -749,6 +750,21 @@ export default function LabPage() {
             tắt theo <code className="font-mono">prefers-reduced-motion</code>.
           </p>
           <UiKitShowcase />
+        </section>
+
+        <section className="py-12">
+          <SectionHeading
+            eyebrow="12 · Biên tập"
+            title="Editorial components — khung trang tạp chí"
+          />
+          <p className="mb-8 max-w-3xl font-sans text-ui text-muted">
+            Bộ khung biên tập trong <code className="font-mono">src/components/editorial/</code> gồm
+            Masthead, Footer, ArticleCard (Feature / Sheet / Clipping / Note / Rank), TrendingList,
+            SectionHeading, Breadcrumb, TOC, NewsletterForm và SearchDialog. Tất cả chỉ dùng token
+            ngữ nghĩa, tôn trọng <code className="font-mono">prefers-reduced-motion</code>, đạt bàn
+            phím + WCAG AA; dữ liệu bên dưới là mẫu để thử giao diện, không phải bài viết thật.
+          </p>
+          <EditorialShowcase />
         </section>
 
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">

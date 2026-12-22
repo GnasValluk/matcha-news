@@ -151,6 +151,31 @@ export const CONTRAST_CHECKS: readonly ContrastCheck[] = [
     "Chữ trên nền trạng thái",
   ),
   ...pairs("--color-on-inverse", ["--color-inverse-surface"], "AAA", "Chữ trên tooltip/nền đảo"),
+  ...pairs(
+    "--color-on-inverse-muted",
+    ["--color-inverse-surface"],
+    "AAA",
+    "Chữ phụ trên footer/nền đảo",
+  ),
+  ...pairs(
+    "--color-on-inverse-accent",
+    ["--color-inverse-surface"],
+    "AA",
+    "Link/accent trên footer/nền đảo",
+  ),
+  ...pairs(
+    "--color-focus-on-inverse",
+    ["--color-inverse-surface"],
+    "UI",
+    "Focus ring trên nền đảo (non-text 3:1)",
+  ),
+  ...pairs("--color-on-note", ["--color-note-surface"], "AAA", "Chữ trên giấy note Matcha chọn"),
+  ...pairs(
+    "--color-on-note-muted",
+    ["--color-note-surface"],
+    "AA",
+    "Chữ phụ trên giấy note Matcha chọn",
+  ),
   ...pairs("--color-focus", ALL_SURFACES, "UI", "Focus ring (non-text 3:1)"),
 ];
 

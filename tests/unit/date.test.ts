@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SITE_TIME_ZONE,
   SITE_UTC_OFFSET,
@@ -6,6 +6,7 @@ import {
   formatDateShort,
   formatDateTime,
   formatTime,
+  getCurrentSiteYear,
   toSiteIsoString,
   toUtcIsoString,
 } from "@/lib/date";
@@ -41,5 +42,21 @@ describe("Tiện ích ngày giờ — UTC lưu, Asia/Ho_Chi_Minh hiển thị", 
   it("báo lỗi rõ ràng với đầu vào không phải ngày hợp lệ", () => {
     expect(() => formatDateShort("khong-phai-ngay")).toThrow(RangeError);
     expect(() => toSiteIsoString(new Date("invalid"))).toThrow(RangeError);
+  });
+
+  describe("getCurrentSiteYear", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("lấy năm theo giờ Việt Nam (đổi năm sớm hơn UTC 7 giờ)", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-31T16:59:59Z"));
+      expect(getCurrentSiteYear()).toBe(2026);
+      vi.setSystemTime(new Date("2026-12-31T17:00:00Z"));
+      expect(getCurrentSiteYear()).toBe(2027);
+      vi.setSystemTime(new Date("2027-01-01T03:00:00Z"));
+      expect(getCurrentSiteYear()).toBe(2027);
+    });
   });
 });
