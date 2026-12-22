@@ -139,6 +139,7 @@
   --z-dialog: 50;
   --z-toast: 60;
   --z-tooltip: 70;
+  --z-grain: 80;
 
   /* ----- Motion ----------------------------------------------------------- */
   --duration-fast: 120ms;
@@ -146,6 +147,11 @@
   --duration-slow: 320ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-gentle: cubic-bezier(0.3, 0.7, 0.2, 1);
+
+  /* ----- Texture (P1-03) -------------------------------------------------- */
+  /* Grain giấy 3–4% ở light (4–5% ở dark); trang trí thủ công giảm còn 0.82 khi Quán đêm. */
+  --texture-grain-opacity: 0.035;
+  --texture-decor-opacity: 1;
 }
 
 /* ----- Semantic tokens: Light ---------------------------------------------- */
@@ -210,4 +216,8 @@
   --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 18px 36px -20px rgba(0, 0, 0, 0.6);
   --shadow-press: inset 0 2px 4px rgba(0, 0, 0, 0.35);
   --shadow-print: 3px 3px 0 rgba(240, 233, 216, 0.08);
+
+  /* Texture: grain dày hơn chút trên nền tối, còn tape/stamp/mép xé dịu lại */
+  --texture-grain-opacity: 0.042;
+  --texture-decor-opacity: 0.82;
 }

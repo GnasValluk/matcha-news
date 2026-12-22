@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.2 — Định hướng thị giác (P1-01, P1-02 đã hiện thực)
+**Phiên bản:** 0.3 — Định hướng thị giác (P1-01, P1-02, P1-03 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -227,7 +227,7 @@
 | `--shadow-print` | `3px 3px 0 rgba(31,42,34,.12)` | Tem/stamp offset (dùng tiết chế) |
 
 - Dark mode: giảm cường độ shadow, tăng viền `--color-border` thay vì đổ bóng đen.
-- Z-index: `sticky 20`, `header 30`, `overlay 40`, `dialog 50`, `toast 60`, `tooltip 70`.
+- Z-index: `sticky 20`, `header 30`, `overlay 40`, `dialog 50`, `toast 60`, `tooltip 70`, `grain 80` (lớp grain phủ toàn trang, `pointer-events: none`).
 
 ---
 
@@ -246,6 +246,8 @@
 | **Colophon** | Cuối trang: font, màu, lời cảm ơn, "Made with matcha & care", năm | Nhỏ, tinh tế, không chiếm chỗ CTA |
 
 **Quy tắc vàng:** nếu một trang có tape + stamp + torn edge + sticker + highlight cùng lúc → đã quá tay. Chọn **một nhân vật chính** cho mỗi màn hình.
+
+> **Đã hiện thực ở P1-03 (22/12/2026):** `src/styles/texture.css` (import sau `base.css` trong `globals.css`) cung cấp `.washi-tape` (`--kinako/--matcha/--hojicha`, `--short 72px` … `--long 120px`, `--slim 20px`, `--tilt-left/right` ±4°), `.stamp-ink` (`--rect`, `--straight`, `--tilt-right`; viền đôi + mask mực in bằng SVG), `.torn-edge` (`--flip`; màu `--torn-color`) và grain toàn trang qua `body::before` (`z-index: var(--z-grain)` = 80, `pointer-events: none`, ẩn khi `@media print`). Ba asset SVG là data URI nội tuyến ≤ 2KB (không raster/URL ngoài), màu đi từ token; opacity nằm ở token `--texture-grain-opacity` (3.5% light / 4.2% dark) và `--texture-decor-opacity` (1 light / 0.82 dark — tape/stamp/mép xé dịu lại ở Quán đêm). Xem mẫu ở `/lab` mục 08; `tests/unit/texture.test.ts` khoá giới hạn kích thước/xoay/opacity, an toàn SVG và luật dark mode.
 
 ---
 
