@@ -2,11 +2,11 @@
  * Đầu vào duy nhất cho server khi lưu bài: validate Tiptap JSON → render HTML
  * an toàn → trích TOC, plain text, excerpt, search_text, reading time.
  */
-import { normalizeSearchText } from "@/lib/search/normalize";
-import { buildExcerpt, calculateReadingTime, extractPlainText } from "./extract";
-import { renderTiptapDoc } from "./render";
-import { TiptapValidationError, validateTiptapDoc, type ValidateOptions } from "./schema";
-import type { CompiledContent } from "./types";
+import { normalizeSearchText } from "../search/normalize.ts";
+import { buildExcerpt, calculateReadingTime, extractPlainText } from "./extract.ts";
+import { renderTiptapDoc } from "./render.ts";
+import { TiptapValidationError, validateTiptapDoc, type ValidateOptions } from "./schema.ts";
+import type { CompiledContent } from "./types.ts";
 
 export function compileTiptapContent(
   input: unknown,

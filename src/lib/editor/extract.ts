@@ -2,8 +2,8 @@
  * Trích xuất nội dung thuần từ Tiptap JSON: plain text, TOC, thời gian đọc,
  * excerpt tự động và anchor heading ổn định (trùng với id trong HTML render).
  */
-import { slugifyHeading } from "@/lib/search/normalize";
-import type { TiptapNode, TocEntry } from "./types";
+import { slugifyHeading } from "../search/normalize.ts";
+import type { TiptapNode, TocEntry } from "./types.ts";
 
 export const DEFAULT_WORDS_PER_MINUTE = 220;
 export const DEFAULT_EXCERPT_LENGTH = 160;
