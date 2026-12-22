@@ -6,7 +6,10 @@ import {
   LIGHT_PRIMITIVES,
   SEMANTIC_TOKENS,
   TYPE_SPECIMENS,
-  VIETNAMESE_DIACRITICS,
+  VIETNAMESE_ALPHABET_LOWERCASE,
+  VIETNAMESE_ALPHABET_UPPERCASE,
+  VIETNAMESE_TONES_LOWERCASE,
+  VIETNAMESE_TONES_UPPERCASE,
   type PrimitiveToken,
 } from "@/lib/design-tokens";
 import { evaluateThemes, parseTokenCss, type ContrastResult } from "@/lib/token-contrast";
@@ -24,6 +27,15 @@ const contrastChecks = contrast.light
   .map((light, index) => ({ light, dark: contrast.dark[index] }))
   .filter((pair): pair is { light: ContrastResult; dark: ContrastResult } => Boolean(pair.dark));
 const contrastPassing = contrastChecks.filter(({ light, dark }) => light.pass && dark.pass).length;
+
+const VIETNAMESE_CHECKS = [
+  {
+    label: "Chữ cái — hoa & thường",
+    value: `${VIETNAMESE_ALPHABET_UPPERCASE} · ${VIETNAMESE_ALPHABET_LOWERCASE}`,
+  },
+  { label: "Thanh điệu — hoa", value: VIETNAMESE_TONES_UPPERCASE },
+  { label: "Thanh điệu — thường", value: VIETNAMESE_TONES_LOWERCASE },
+] as const;
 
 function RatioCell({ result }: { result: ContrastResult }) {
   return (
@@ -166,20 +178,45 @@ export default function LabPage() {
           </div>
 
           <div className="mt-8 rounded-[var(--radius-md)] border border-line bg-sheet p-5 md:p-8">
-            <p className="font-sans text-label text-hojicha uppercase">Kiểm tra dấu tiếng Việt</p>
-            <p className="mt-3 font-heading text-h2 break-words text-ink">
-              {VIETNAMESE_DIACRITICS}
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-sans text-label text-hojicha uppercase">Kiểm tra dấu tiếng Việt</p>
+              <p className="font-sans text-caption text-muted">
+                Đủ chữ hoa, chữ thường và 5 dấu thanh ở cả 3 font
+              </p>
+            </div>
+            <div className="mt-4 space-y-5">
+              {VIETNAMESE_CHECKS.map((check) => (
+                <div key={check.label}>
+                  <p className="font-sans text-caption text-muted">{check.label}</p>
+                  <p className="mt-1 font-heading text-h3 break-words text-ink">{check.value}</p>
+                  <p className="mt-1 font-prose text-body break-words text-ink">{check.value}</p>
+                  <p className="mt-1 font-sans text-ui break-words text-ink">{check.value}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 max-w-3xl font-prose text-body text-muted">
+              “Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau.” — đoạn văn mẫu kiểm
+              tra dấu nặng, dấu ngã, dấu hỏi, dấu sắc và dấu huyền ở cỡ thân bài.
             </p>
-            <p className="mt-3 font-prose text-body break-words text-muted">
-              {VIETNAMESE_DIACRITICS} — “Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét
-              nhau.”
+            <p className="mt-4 max-w-3xl font-sans text-caption text-muted">
+              Font nạp bằng <code className="font-mono">next/font/google</code> với{" "}
+              <code className="font-mono">
+                subsets: [&quot;vietnamese&quot;, &quot;latin&quot;]
+              </code>
+              , <code className="font-mono">display: swap</code> và{" "}
+              <code className="font-mono">adjustFontFallback: true</code>; chỉ Fraunces + Newsreader
+              được preload, Be Vietnam Pro tải sau.
             </p>
-            <p className="mt-3 font-sans text-ui break-words text-muted">{VIETNAMESE_DIACRITICS}</p>
           </div>
         </section>
 
         <section className="py-12">
-          <SectionHeading eyebrow="05 · Chữ" title="Thang chữ" />
+          <SectionHeading eyebrow="05 · Chữ" title="Thang chữ fluid" />
+          <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
+            Cỡ chữ đọc từ token <code className="font-mono">--type-*</code> (fluid{" "}
+            <code className="font-mono">clamp()</code>); line-height, letter-spacing và weight đi
+            kèm theo từng vai trò, không hard-code trong component.
+          </p>
           <div className="divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-line bg-sheet">
             {TYPE_SPECIMENS.map((specimen) => (
               <div key={specimen.token} className="grid gap-3 p-5 md:grid-cols-[180px_1fr] md:p-6">

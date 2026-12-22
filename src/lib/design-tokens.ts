@@ -200,7 +200,7 @@ export const TYPE_SPECIMENS: readonly TypeSpecimen[] = [
   },
   {
     token: "h4",
-    className: "font-heading text-h4",
+    className: "font-sans text-h4",
     font: "Be Vietnam Pro 600",
     sample: "NHÃN NHÓM NỘI DUNG",
     usage: "Nhãn nhóm, tiêu đề phụ nhỏ",
@@ -257,5 +257,41 @@ export const TYPE_SPECIMENS: readonly TypeSpecimen[] = [
   },
 ];
 
-export const VIETNAMESE_DIACRITICS =
-  "Ắ Ằ Ẳ Ẵ Ặ Ấ Ầ Ẩ Ẫ Ậ Ế Ề Ể Ễ Ệ Ố Ồ Ổ Ỗ Ộ Ớ Ờ Ở Ỡ Ợ Ứ Ừ Ử Ữ Ự Ẹ Ệ Ọ Ổ Ụ Ử Ỵ Ỹ ỹ";
+/** Bộ chữ kiểm tra font tiếng Việt cho /lab và test (đủ chữ hoa/thường + 5 thanh). */
+export const VIETNAMESE_ALPHABET_UPPERCASE =
+  "A Ă Â B C D Đ E Ê G H I K L M N O Ô Ơ P Q R S T U Ư V X Y";
+export const VIETNAMESE_ALPHABET_LOWERCASE =
+  "a ă â b c d đ e ê g h i k l m n o ô ơ p q r s t u ư v x y";
+
+export const VIETNAMESE_TONES_UPPERCASE = [
+  "Á À Ả Ã Ạ",
+  "Ắ Ằ Ẳ Ẵ Ặ",
+  "Ấ Ầ Ẩ Ẫ Ậ",
+  "É È Ẻ Ẽ Ẹ",
+  "Ế Ề Ể Ễ Ệ",
+  "Í Ì Ỉ Ĩ Ị",
+  "Ó Ò Ỏ Õ Ọ",
+  "Ố Ồ Ổ Ỗ Ộ",
+  "Ớ Ờ Ở Ỡ Ợ",
+  "Ú Ù Ủ Ũ Ụ",
+  "Ứ Ừ Ử Ữ Ự",
+  "Ý Ỳ Ỷ Ỹ Ỵ",
+].join(" ");
+
+export const VIETNAMESE_TONES_LOWERCASE = [
+  "á à ả ã ạ",
+  "ắ ằ ẳ ẵ ặ",
+  "ấ ầ ẩ ẫ ậ",
+  "é è ẻ ẽ ẹ",
+  "ế ề ể ễ ệ",
+  "í ì ỉ ĩ ị",
+  "ó ò ỏ õ ọ",
+  "ố ồ ổ ỗ ộ",
+  "ớ ờ ở ỡ ợ",
+  "ú ù ủ ũ ụ",
+  "ứ ừ ử ữ ự",
+  "ý ỳ ỷ ỹ ỵ",
+].join(" ");
+
+/** Alias giữ tương thích: toàn bộ nguyên âm mang thanh điệu (hoa + thường). */
+export const VIETNAMESE_DIACRITICS = `${VIETNAMESE_TONES_UPPERCASE} ${VIETNAMESE_TONES_LOWERCASE}`;

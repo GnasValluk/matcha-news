@@ -10,14 +10,9 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
-    font-family:
-      var(--font-ui),
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      sans-serif;
+    font-family: var(--font-stack-ui);
     font-size: var(--type-ui);
-    line-height: 1.5;
+    line-height: var(--leading-ui);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -37,10 +32,16 @@
 
   h1,
   h2,
-  h3,
-  h4 {
-    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  h3 {
+    font-family: var(--font-stack-display);
     text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  h4 {
+    font-family: var(--font-stack-ui);
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   p {

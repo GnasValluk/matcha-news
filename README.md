@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml/badge.svg)](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml)
 
-**Trạng thái:** Phase 0 — Foundation ✅ hoàn tất (Gate 0 đạt, 21/12/2026). Next.js 16 + Tailwind v4 + Drizzle + Vitest; CI xanh + branch protection trên GitHub; baseline migration + seed đã chạy trên Supabase Cloud.
+**Trạng thái:** Phase 0 — Foundation ✅ hoàn tất (Gate 0 đạt, 21/12/2026). Đã xong thêm P1-01 (test tương phản token), **P1-02** (typography fluid + kiểm tra dấu tiếng Việt), P2-01 (schema 10 bảng + RLS + seed) và P2-03 (renderer Tiptap an toàn). Next.js 16 + Tailwind v4 + Drizzle + Vitest; CI xanh + branch protection trên GitHub; migration + seed đã chạy trên Supabase Cloud.
 **Tên dự án:** Matcha @ News
 **Ngôn ngữ:** Tiếng Việt trước (EN là phase sau)
 **Repo:** https://github.com/GnasValluk/matcha-news · **Thư mục local:** `D:\codespace\Matcha&News`
@@ -99,11 +99,12 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 - P0-06: token v0 (`src/styles/tokens.css`), 3 font qua `next/font`, `/lab` styleguide (noindex) có chuyển "Quán đêm".
 - P0-07: đồng bộ tài liệu, cập nhật `AGENTS.md`.
 - **P1-01** (Phase 1): test contrast tự động cho toàn bộ cặp chữ/nền ngữ nghĩa ở light + dark (`src/lib/contrast.ts`, `src/lib/token-contrast.ts`, `tests/unit/{contrast,token-contrast}.test.ts`) chạy trong `pnpm test`/CI; bảng kết quả trực quan tại `/lab` mục 07.
+- **P1-02** (Phase 1): hệ typography 13 vai trò fluid dùng token `--type-*` + `--leading-*`/`--tracking-*`/`--weight-*` (`src/styles/tokens.css`, `src/app/globals.css`), fallback stack `--font-stack-*`, 3 font Vietnamese `display: swap` + `adjustFontFallback` (`src/app/layout.tsx`, chỉ preload Fraunces/Newsreader), h4 dùng Be Vietnam Pro; `/lab` mục 04–05 kiểm tra đủ chữ hoa/thường + 60×2 thanh điệu; `tests/unit/typography.test.ts`.
 - **P2-01** (Phase 2): schema 10 bảng lõi trong `src/db/schema.ts` + migration `drizzle/0001_fantastic_blob.sql` (enum, FK, CHECK slug/quality/published, generated `search_document` + GIN, trigram GIN, index trending/scheduled) và `drizzle/0002_rls_and_triggers.sql` (RLS 10/10 bảng, policy SELECT công khai chỉ bài published/public/đến giờ, trigger `handle_new_user` + `updated_at`, FK `profiles→auth.users`); đã migrate trên Supabase Cloud và seed `site_settings` idempotent.
 - **P2-03** (Phase 2): renderer Tiptap JSON → HTML an toàn ở `src/lib/editor/` (`validateTiptapDoc`, `renderTiptapDoc`, `compileTiptapContent`, `extractToc`/`calculateReadingTime`/`buildExcerpt`, `safeLinkHref`/`safeHttpUrl`/`parseEmbedUrl`) + chuẩn hoá tiếng Việt không dấu `src/lib/search/normalize.ts`; Zod + allowlist node/mark/attr, escape HTML, chặn XSS/iframe lạ/javascript URL, trích TOC/reading time/excerpt/search text; test XSS/validation/render/extract/normalize.
 
 **Bước tiếp theo:**
-1. Tiếp tục **Phase 1** (P1-02 typography, P1-03 texture, P1-04 wordmark/favicon, P1-05 Matchi…) song song **Phase 2** (P2-02 seed 12–20 bài mẫu, P2-04 trang chủ / P2-05 trang bài viết dùng renderer P2-03) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
+1. Tiếp tục **Phase 1** (P1-03 texture, P1-04 wordmark/favicon, P1-05 Matchi, P1-06 UI kit, P1-07 editorial components) song song **Phase 2** (P2-02 seed 12–20 bài mẫu, P2-04 trang chủ / P2-05 trang bài viết dùng renderer P2-03) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
 2. Khi có điều kiện: cài Docker Desktop + WSL2 để dựng Supabase local (tuỳ chọn); tạo project Vercel + kết nối GitHub; tạo tài khoản Resend/Upstash khi tới phase cần.
 3. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 
