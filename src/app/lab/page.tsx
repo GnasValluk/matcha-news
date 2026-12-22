@@ -4,6 +4,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import {
+  MASCOT_ASSETS,
+  MASCOT_DIMENSIONS,
+  MASCOT_EXPRESSIONS,
+  MASCOT_RULES,
+  MASCOT_SCENES,
+  MASCOT_SPOTS,
+} from "@/lib/mascot";
+import {
   DARK_PRIMITIVES,
   LIGHT_PRIMITIVES,
   SEMANTIC_TOKENS,
@@ -565,6 +573,165 @@ export default function LabPage() {
                 <code className="font-mono">layout.tsx</code> đã trỏ mặc định icons + OG/Twitter.
               </p>
             </article>
+          </div>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading
+            eyebrow="10 · Matchi"
+            title="Hồ sơ linh vật: pose gốc, 8 biểu cảm, 6 scene & spot"
+          />
+          <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
+            Bộ SVG gốc trong <code className="font-mono">public/mascot/</code>, sinh bởi{" "}
+            <code className="font-mono">scripts/build-mascot-assets.mjs</code> (PNG mặt Matchi
+            512/1024 bằng sharp). Màu chỉ từ primitive trong{" "}
+            <code className="font-mono">tokens.css</code>; không nhúng raster, chữ hay URL ngoài.
+            Matchi chỉ xuất hiện ở hero, empty state, 404/500, newsletter, lỗi mạng và footer —
+            không bao giờ trong thân bài.
+          </p>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-8">
+              <p className="font-sans text-label text-hojicha uppercase">
+                Tờ đặc tả — pose gốc, tỷ lệ, bảng màu & nét
+              </p>
+              <div
+                className="mt-4 overflow-hidden rounded-[var(--radius-sm)] border border-line p-2"
+                style={{ backgroundColor: LIGHT_PAPER }}
+              >
+                <Image
+                  src={MASCOT_ASSETS.characterSheet}
+                  alt="Tờ đặc tả Matchi — pose gốc, bảng màu, độ đậm nét và tỷ lệ"
+                  width={MASCOT_DIMENSIONS.characterSheet.width}
+                  height={MASCOT_DIMENSIONS.characterSheet.height}
+                  unoptimized
+                  className="h-auto w-full"
+                />
+              </div>
+              <p className="mt-3 font-sans text-caption text-muted">
+                Thân mochi <code className="font-mono">matcha-300</code> (sáng{" "}
+                <code className="font-mono">matcha-200</code>, tối{" "}
+                <code className="font-mono">matcha-500</code>), mầm trà{" "}
+                <code className="font-mono">matcha-700</code>, tạp dề{" "}
+                <code className="font-mono">paper-raised</code> thêu{" "}
+                <code className="font-mono">@</code> màu{" "}
+                <code className="font-mono">persimmon-600</code>.
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 lg:col-span-4">
+              <p className="font-sans text-label text-hojicha uppercase">Luật sử dụng</p>
+              <ul className="mt-4 space-y-3">
+                {MASCOT_RULES.map((rule) => (
+                  <li key={rule.title} className="font-sans text-caption text-muted">
+                    <span className="block font-semibold text-ink">{rule.title}</span>
+                    {rule.detail}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex items-end gap-4 border-t border-line pt-4">
+                <Image
+                  src={MASCOT_ASSETS.face}
+                  alt="Mặt Matchi — biểu cảm tò mò mặc định"
+                  width={MASCOT_DIMENSIONS.face.width}
+                  height={MASCOT_DIMENSIONS.face.height}
+                  unoptimized
+                  className="h-auto w-20"
+                />
+                <div>
+                  <Image
+                    src={MASCOT_ASSETS.face512}
+                    alt="Mặt Matchi PNG 512px"
+                    width={MASCOT_DIMENSIONS.face512.width}
+                    height={MASCOT_DIMENSIONS.face512.height}
+                    className="h-auto w-14 rounded-full border border-line"
+                  />
+                  <p className="mt-1 font-sans text-caption text-muted">SVG 256 · PNG 512/1024</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <h3 className="mt-10 font-heading text-h3 text-ink">8 biểu cảm</h3>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {MASCOT_EXPRESSIONS.map((expression) => (
+              <article
+                key={expression.id}
+                className="rounded-[var(--radius-md)] border border-line bg-sheet p-4"
+              >
+                <div
+                  className="flex aspect-[4/5] items-center justify-center rounded-[var(--radius-sm)] border border-line p-2"
+                  style={{ backgroundColor: LIGHT_PAPER }}
+                >
+                  <Image
+                    src={expression.src}
+                    alt={expression.alt}
+                    width={MASCOT_DIMENSIONS.expression.width}
+                    height={MASCOT_DIMENSIONS.expression.height}
+                    unoptimized
+                    className="h-auto max-h-full w-auto max-w-full"
+                  />
+                </div>
+                <p className="mt-3 font-sans text-label text-ink">{expression.name}</p>
+                <p className="mt-1 font-sans text-caption text-muted">{expression.usage}</p>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="mt-10 font-heading text-h3 text-ink">6 scene</h3>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {MASCOT_SCENES.map((scene) => (
+              <article
+                key={scene.id}
+                className="rounded-[var(--radius-md)] border border-line bg-sheet p-4"
+              >
+                <div
+                  className="overflow-hidden rounded-[var(--radius-sm)] border border-line"
+                  style={{ backgroundColor: LIGHT_PAPER }}
+                >
+                  <Image
+                    src={scene.src}
+                    alt={scene.alt}
+                    width={MASCOT_DIMENSIONS.scene.width}
+                    height={MASCOT_DIMENSIONS.scene.height}
+                    unoptimized
+                    className="h-auto w-full"
+                  />
+                </div>
+                <p className="mt-3 font-sans text-label text-ink">
+                  {scene.name} · <code className="font-mono">{scene.id}</code>
+                </p>
+                <p className="mt-1 font-sans text-caption text-muted">{scene.usage}</p>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="mt-10 font-heading text-h3 text-ink">Spot nhỏ</h3>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {MASCOT_SPOTS.map((spot) => (
+              <article
+                key={spot.id}
+                className="rounded-[var(--radius-md)] border border-line bg-sheet p-4"
+              >
+                <div
+                  className="flex h-28 items-center justify-center rounded-[var(--radius-sm)] border border-line p-2"
+                  style={{ backgroundColor: LIGHT_PAPER }}
+                >
+                  <Image
+                    src={spot.src}
+                    alt={spot.alt}
+                    width={spot.width}
+                    height={spot.height}
+                    unoptimized
+                    className="h-auto max-h-full w-auto max-w-full"
+                  />
+                </div>
+                <p className="mt-3 font-sans text-label text-ink">{spot.name}</p>
+                <p className="mt-1 font-sans text-caption text-muted">
+                  {spot.usage} · {spot.width}px
+                </p>
+              </article>
+            ))}
           </div>
         </section>
 

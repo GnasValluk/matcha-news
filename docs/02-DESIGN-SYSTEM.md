@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.4 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04 đã hiện thực)
+**Phiên bản:** 0.5 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -390,6 +390,18 @@
 - Spot: `matchi-spot-whisk.svg`, `matchi-spot-leaf.svg`, `matchi-spot-sip.svg`, `matchi-face.svg`.
 - Ứng dụng: favicon (`@` lá trà), app icon (mặt Matchi), watermark OG (một màu, opacity thấp), sticker "Đã đọc".
 - Tất cả lưu SVG gốc (viewBox sạch, không nhúng raster, không chứa `<script>`/external href) trong `public/mascot/` hoặc `src/assets/mascot/`; PNG export 512/1024 cho OG/social.
+
+> **Đã hiện thực ở P1-05 (22/12/2026):** `public/mascot/` gồm 19 SVG + 2 PNG, sinh bởi `scripts/build-mascot-assets.mjs` (`pnpm mascot:build`, chỉ dùng `sharp` devDependency sẵn có; glyph `@` lấy từ `public/brand/app-icon.svg`). Metadata đường dẫn/kích thước/alt/usage + `MASCOT_RULES` ở `src/lib/mascot.ts`; `/lab` mục 10 trưng bày tờ đặc tả + 8 biểu cảm + 6 scene + 4 spot; `tests/unit/mascot.test.ts` (7 test). Chưa gắn vào trang public nào — chờ P1-06 (UI kit) và P2-09/P2-10; khi gắn phải theo §8.4 (không vào thân bài).
+>
+> | Nhóm | File | Kích thước |
+> |---|---|---|
+> | Tờ đặc tả | `matchi-character-sheet.svg` | 960×600 |
+> | 8 biểu cảm | `matchi-exp-{curious,happy,focused,thoughtful,sleepy,surprised,proud,apologetic}.svg` | 512×560 |
+> | 6 scene | `matchi-scene-{hero-peek,search-empty,lost-404,letter-newsletter,spilled-tea-500,sleep-footer}.svg` | 480×360 |
+> | Spot | `matchi-spot-{whisk,leaf,sip}.svg`, `matchi-face.svg` | 96×96 (sip 128×128), mặt 256×256 |
+> | PNG | `matchi-face-512.png`, `matchi-face-1024.png` | 512 / 1024 vuông |
+>
+> Quy ước SVG: viewBox sạch, `role="img"` + `<title>`/`aria-label`, mọi hình là path/shape (không `<text>`, `font-family`, raster hay URL ngoài), màu chỉ từ primitive `tokens.css`.
 
 ---
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Matchi spot sip — Matchi nhấp trà, tới lui chờ tải thêm">
+  <title>Matchi spot sip — Matchi nhấp trà, tới lui chờ tải thêm</title>
+<path d="M40 26C50 16 34 8 44 -4" fill="none" stroke="#536257" stroke-width="5" stroke-linecap="round"/>
+    <path d="M88 24C98 14 82 6 92 -6" fill="none" stroke="#536257" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(-6 264 150) translate(0 0) translate(264 150) scale(1 1) translate(-264 -150)">
+    <path d="M256 152C256 124 258 102 264 82" fill="none" stroke="#1F2A22" stroke-width="17" stroke-linecap="round"/>
+    <path d="M256 152C256 124 258 102 264 82" fill="none" stroke="#36573F" stroke-width="7" stroke-linecap="round"/>
+    <path d="M263 102C240 72 206 64 176 72 188 100 218 118 263 114Z" fill="#36573F" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M248 98C226 86 210 80 194 78" fill="none" stroke="#C9D9B7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M264 98C288 68 322 60 352 68 340 96 310 114 264 110Z" fill="#36573F" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M280 94C302 82 318 76 334 74" fill="none" stroke="#C9D9B7" stroke-width="4" stroke-linecap="round"/>
+  </g>
+    <g transform="translate(64 42) scale(0.28) translate(-256 -142)">
+      <path d="M256 142C354 142 414 214 414 306 414 392 352 448 256 448 160 448 98 392 98 306 98 214 158 142 256 142Z" fill="#A9C293" stroke="#1F2A22" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M150 246C176 196 222 174 274 180 236 202 198 236 176 288 160 282 148 266 150 246Z" fill="#C9D9B7"/>
+    </g>
+    <ellipse cx="66" cy="112" rx="52" ry="10" fill="#F7F2E7" stroke="#1F2A22" stroke-width="5"/>
+    <path d="M18 68H110C110 100 92 112 64 112 36 112 18 100 18 68Z" fill="#FCF8EF" stroke="#1F2A22" stroke-width="7" stroke-linejoin="round"/>
+    <ellipse cx="64" cy="68" rx="46" ry="12" fill="#A9C293" stroke="#1F2A22" stroke-width="7"/>
+    <path d="M34 72C46 80 82 80 94 72" fill="none" stroke="#C9D9B7" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="48" cy="54" rx="6" ry="8" fill="#1F2A22"/>
+    <ellipse cx="80" cy="54" rx="6" ry="8" fill="#1F2A22"/>
+    <circle cx="46" cy="51" r="2" fill="#F7F2E7"/>
+    <circle cx="78" cy="51" r="2" fill="#F7F2E7"/>
+    <path d="M58 62Q64 67 70 62" fill="none" stroke="#1F2A22" stroke-width="4" stroke-linecap="round"/>
+</svg>
