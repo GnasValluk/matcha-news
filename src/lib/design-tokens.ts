@@ -295,3 +295,31 @@ export const VIETNAMESE_TONES_LOWERCASE = [
 
 /** Alias giữ tương thích: toàn bộ nguyên âm mang thanh điệu (hoa + thường). */
 export const VIETNAMESE_DIACRITICS = `${VIETNAMESE_TONES_UPPERCASE} ${VIETNAMESE_TONES_LOWERCASE}`;
+
+export interface MotionToken {
+  cssVar: string;
+  value: string;
+  role: string;
+}
+
+/** Danh mục token chuyển động cho /lab mục 14; giá trị khớp tokens.css (test đối chiếu). */
+export const MOTION_TOKENS: readonly MotionToken[] = [
+  { cssVar: "--duration-fast", value: "120ms", role: "Hover, focus, gạch chân, đổi màu" },
+  { cssVar: "--duration-base", value: "200ms", role: "Dialog, dropdown, toast, nhấc thẻ" },
+  { cssVar: "--duration-slow", value: "320ms", role: "Sheet, accordion, fade-trượt nhẹ" },
+  {
+    cssVar: "--duration-ambient",
+    value: "7000ms",
+    role: "Chu kỳ ambient: hơi trà, mầm trà, chớp mắt (tắt khi reduced-motion)",
+  },
+  {
+    cssVar: "--ease-standard",
+    value: "cubic-bezier(0.2, 0, 0, 1)",
+    role: "Vào màn hình, hover, đổi trạng thái nhanh",
+  },
+  {
+    cssVar: "--ease-gentle",
+    value: "cubic-bezier(0.3, 0.7, 0.2, 1)",
+    role: "Nhấc thẻ, mở dialog, chuyển cảnh mềm",
+  },
+];

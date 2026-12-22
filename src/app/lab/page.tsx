@@ -23,9 +23,12 @@ import {
   type PrimitiveToken,
 } from "@/lib/design-tokens";
 import { evaluateThemes, parseTokenCss, type ContrastResult } from "@/lib/token-contrast";
+import { LAB_SECTIONS } from "@/lib/lab-qa";
 import { ThemeToggle } from "./_components/theme-toggle";
 import { EditorialShowcase } from "./_components/editorial-showcase";
 import { IllustrationShowcase } from "./_components/illustration-showcase";
+import { MotionShowcase } from "./_components/motion-showcase";
+import { QaShowcase } from "./_components/qa-showcase";
 import { UiKitShowcase } from "./_components/ui-kit-showcase";
 
 export const metadata: Metadata = {
@@ -109,7 +112,7 @@ export default function LabPage() {
           <ThemeToggle />
         </header>
 
-        <section className="py-12">
+        <section id="mau-light" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="01 · Màu" title="Primitive — Trang giấy (light)" />
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {LIGHT_PRIMITIVES.map((token) => (
@@ -118,7 +121,7 @@ export default function LabPage() {
           </ul>
         </section>
 
-        <section className="py-12">
+        <section id="mau-dark" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="02 · Màu" title="Primitive — Quán đêm (dark)" />
           <p className="mb-6 max-w-2xl font-sans text-ui text-muted">
             Bấm <strong className="text-ink">Quán đêm</strong> ở góc trên để xem dark theme. Các mã
@@ -138,7 +141,7 @@ export default function LabPage() {
           </p>
         </section>
 
-        <section className="py-12">
+        <section id="mau-ngu-nghia" className="scroll-mt-6 py-12">
           <SectionHeading
             eyebrow="03 · Màu"
             title="Token ngữ nghĩa (component chỉ dùng nhóm này)"
@@ -165,7 +168,7 @@ export default function LabPage() {
           </ul>
         </section>
 
-        <section className="py-12">
+        <section id="chu-vai-tro" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="04 · Chữ" title="Ba vai trò font" />
           <div className="grid gap-4 md:grid-cols-3">
             <article className="rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
@@ -226,7 +229,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="chu-thang" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="05 · Chữ" title="Thang chữ fluid" />
           <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
             Cỡ chữ đọc từ token <code className="font-mono">--type-*</code> (fluid{" "}
@@ -247,7 +250,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="be-mat" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="06 · Bề mặt" title="Tờ giấy, nút và focus" />
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-[var(--radius-md)] border border-line bg-sheet p-6 shadow-[var(--shadow-paper)]">
@@ -282,7 +285,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="tuong-phan" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="07 · Tiếp cận" title="Kiểm tra tương phản (tự động)" />
           <p className="mb-4 max-w-3xl font-sans text-ui text-muted">
             Tính trực tiếp từ <code className="font-mono">src/styles/tokens.css</code> theo công
@@ -345,7 +348,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="chat-lieu" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="08 · Chất liệu" title="Giấy, washi tape, con dấu & mép xé" />
           <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
             Chất liệu nằm trong <code className="font-mono">src/styles/texture.css</code>: grain
@@ -410,7 +413,7 @@ export default function LabPage() {
           </p>
         </section>
 
-        <section className="py-12">
+        <section id="nhan-dien" className="scroll-mt-6 py-12">
           <SectionHeading eyebrow="09 · Nhận diện" title="Wordmark, biểu tượng & OG logo" />
           <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
             Asset gốc ở <code className="font-mono">public/brand/</code>, vẽ từ glyph thật (Fraunces
@@ -579,7 +582,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="matchi" className="scroll-mt-6 py-12">
           <SectionHeading
             eyebrow="10 · Matchi"
             title="Hồ sơ linh vật: pose gốc, 8 biểu cảm, 6 scene & spot"
@@ -738,7 +741,7 @@ export default function LabPage() {
           </div>
         </section>
 
-        <section className="py-12">
+        <section id="giao-dien" className="scroll-mt-6 py-12">
           <SectionHeading
             eyebrow="11 · Giao diện"
             title="Core UI kit — trạng thái, bàn phím & chất liệu"
@@ -753,7 +756,7 @@ export default function LabPage() {
           <UiKitShowcase />
         </section>
 
-        <section className="py-12">
+        <section id="bien-tap" className="scroll-mt-6 py-12">
           <SectionHeading
             eyebrow="12 · Biên tập"
             title="Editorial components — khung trang tạp chí"
@@ -768,7 +771,7 @@ export default function LabPage() {
           <EditorialShowcase />
         </section>
 
-        <section className="py-12">
+        <section id="minh-hoa" className="scroll-mt-6 py-12">
           <SectionHeading
             eyebrow="13 · Minh hoạ"
             title="Illustration kit — 5 trụ cột, cover, spot & pattern"
@@ -782,6 +785,48 @@ export default function LabPage() {
           </p>
           <IllustrationShowcase />
         </section>
+
+        <section id="chuyen-dong" className="scroll-mt-6 py-12">
+          <SectionHeading eyebrow="14 · Chuyển động" title="Motion tokens & reduced motion" />
+          <p className="mb-8 max-w-3xl font-sans text-ui text-muted">
+            Mọi thời lượng và đường cong easing nằm trong{" "}
+            <code className="font-mono">src/styles/tokens.css</code>; component chỉ tham chiếu{" "}
+            <code className="font-mono">--duration-*</code> /{" "}
+            <code className="font-mono">--ease-*</code>. Chuyển động ngắn (120–200ms) cho hover,
+            focus, dialog, toast; 320ms cho sheet/accordion; chu kỳ ambient 7s chỉ cho chi tiết
+            trang trí như hơi trà. Không parallax, không carousel tự chạy, không video nền. Mọi hiệu
+            ứng tắt khi <code className="font-mono">prefers-reduced-motion: reduce</code>.
+          </p>
+          <MotionShowcase />
+        </section>
+
+        <section id="qa" className="scroll-mt-6 py-12">
+          <SectionHeading eyebrow="15 · QA" title="Checklist thiết kế & kiểm chứng tự động" />
+          <p className="mb-8 max-w-3xl font-sans text-ui text-muted">
+            Checklist 12 mục đối chiếu <code className="font-mono">docs/02-DESIGN-SYSTEM.md</code>{" "}
+            §13, gắn nhãn mục nào đã có bằng chứng tự động trong{" "}
+            <code className="font-mono">pnpm check</code> và{" "}
+            <code className="font-mono">pnpm audit:a11y</code>; mục thủ công phải được duyệt trên
+            trình duyệt thật trước khi ký Gate 1.
+          </p>
+          <QaShowcase />
+        </section>
+
+        <nav aria-label="Mục lục /lab" className="border-t border-line py-8">
+          <p className="font-sans text-label text-hojicha uppercase">Mục lục nhanh</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-sans text-caption">
+            {LAB_SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="text-muted underline decoration-[var(--color-border)] underline-offset-4 hover:text-ink"
+                >
+                  {section.eyebrow.replace(" · ", " ")}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">
           /lab — noindex, nofollow. Nguồn: <code className="font-mono">src/styles/tokens.css</code>{" "}

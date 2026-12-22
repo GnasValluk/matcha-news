@@ -1,0 +1,90 @@
+/* /lab only — mẫu chuyển động P1-09. Mọi thời lượng/easing lấy từ tokens.css. */
+
+@keyframes lab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lab-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lab-steam {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.lab-motion-enter {
+  animation: lab-enter var(--duration-slow) var(--ease-gentle) both;
+}
+
+.lab-motion-fast {
+  animation: lab-pop var(--duration-base) var(--ease-standard) both;
+}
+
+.lab-motion-steam {
+  animation: lab-steam var(--duration-ambient) var(--ease-gentle) infinite;
+}
+
+.lab-motion-lift {
+  transition:
+    transform var(--duration-base) var(--ease-gentle),
+    box-shadow var(--duration-base) var(--ease-gentle);
+}
+
+.lab-motion-lift:hover,
+.lab-motion-lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.lab-motion-press {
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.lab-motion-press:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-motion-enter,
+  .lab-motion-fast,
+  .lab-motion-steam {
+    animation: none !important;
+  }
+
+  .lab-motion-lift,
+  .lab-motion-press {
+    transition: none !important;
+  }
+
+  .lab-motion-lift:hover,
+  .lab-motion-lift:focus-visible,
+  .lab-motion-press:active {
+    transform: none;
+    box-shadow: none;
+  }
+}

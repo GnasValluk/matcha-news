@@ -49,3 +49,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: A11y audit (/lab, axe-core + jsdom)
+        run: pnpm audit:a11y
