@@ -50,6 +50,7 @@ describe("token contrast catalogue", () => {
       "--color-stamp",
       "--color-success",
       "--color-danger",
+      "--color-on-inverse",
       "--color-focus",
     ];
     for (const role of roles) {

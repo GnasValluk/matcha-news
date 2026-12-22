@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml/badge.svg)](https://github.com/GnasValluk/matcha-news/actions/workflows/ci.yml)
 
-**Trạng thái:** Phase 0 — Foundation ✅ hoàn tất (Gate 0 đạt, 21/12/2026). Đã xong thêm P1-01 (test tương phản token), **P1-02** (typography fluid + kiểm tra dấu tiếng Việt), **P1-03** (chất liệu giấy: grain, washi tape, stamp, mép xé), **P1-04** (wordmark, favicon, app icon, avatar, OG logo, manifest), **P1-05** (hồ sơ Matchi: tờ đặc tả, 8 biểu cảm, 6 scene, spot, PNG mặt), P2-01 (schema 10 bảng + RLS + seed) và P2-03 (renderer Tiptap an toàn). Next.js 16 + Tailwind v4 + Drizzle + Vitest; CI xanh + branch protection trên GitHub; migration + seed đã chạy trên Supabase Cloud.
+**Trạng thái:** Phase 0 — Foundation ✅ hoàn tất (Gate 0 đạt, 21/12/2026). Đã xong thêm P1-01 (test tương phản token), **P1-02** (typography fluid + kiểm tra dấu tiếng Việt), **P1-03** (chất liệu giấy: grain, washi tape, stamp, mép xé), **P1-04** (wordmark, favicon, app icon, avatar, OG logo, manifest), **P1-05** (hồ sơ Matchi: tờ đặc tả, 8 biểu cảm, 6 scene, spot, PNG mặt), **P1-06** (Core UI kit trên Radix primitives + token inverse + `/lab` mục 11), P2-01 (schema 10 bảng + RLS + seed) và P2-03 (renderer Tiptap an toàn). Next.js 16 + Tailwind v4 + Drizzle + Vitest; CI xanh + branch protection trên GitHub; migration + seed đã chạy trên Supabase Cloud.
 **Tên dự án:** Matcha @ News
 **Ngôn ngữ:** Tiếng Việt trước (EN là phase sau)
 **Repo:** https://github.com/GnasValluk/matcha-news · **Thư mục local:** `D:\codespace\Matcha&News`
@@ -49,7 +49,7 @@ Một **quán matcha nhỏ nằm trong hiệu sách cũ**: có mùi giấy, ti�
 | [docs/05-AGENTS.md](docs/05-AGENTS.md) | Đội hình AI agent, phân quyền, handoff, prompt template, guardrails |
 | [docs/adr/](docs/adr/README.md) | Nhật ký quyết định kiến trúc — ADR-0001..0004 đã được chốt |
 | [AGENTS.md](AGENTS.md) | Hợp đồng làm việc ngắn gọn dành cho mọi coding agent |
-| [src/styles/tokens.css](src/styles/tokens.css) · [src/app/lab](src/app/lab/page.tsx) | Token v0 (light/dark) và styleguide `/lab` — nguồn thẩm mỹ để soi trước khi dựng component |
+| [src/styles/tokens.css](src/styles/tokens.css) · [src/components/ui](src/components/ui) · [src/app/lab](src/app/lab/page.tsx) | Token (light/dark), Core UI kit và styleguide `/lab` — nguồn thẩm mỹ để soi trước khi dựng component |
 
 ---
 
@@ -104,11 +104,12 @@ Chi tiết: [docs/02-DESIGN-SYSTEM.md](docs/02-DESIGN-SYSTEM.md).
 - **P1-03** (Phase 1): `src/styles/texture.css` — grain `feTurbulence` toàn trang qua `body::before` (3.5% light / 4.2% dark), sợi giấy nhẹ, `.washi-tape` 3 tông (72–120px, xoay ±4°, opacity 0.68), `.stamp-ink` viền đôi + mask mực in, `.torn-edge` mask lặp ngang; 3 SVG data URI nội tuyến ≤ 2KB, token `--texture-*`/`--z-grain`, dark giảm decor còn 0.82; `/lab` mục 08; `tests/unit/texture.test.ts`.
 - **P1-04** (Phase 1): bộ nhận diện `public/brand/` sinh từ `scripts/export-brand-assets.mjs` (`pnpm build && pnpm brand:export` — fontkit + sharp chỉ là devDependency build-time): wordmark ngang 592×98 + dọc 282×213 bản sáng/tối, `mark.svg`, favicon 16/32, apple-touch 180, app icon 192/512 + maskable, avatar 512, OG 1200×630 (32KB); `src/lib/brand.ts`, icons + OG/Twitter mặc định trong `layout.tsx`, `src/app/manifest.ts`, `/lab` mục 09; `tests/unit/brand.test.ts`.
 - **P1-05** (Phase 1): hồ sơ linh vật `public/mascot/` sinh bởi `scripts/build-mascot-assets.mjs` (`pnpm mascot:build`, dùng `sharp` sẵn có): `matchi-character-sheet.svg` 960×600, 8 `matchi-exp-*.svg` 512×560, 6 `matchi-scene-*.svg` 480×360, 3 spot + `matchi-face.svg`, PNG mặt 512/1024; `src/lib/mascot.ts` (metadata/alt/usage + `MASCOT_RULES`), `/lab` mục 10; `tests/unit/mascot.test.ts`.
+- **P1-06** (Phase 1): Core UI kit `src/components/ui/` (Button, IconButton, Link, Tag, Stamp, Spinner, Input, Textarea, Select native, Checkbox, RadioGroup/RadioItem, Dialog, Sheet, Dropdown, Tabs, Toast, Tooltip, Skeleton, EmptyState) trên `radix-ui` 1.9.1 cho phần tương tác; form field `useId` + `aria-describedby`/`aria-invalid`; `src/styles/ui.css` + token `--color-inverse-surface`/`--color-on-inverse` (kiểm tra contrast); `/lab` mục 11; `tests/unit/ui-kit.test.tsx` (16 test).
 - **P2-01** (Phase 2): schema 10 bảng lõi trong `src/db/schema.ts` + migration `drizzle/0001_fantastic_blob.sql` (enum, FK, CHECK slug/quality/published, generated `search_document` + GIN, trigram GIN, index trending/scheduled) và `drizzle/0002_rls_and_triggers.sql` (RLS 10/10 bảng, policy SELECT công khai chỉ bài published/public/đến giờ, trigger `handle_new_user` + `updated_at`, FK `profiles→auth.users`); đã migrate trên Supabase Cloud và seed `site_settings` idempotent.
 - **P2-03** (Phase 2): renderer Tiptap JSON → HTML an toàn ở `src/lib/editor/` (`validateTiptapDoc`, `renderTiptapDoc`, `compileTiptapContent`, `extractToc`/`calculateReadingTime`/`buildExcerpt`, `safeLinkHref`/`safeHttpUrl`/`parseEmbedUrl`) + chuẩn hoá tiếng Việt không dấu `src/lib/search/normalize.ts`; Zod + allowlist node/mark/attr, escape HTML, chặn XSS/iframe lạ/javascript URL, trích TOC/reading time/excerpt/search text; test XSS/validation/render/extract/normalize.
 
 **Bước tiếp theo:**
-1. Tiếp tục **Phase 1** (P1-06 UI kit, P1-07 editorial components) song song **Phase 2** (P2-02 seed 12–20 bài mẫu, P2-04 trang chủ / P2-05 trang bài viết dùng renderer P2-03) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
+1. Tiếp tục **Phase 1** (P1-07 editorial components) song song **Phase 2** (P2-02 seed 12–20 bài mẫu, P2-04 trang chủ / P2-05 trang bài viết dùng renderer P2-03) theo `docs/01-PLAN.md` — nhớ tạo nhánh + PR vì `main` đã bảo vệ.
 2. Khi có điều kiện: cài Docker Desktop + WSL2 để dựng Supabase local (tuỳ chọn); tạo project Vercel + kết nối GitHub; tạo tài khoản Resend/Upstash khi tới phase cần.
 3. Chuẩn bị tài sản trước launch: tên miền, bio/ảnh chủ dự án (xem checklist cuối [docs/00-PROJECT-BRIEF.md](docs/00-PROJECT-BRIEF.md)).
 

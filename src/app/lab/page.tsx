@@ -24,6 +24,7 @@ import {
 } from "@/lib/design-tokens";
 import { evaluateThemes, parseTokenCss, type ContrastResult } from "@/lib/token-contrast";
 import { ThemeToggle } from "./_components/theme-toggle";
+import { UiKitShowcase } from "./_components/ui-kit-showcase";
 
 export const metadata: Metadata = {
   title: "Lab — Bảng thử token",
@@ -733,6 +734,21 @@ export default function LabPage() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="py-12">
+          <SectionHeading
+            eyebrow="11 · Giao diện"
+            title="Core UI kit — trạng thái, bàn phím & chất liệu"
+          />
+          <p className="mb-6 max-w-3xl font-sans text-ui text-muted">
+            Thư viện trong <code className="font-mono">src/components/ui/</code> dựng trên{" "}
+            <code className="font-mono">radix-ui</code> cho các thành phần tương tác (Dialog, Sheet,
+            Dropdown, Tabs, Toast, Tooltip, Checkbox, Radio) và chỉ dùng token ngữ nghĩa. Mọi trạng
+            thái default/hover/active/focus/disabled/error/loading đều có mẫu bên dưới; chuyển động
+            tắt theo <code className="font-mono">prefers-reduced-motion</code>.
+          </p>
+          <UiKitShowcase />
         </section>
 
         <footer className="border-t border-line pt-6 font-sans text-caption text-muted">

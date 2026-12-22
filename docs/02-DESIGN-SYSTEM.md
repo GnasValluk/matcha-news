@@ -1,7 +1,7 @@
 # 02 — Design System & Art Direction
 
 **Dự án:** Matcha @ News
-**Phiên bản:** 0.5 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05 đã hiện thực)
+**Phiên bản:** 0.6 — Định hướng thị giác (P1-01, P1-02, P1-03, P1-04, P1-05, P1-06 đã hiện thực)
 **Cập nhật:** 22/12/2026
 
 ---
@@ -134,6 +134,8 @@
 | `--color-focus-halo` | `--matcha-200` | `rgba(169, 194, 147, 0.35)` |
 | `--color-success` | `--matcha-600` | `--matcha-300` |
 | `--color-danger` | `--persimmon-600` | `--persimmon-300` |
+| `--color-inverse-surface` | `--matcha-900` | `--paper` (dark) |
+| `--color-on-inverse` | `--paper` | `--ink` (dark) |
 
 ### 3.3. Kiểm tra tương phản (đã tính toán)
 
@@ -148,6 +150,7 @@
 | `matcha-500` trên nền giấy | 3.09 / 3.26 | — | **Không dùng cho chữ**; chỉ trang trí |
 
 - Chữ trên nút primary: `--color-on-accent` trên `--color-accent` đạt 7.26 (light) / 8.64 (dark) — AAA.
+- Bề mặt đảo (tooltip, toast đậm — P1-06): `--color-on-inverse` trên `--color-inverse-surface` đạt 10.84 (light) / 13.84 (dark) — AAA. `--color-on-accent` trên `--color-danger` đạt 4.82 (light) / 6.57 (dark) và trên `--color-success` đạt 4.77 (light) / 8.64 (dark) — AA; các cặp này đã khai báo trong `CONTRAST_CHECKS`.
 - Màu `kinako-200`, `hojicha-300`, `matcha-300` (trên nền sáng) **không dùng làm màu chữ**; chỉ làm nền/trang trí.
 - Trạng thái không bao giờ chỉ phân biệt bằng màu: luôn kèm icon/chữ (ví dụ xu hướng tăng có mũi tên + `+3`).
 - **Đã tự động hoá (P1-01, 21/12/2026):** `src/lib/contrast.ts` (công thức WCAG 2.x) + `src/lib/token-contrast.ts` đọc trực tiếp `src/styles/tokens.css` và kiểm tra mọi cặp chữ/nền ngữ nghĩa ở cả hai theme trong `pnpm test` (và CI). Bảng kết quả hiển thị tại `/lab` mục 07. Thêm màu/chữ mới phải khai báo cặp trong `CONTRAST_CHECKS`; test sẽ đỏ nếu tụt dưới ngưỡng.
@@ -283,10 +286,12 @@
 | `Dropdown`, `Popover` | menu, filter | Mặt giấy nổi, bóng nhẹ, item ≥ 40px |
 | `Tabs` | underline, segmented | Underline nét mực; không dùng pill màu mè |
 | `Toast` | success, error, info | Góc dưới phải, tự ẩn 5s, có nút đóng; `role="status"`/`alert` |
-| `Tooltip` | top/bottom | Nền `--matcha-900`, chữ `--paper`, radius 4px |
-| `Skeleton` | text, card, image | Nền `--paper-sunk` với shimmer rất nhẹ (tắt khi reduced motion) |
+| `Tooltip` | top/bottom | Nền `--color-inverse-surface`, chữ `--color-on-inverse`, radius 4px |
+| `Skeleton` | text, card, image | Nền `--color-surface-muted` với shimmer rất nhẹ (tắt khi reduced motion) |
 | `EmptyState` | icon/minh hoạ, tiêu đề, mô tả, CTA | Dùng Matchi scene tương ứng; thân thiện, không đổ lỗi người dùng |
 | `Breadcrumb` | — | Ngăn bằng dấu `/` mảnh hoặc lá nhỏ; có JSON-LD `BreadcrumbList` |
+
+> **Đã hiện thực ở P1-06 (22/12/2026):** `src/components/ui/` gồm 19 module + barrel `index.ts` (`Button`, `IconButton`, `Link`, `Tag`, `Stamp`, `Spinner`, `icons`, `field`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`/`RadioItem`, `Dialog`, `Sheet`, `Dropdown`, `Tabs`, `Toast`, `Tooltip`, `Skeleton`, `EmptyState`). Tương tác dùng `radix-ui` 1.9.1 (dependency UI duy nhất, theo ADR-0001); `Select` dùng `<select>` native bọc token; `"use client"` chỉ ở module tương tác, `Button`/`Spinner`/`EmptyState` render được từ Server Component. `src/styles/ui.css` chứa overlay `color-mix`, keyframes dialog/sheet/dropdown/tooltip/toast, `.ui-skeleton` và tắt toàn bộ khi `prefers-reduced-motion: reduce`. Token mới `--color-inverse-surface`/`--color-on-inverse` (AAA ở cả hai theme). `/lab` mục 11 trưng bày đủ variant/state tĩnh + bản tương tác; `tests/unit/ui-kit.test.tsx` (16 test: SSR markup, aria/state, guard token/a11y/`"use client"`/dependency). `Breadcrumb`/`Popover` chưa hiện thực trong P1-06 (để P1-07 hoặc phase sau khi có ngữ cảnh sử dụng); `Radio` đã có trong kit qua `RadioGroup`/`RadioItem`.
 
 ### 7.2. Editorial components (`src/components/editorial`)
 
@@ -391,7 +396,7 @@
 - Ứng dụng: favicon (`@` lá trà), app icon (mặt Matchi), watermark OG (một màu, opacity thấp), sticker "Đã đọc".
 - Tất cả lưu SVG gốc (viewBox sạch, không nhúng raster, không chứa `<script>`/external href) trong `public/mascot/` hoặc `src/assets/mascot/`; PNG export 512/1024 cho OG/social.
 
-> **Đã hiện thực ở P1-05 (22/12/2026):** `public/mascot/` gồm 19 SVG + 2 PNG, sinh bởi `scripts/build-mascot-assets.mjs` (`pnpm mascot:build`, chỉ dùng `sharp` devDependency sẵn có; glyph `@` lấy từ `public/brand/app-icon.svg`). Metadata đường dẫn/kích thước/alt/usage + `MASCOT_RULES` ở `src/lib/mascot.ts`; `/lab` mục 10 trưng bày tờ đặc tả + 8 biểu cảm + 6 scene + 4 spot; `tests/unit/mascot.test.ts` (7 test). Chưa gắn vào trang public nào — chờ P1-06 (UI kit) và P2-09/P2-10; khi gắn phải theo §8.4 (không vào thân bài).
+> **Đã hiện thực ở P1-05 (22/12/2026):** `public/mascot/` gồm 19 SVG + 2 PNG, sinh bởi `scripts/build-mascot-assets.mjs` (`pnpm mascot:build`, chỉ dùng `sharp` devDependency sẵn có; glyph `@` lấy từ `public/brand/app-icon.svg`). Metadata đường dẫn/kích thước/alt/usage + `MASCOT_RULES` ở `src/lib/mascot.ts`; `/lab` mục 10 trưng bày tờ đặc tả + 8 biểu cảm + 6 scene + 4 spot; `tests/unit/mascot.test.ts` (7 test). Chưa gắn vào trang public nào — `EmptyState` ở P1-06 đã dùng scene theo ngữ cảnh; chờ P2-09/P2-10; khi gắn phải theo §8.4 (không vào thân bài).
 >
 > | Nhóm | File | Kích thước |
 > |---|---|---|

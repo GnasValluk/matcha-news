@@ -144,6 +144,13 @@ export const CONTRAST_CHECKS: readonly ContrastCheck[] = [
   ...pairs("--color-stamp", ON_SURFACES, "AA", "Con dấu, nhấn đỏ son"),
   ...pairs("--color-success", ON_SURFACES, "AA", "Trạng thái thành công"),
   ...pairs("--color-danger", ON_SURFACES, "AA", "Lỗi, trạng thái nguy hiểm"),
+  ...pairs(
+    "--color-on-accent",
+    ["--color-danger", "--color-success"],
+    "AA",
+    "Chữ trên nền trạng thái",
+  ),
+  ...pairs("--color-on-inverse", ["--color-inverse-surface"], "AAA", "Chữ trên tooltip/nền đảo"),
   ...pairs("--color-focus", ALL_SURFACES, "UI", "Focus ring (non-text 3:1)"),
 ];
 
