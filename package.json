@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "brand:export": "node scripts/export-brand-assets.mjs",
+    "mascot:build": "node scripts/build-mascot-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm lint && pnpm typecheck && pnpm test",

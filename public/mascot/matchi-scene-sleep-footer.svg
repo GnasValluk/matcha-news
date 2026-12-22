@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-label="Matchi ngủ trên chồng báo gấp, mầm trà rũ, chén trà cạnh bên">
+  <title>Matchi ngủ trên chồng báo gấp, mầm trà rũ, chén trà cạnh bên</title>
+<ellipse cx="244" cy="330" rx="212" ry="14" fill="#EEE7D7"/>
+  <g transform="translate(86 240) rotate(0) scale(0.7)">
+    <ellipse cx="0" cy="56" rx="58" ry="10" fill="#F7F2E7" stroke="#1F2A22" stroke-width="7"/>
+    <path d="M-42 0H42C42 32 24 54 0 54-24 54-42 32-42 0Z" fill="#FCF8EF" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="0" rx="42" ry="12" fill="#A9C293" stroke="#1F2A22" stroke-width="8"/>
+    <path d="M-24 4C-14 10 14 10 24 4" fill="none" stroke="#C9D9B7" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-14 -22C-2 -36 -22 -48 -8 -64" fill="none" stroke="#536257" stroke-width="6" stroke-linecap="round"/>
+       <path d="M14 -20C26 -34 8 -46 22 -62" fill="none" stroke="#536257" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  
+    <g>
+      <rect x="240" y="266" width="188" height="32" rx="5" fill="#FCF8EF" stroke="#1F2A22" stroke-width="6"/>
+      <rect x="226" y="236" width="196" height="34" rx="5" fill="#F7F2E7" stroke="#1F2A22" stroke-width="6"/>
+      <rect x="246" y="204" width="172" height="34" rx="5" fill="#FCF8EF" stroke="#1F2A22" stroke-width="6"/>
+      <path d="M266 218H392M284 252H396M260 284H386" fill="none" stroke="#536257" stroke-width="4" stroke-linecap="round"/>
+      <path d="M410 238L426 302" fill="none" stroke="#536257" stroke-width="3"/>
+    </g>
+  <g transform="rotate(-13 300 186)">
+    <g transform="translate(166 38) scale(0.5)">
+  <g transform="rotate(3 256 440)">
+    <path d="M112 326C80 338 64 366 74 398" fill="none" stroke="#1F2A22" stroke-width="34" stroke-linecap="round"/>
+    <path d="M112 326C80 338 64 366 74 398" fill="none" stroke="#A9C293" stroke-width="18" stroke-linecap="round"/>
+    <path d="M400 326C432 338 448 366 438 398" fill="none" stroke="#1F2A22" stroke-width="34" stroke-linecap="round"/>
+    <path d="M400 326C432 338 448 366 438 398" fill="none" stroke="#A9C293" stroke-width="18" stroke-linecap="round"/>
+    <ellipse cx="192" cy="466" rx="38" ry="22" fill="#A9C293" stroke="#1F2A22" stroke-width="9"/>
+    <ellipse cx="320" cy="466" rx="38" ry="22" fill="#A9C293" stroke="#1F2A22" stroke-width="9"/>
+    <g transform="rotate(28 264 150) translate(0 0) translate(264 150) scale(1 0.84) translate(-264 -150)">
+    <path d="M256 152C256 124 258 102 264 82" fill="none" stroke="#1F2A22" stroke-width="17" stroke-linecap="round"/>
+    <path d="M256 152C256 124 258 102 264 82" fill="none" stroke="#36573F" stroke-width="7" stroke-linecap="round"/>
+    <path d="M263 102C240 72 206 64 176 72 188 100 218 118 263 114Z" fill="#36573F" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M248 98C226 86 210 80 194 78" fill="none" stroke="#C9D9B7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M264 98C288 68 322 60 352 68 340 96 310 114 264 110Z" fill="#36573F" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M280 94C302 82 318 76 334 74" fill="none" stroke="#C9D9B7" stroke-width="4" stroke-linecap="round"/>
+  </g>
+    <path d="M256 142C354 142 414 214 414 306 414 392 352 448 256 448 160 448 98 392 98 306 98 214 158 142 256 142Z" fill="#A9C293" stroke="#1F2A22" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M150 246C176 196 222 174 274 180 236 202 198 236 176 288 160 282 148 266 150 246Z" fill="#C9D9B7"/>
+    <path d="M332 428C372 402 394 356 394 302 380 344 350 388 302 418 292 424 302 436 332 428Z" fill="#6F9461"/>
+    <path d="M188 392C220 406 292 406 324 392L340 438C300 456 212 456 172 438Z" fill="#FCF8EF" stroke="#1F2A22" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M256.67 426.2Q250.82 426.2 246.45 424.35Q242.08 422.5 239.2 419.36Q236.32 416.22 234.9 412.28Q233.49 408.34 233.49 404.22Q233.49 400.04 234.95 396.03Q236.42 392.02 239.3 388.81Q242.18 385.59 246.45 383.7Q250.72 381.8 256.34 381.8Q260.8 381.8 264.78 383.19Q268.77 384.58 271.86 387.27Q274.96 389.96 276.74 393.82Q278.51 397.69 278.51 402.63Q278.51 406.09 277.48 408.92Q276.45 411.75 274.34 413.38Q272.22 415.02 269.01 415.02Q266.61 415.02 265.05 414.27Q263.49 413.53 262.65 412.57Q261.81 411.61 261.62 411.08L261.18 411.08Q261.09 411.27 260.68 411.9Q260.27 412.52 259.43 413.26Q258.59 414.01 257.3 414.51Q256 415.02 254.13 415.02Q251.06 415.02 249.02 413.46Q246.98 411.9 245.97 409.47Q244.96 407.05 244.96 404.36Q244.96 401.77 245.94 399.37Q246.93 396.97 248.92 395.43Q250.91 393.9 253.94 393.9Q255.86 393.9 257.1 394.45Q258.35 395 259.05 395.67Q259.74 396.34 259.98 396.73L260.22 396.73L260.22 394.28L266.32 394.28L266.32 402.73Q266.32 404.55 266.58 406.23Q266.85 407.91 267.54 408.97Q268.24 410.02 269.58 410.02Q271.26 410.02 272.08 408.25Q272.9 406.47 272.9 403.26Q272.9 399.03 271.53 395.98Q270.16 392.94 267.81 390.94Q265.46 388.95 262.48 387.99Q259.5 387.03 256.34 387.03Q252.16 387.03 248.97 388.5Q245.78 389.96 243.64 392.41Q241.5 394.86 240.45 397.9Q239.39 400.95 239.39 404.12Q239.39 407.29 240.45 410.26Q241.5 413.24 243.64 415.64Q245.78 418.04 248.99 419.46Q252.21 420.87 256.58 420.87Q259.79 420.87 262.31 420.22Q264.83 419.58 266.3 418.95Q267.76 418.33 267.76 418.33L269.73 423.22Q269.73 423.22 268.19 423.97Q266.66 424.71 263.73 425.46Q260.8 426.2 256.67 426.2ZM255.71 410.02Q257.25 410.02 258.26 409.21Q259.26 408.39 259.77 407.12Q260.27 405.85 260.27 404.46Q260.27 403.11 259.77 401.84Q259.26 400.57 258.26 399.75Q257.25 398.94 255.71 398.94Q254.22 398.94 253.22 399.75Q252.21 400.57 251.68 401.82Q251.15 403.06 251.15 404.46Q251.15 405.85 251.68 407.12Q252.21 408.39 253.22 409.21Q254.22 410.02 255.71 410.02Z" fill="#B14A38"/>
+    
+    <path d="M174 296Q198 314 222 296" fill="none" stroke="#1F2A22" stroke-width="11" stroke-linecap="round"/>
+    <path d="M290 296Q314 314 338 296" fill="none" stroke="#1F2A22" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="156" cy="346" rx="25" ry="13" fill="#EFE0C2"/>
+    <ellipse cx="356" cy="346" rx="25" ry="13" fill="#EFE0C2"/>
+    <ellipse cx="256" cy="348" rx="14" ry="18" fill="#1F2A22"/>
+    
+    
+  </g></g>
+  </g>
+  <g fill="none" stroke="#36573F" stroke-width="5" stroke-linecap="round">
+    <path d="M112 112Q124 98 112 84 124 70 112 56" opacity="0.6"/>
+    <path d="M138 92Q148 80 138 68 148 56 138 44" opacity="0.4"/>
+  </g>
+</svg>
