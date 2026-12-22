@@ -37,7 +37,8 @@ Chi tiết: `docs/03-ARCHITECTURE.md`.
 - [x] Phase 0: scaffold, khoá version, ghi version thực tế vào ADR này (xem mục dưới).
 - [x] Tạo `.env.example`, validate env, CI skeleton + branch protection trên GitHub (`GnasValluk/matcha-news`).
 - [x] Tạo Supabase Cloud project dev (`MatchaAndNews`, region `ap-southeast-1`, Postgres 17.12) + chạy baseline migration + seed skeleton.
-- [ ] Bật RLS baseline + bảng nghiệp vụ (P2-01).
+- [x] Bật RLS baseline + bảng nghiệp vụ (P2-01) — 10 bảng, policy SELECT công khai, trigger auth/updated_at, seed tối thiểu (21/12/2026).
+- [x] Renderer Tiptap JSON → HTML an toàn bằng allowlist + validate Zod, không thêm dependency (P2-03, 22/12/2026).
 
 ### Phiên bản đã khoá khi scaffold (21/12/2026)
 
