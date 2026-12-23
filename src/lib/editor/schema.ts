@@ -3,8 +3,8 @@
  * Chặn payload quá sâu/quá lớn và mọi node/mark/URL ngoài allowlist.
  */
 import { z } from "zod";
-import type { CalloutTone, TiptapDoc, TiptapMark, TiptapNode } from "./types";
-import { parseEmbedUrl, safeHttpUrl, safeLinkHref } from "./url";
+import type { CalloutTone, TiptapDoc, TiptapMark, TiptapNode } from "./types.ts";
+import { parseEmbedUrl, safeHttpUrl, safeLinkHref } from "./url.ts";
 
 export const MAX_TIPTAP_DEPTH = 32;
 export const MAX_TIPTAP_NODES = 10_000;

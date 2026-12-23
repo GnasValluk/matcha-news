@@ -7,10 +7,10 @@
  * HTML từ cây node đã allowlist — không thêm dependency, không có đường nào để
  * HTML lạ đi vào output. Khi làm editor (P3-04) có thể bọc thêm sanitizer nếu cần.
  */
-import { CALLOUT_TONES, MAX_TIPTAP_DEPTH } from "./schema";
-import { createHeadingIdState, nextHeadingId, rawText, type HeadingIdState } from "./extract";
-import type { CalloutTone, TiptapNode, TocEntry } from "./types";
-import { parseEmbedUrl, safeHttpUrl, safeLinkHref } from "./url";
+import { CALLOUT_TONES, MAX_TIPTAP_DEPTH } from "./schema.ts";
+import { createHeadingIdState, nextHeadingId, rawText, type HeadingIdState } from "./extract.ts";
+import type { CalloutTone, TiptapNode, TocEntry } from "./types.ts";
+import { parseEmbedUrl, safeHttpUrl, safeLinkHref } from "./url.ts";
 
 export interface RenderOptions {
   /** Nếu truyền, URL ảnh tuyệt đối phải thuộc các host này (media library/site). */
