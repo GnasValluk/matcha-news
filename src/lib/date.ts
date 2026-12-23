@@ -82,6 +82,12 @@ export function toUtcIsoString(input: DateInput): string {
   return toValidDate(input).toISOString();
 }
 
+/** Đổi input ngày giờ thành Date; trả `null` nếu không hợp lệ (không ném lỗi). */
+export function parseDateOrNull(input: DateInput): Date | null {
+  const date = input instanceof Date ? input : new Date(input);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** Ngày hiện tại — gom một chỗ để component không tự gọi new Date(). */
 export function getCurrentDate(): Date {
   return new Date();

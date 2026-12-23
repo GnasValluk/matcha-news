@@ -50,6 +50,56 @@
     transform: scaleX(1);
   }
 
+  /* ----- Feature stacked (hero trang chủ) ----------------------------------
+     §12: mobile tiêu đề → ảnh → dek → meta; từ lg ảnh trên, chữ dưới trong cột 7. */
+  .feature-stacked {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "cat"
+      "title"
+      "media"
+      "dek"
+      "meta";
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .feature-stacked .feature-cat {
+    grid-area: cat;
+  }
+
+  .feature-stacked .feature-title {
+    grid-area: title;
+  }
+
+  .feature-stacked .feature-media {
+    grid-area: media;
+  }
+
+  .feature-stacked .feature-dek {
+    grid-area: dek;
+  }
+
+  .feature-stacked .feature-meta {
+    grid-area: meta;
+  }
+
+  @media (min-width: 1024px) {
+    .feature-stacked {
+      grid-template-areas:
+        "media"
+        "cat"
+        "title"
+        "dek"
+        "meta";
+    }
+
+    .feature-stacked .feature-media {
+      margin-bottom: var(--space-2);
+    }
+  }
+
   /* Nét cọ ngang ngắn dưới SectionHeading / nhãn. */
   .section-brush {
     display: block;

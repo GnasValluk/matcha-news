@@ -1,5 +1,6 @@
 export {
   ArticleCard,
+  type ArticleCardFeatureLayout,
   type ArticleCardProps,
   type ArticleCardVariant,
   type RankDelta,

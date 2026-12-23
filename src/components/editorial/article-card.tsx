@@ -5,6 +5,7 @@ import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { formatDateShort, toSiteIsoString } from "@/lib/date";
 
 export type ArticleCardVariant = "feature" | "sheet" | "clipping" | "note" | "rank";
+export type ArticleCardFeatureLayout = "split" | "stacked";
 export type RankDelta = number | "new";
 
 export interface ArticleCardImage {
@@ -21,6 +22,8 @@ export interface ArticleCardCategory {
 
 export interface ArticleCardProps {
   variant?: ArticleCardVariant;
+  /** Riêng biến thể "feature": "split" (7/5) hoặc "stacked" (ảnh trên, chữ dưới — cột 7 hero trang chủ). */
+  featureLayout?: ArticleCardFeatureLayout;
   title: string;
   href: string;
   excerpt?: string;
@@ -129,6 +132,7 @@ function CoverImage({
             fill
             sizes={sizes}
             priority={priority}
+            fetchPriority={priority ? "high" : undefined}
             unoptimized={image.src.endsWith(".svg")}
             className="object-cover"
           />
@@ -184,6 +188,7 @@ function RankDeltaBadge({ delta }: { delta?: RankDelta }) {
  */
 export function ArticleCard({
   variant = "sheet",
+  featureLayout = "split",
   title,
   href,
   excerpt,
@@ -212,6 +217,52 @@ export function ArticleCard({
   );
 
   if (variant === "feature") {
+    if (featureLayout === "stacked") {
+      return (
+        <article
+          data-variant="feature"
+          data-layout="stacked"
+          className={cn("editorial-card editorial-card--lift group relative", className)}
+        >
+          <div className="feature-stacked">
+            {category || stamp ? (
+              <div className="feature-cat flex flex-wrap items-center gap-3">
+                <CategoryLabel category={category} />
+                {stamp ? (
+                  <Stamp shape="rect" tilt="right">
+                    {stamp}
+                  </Stamp>
+                ) : null}
+              </div>
+            ) : null}
+            <Heading className="feature-title font-heading text-display-lg text-ink">
+              {titleLink()}
+            </Heading>
+            <div className="feature-media relative">
+              <div className="rounded-[var(--radius-md)] border border-line bg-sheet p-2 shadow-[var(--shadow-paper)]">
+                <CoverImage
+                  image={image}
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  priority={priority}
+                  className="aspect-[16/10] border-0"
+                />
+              </div>
+              <span
+                aria-hidden="true"
+                className="washi-tape washi-tape--kinako washi-tape--short washi-tape--tilt-left absolute -top-3 left-6 z-10"
+              />
+            </div>
+            {excerpt ? (
+              <p className="feature-dek line-clamp-3 font-prose text-dek text-muted">{excerpt}</p>
+            ) : null}
+            <div className="feature-meta">
+              <CardMeta author={author} publishedAt={publishedAt} readingMinutes={readingMinutes} />
+            </div>
+          </div>
+        </article>
+      );
+    }
+
     return (
       <article
         data-variant="feature"
