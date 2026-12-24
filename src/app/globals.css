@@ -4,6 +4,7 @@
 @import "../styles/texture.css";
 @import "../styles/ui.css";
 @import "../styles/editorial.css";
+@import "../styles/article.css";
 @import "../styles/lab.css";
 
 /* Dark mode được điều khiển bằng data-theme="dark" (xem src/lib/theme.ts) */

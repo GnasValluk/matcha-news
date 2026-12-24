@@ -11,13 +11,97 @@
  * trình duyệt thật (phím, focus, responsive, dark mode) vẫn thuộc checklist thủ
  * công và Playwright ở Phase 5.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import axe from "axe-core";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/**
+ * Tìm HTML đã build của các bài viết tĩnh (SSG từ `generateStaticParams`).
+ * CI staging không có DB nên không có file nào — bỏ qua; máy có dữ liệu sẽ audit đủ.
+ */
+function collectArticleHtml(dir) {
+  if (!existsSync(dir)) return [];
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...collectArticleHtml(full));
+    } else if (entry.isFile() && entry.name.endsWith(".html")) {
+      found.push(full);
+    }
+  }
+  return found.sort();
+}
+
+const articlePages = collectArticleHtml(path.join(root, ".next", "server", "app", "bai-viet")).map(
+  (htmlPath) => {
+    const slug = path
+      .relative(path.join(root, ".next", "server", "app", "bai-viet"), htmlPath)
+      .replace(/\.html$/, "")
+      .split(path.sep)
+      .join("/");
+    return {
+      label: `/bai-viet/${slug}`,
+      htmlPath,
+      url: `http://localhost/bai-viet/${slug}`,
+      titlePrefix: "",
+      titleDetail: "trang bài viết cần có <title>",
+      // Build local/CI là non-production → noindex, nofollow. Production chỉ chấp nhận
+      // index,follow hoặc noindex,follow (bài mẫu/bài bị đánh dấu noindex).
+      expectedRobots:
+        process.env.NEXT_PUBLIC_SITE_ENV === "production"
+          ? ["index, follow", "noindex, follow"]
+          : ["noindex, nofollow"],
+      extraStructural(document) {
+        const jsonLdNode = document.querySelector('script[type="application/ld+json"]');
+        let graph = [];
+        try {
+          const parsed = JSON.parse(jsonLdNode?.textContent ?? "{}");
+          graph = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [];
+        } catch {
+          graph = [];
+        }
+        const types = graph.map((node) => String(node["@type"] ?? ""));
+        const hasType = (type) => types.includes(type);
+        return [
+          {
+            id: "article-main-id",
+            ok: document.querySelector("main#main-content") !== null,
+            detail: 'trang bài viết cần <main id="main-content"> cho skip link',
+          },
+          {
+            id: "article-layout",
+            ok:
+              document.querySelector(".article-layout") !== null &&
+              document.querySelector('[aria-label="Chia sẻ và lưu bài"]') !== null &&
+              document.querySelector('[role="group"][aria-label="Chia sẻ bài viết"]') !== null,
+            detail: "trang bài viết cần lưới đọc, ray chia sẻ/lưu và nhóm chia sẻ",
+          },
+          {
+            id: "article-progress",
+            ok: document.querySelector('.reading-progress[aria-hidden="true"]') !== null,
+            detail: "trang bài viết cần thanh tiến độ đọc aria-hidden",
+          },
+          {
+            id: "article-jsonld",
+            ok:
+              (hasType("NewsArticle") || hasType("BlogPosting")) &&
+              hasType("Person") &&
+              hasType("ImageObject") &&
+              hasType("BreadcrumbList") &&
+              hasType("Organization"),
+            detail:
+              "JSON-LD bài viết cần NewsArticle/BlogPosting, Person, ImageObject, BreadcrumbList, Organization",
+          },
+        ];
+      },
+    };
+  },
+);
 
 const pages = [
   {
@@ -75,6 +159,7 @@ const pages = [
       ];
     },
   },
+  ...articlePages,
 ];
 
 const blockingImpacts = new Set(["serious", "critical"]);
@@ -115,13 +200,14 @@ for (const page of pages) {
     (violation) => !blockingImpacts.has(violation.impact ?? ""),
   );
 
+  const robotsContent =
+    document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "";
+  const expectedRobots = page.expectedRobots ?? ["noindex, nofollow"];
   const structural = [
     {
       id: "robots-noindex",
-      ok:
-        document.querySelector('meta[name="robots"]')?.getAttribute("content") ===
-        "noindex, nofollow",
-      detail: "meta robots phải là noindex, nofollow",
+      ok: expectedRobots.includes(robotsContent),
+      detail: `meta robots phải là ${expectedRobots.join(" hoặc ")}`,
     },
     {
       id: "single-main",
@@ -135,7 +221,10 @@ for (const page of pages) {
     },
     {
       id: "page-title",
-      ok: document.title.startsWith(page.titlePrefix),
+      ok:
+        page.titlePrefix === ""
+          ? document.title.trim().length > 0
+          : document.title.startsWith(page.titlePrefix),
       detail: page.titleDetail,
     },
     {

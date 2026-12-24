@@ -2,15 +2,21 @@ export { cn } from "./cn";
 export {
   IconAlert,
   IconArrowRight,
+  IconBookmark,
   IconCheck,
   IconChevronDown,
   IconChevronRight,
   IconClose,
   IconCopy,
+  IconExternal,
+  IconFacebook,
   IconInfo,
+  IconLinkedin,
   IconMenu,
   IconMoon,
   IconSearch,
+  IconShare,
+  IconX,
   type IconProps,
 } from "./icons";
 export { Spinner, type SpinnerProps } from "./spinner";

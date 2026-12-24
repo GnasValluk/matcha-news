@@ -18,7 +18,11 @@ export function getDb(): Database {
     pgClient ??= postgres(env.DATABASE_URL, {
       // Supabase transaction pooler (pgBouncer) không hỗ trợ prepared statements.
       prepare: false,
-      max: 1,
+      // Tắt pipeline nhiều truy vấn trên cùng kết nối (postgres.js 4.3.0 có lỗi làm
+      // truy vấn xếp hàng treo khi bật pipeline mặc định); mỗi kết nối một truy vấn.
+      max_pipeline: 1,
+      // Đủ kết nối cho các trang prerender/request đồng thời trong một tiến trình.
+      max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
     });
