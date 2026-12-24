@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Kiểm tra tiếp cận tự động cho /lab và trang chủ / trên HTML đã build
- * (P1-09, mở rộng ở P2-04).
+ * Kiểm tra tiếp cận tự động cho /lab, trang chủ /, trang bài viết và
+ * chuyên mục / tag / tác giả trên HTML đã build (P1-09, mở rộng ở P2-04/05/06).
  * Chạy: pnpm build && pnpm audit:a11y
  *
  * axe-core chạy trong jsdom (không cần trình duyệt). jsdom thiếu layout/canvas nên
@@ -18,6 +18,14 @@ import axe from "axe-core";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const expectedRobotsByEnv =
+  process.env.NEXT_PUBLIC_SITE_ENV === "production"
+    ? [
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "noindex, follow",
+      ]
+    : ["noindex, nofollow"];
 
 /**
  * Tìm HTML đã build của các bài viết tĩnh (SSG từ `generateStaticParams`).
@@ -52,10 +60,7 @@ const articlePages = collectArticleHtml(path.join(root, ".next", "server", "app"
       titleDetail: "trang bài viết cần có <title>",
       // Build local/CI là non-production → noindex, nofollow. Production chỉ chấp nhận
       // index,follow hoặc noindex,follow (bài mẫu/bài bị đánh dấu noindex).
-      expectedRobots:
-        process.env.NEXT_PUBLIC_SITE_ENV === "production"
-          ? ["index, follow", "noindex, follow"]
-          : ["noindex, nofollow"],
+      expectedRobots: expectedRobotsByEnv,
       extraStructural(document) {
         const jsonLdNode = document.querySelector('script[type="application/ld+json"]');
         let graph = [];
@@ -103,7 +108,133 @@ const articlePages = collectArticleHtml(path.join(root, ".next", "server", "app"
   },
 );
 
-const pages = [
+function graphFrom(document) {
+  const script = document.querySelector('script[type="application/ld+json"]');
+  if (!script)
+    return {
+      scripts: document.querySelectorAll('script[type="application/ld+json"]').length,
+      graph: [],
+    };
+  let graph = [];
+  try {
+    const parsed = JSON.parse(script.textContent ?? "{}");
+    graph = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [];
+  } catch {
+    graph = [];
+  }
+  return {
+    scripts: document.querySelectorAll('script[type="application/ld+json"]').length,
+    graph,
+  };
+}
+
+function taxonomyTypes(graph) {
+  const types = graph.map((node) => String(node["@type"] ?? ""));
+  return { has: (type) => types.includes(type), types };
+}
+
+function taxonomyStructural(kind, document) {
+  const robotsContent =
+    document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "";
+  const isProduction = process.env.NEXT_PUBLIC_SITE_ENV === "production";
+  const indexable = isProduction && robotsContent.startsWith("index, follow");
+  const { scripts, graph } = graphFrom(document);
+  const { has, types } = taxonomyTypes(graph);
+
+  const structural = [
+    {
+      id: "taxonomy-main-id",
+      ok: document.querySelector("main#main-content") !== null,
+      detail: 'trang taxonomy cần <main id="main-content"> cho skip link',
+    },
+    {
+      id: "taxonomy-breadcrumb",
+      ok: document.querySelector('nav[aria-label="Đường dẫn"]') !== null,
+      detail: "trang taxonomy cần breadcrumb Trang chủ › mục hiện tại",
+    },
+    {
+      id: "taxonomy-newsletter",
+      ok: document.querySelector('#ban-tin input[type="email"]') !== null,
+      detail: "trang taxonomy cần form bản tin có ô email",
+    },
+  ];
+
+  if (kind === "author") {
+    structural.push({
+      id: "taxonomy-author-jsonld",
+      ok: indexable
+        ? scripts === 1 && has("ProfilePage") && has("Person") && has("BreadcrumbList")
+        : scripts === 0 ||
+          (scripts === 1 && has("ProfilePage") && has("Person") && has("BreadcrumbList")),
+      detail:
+        "trang tác giả đủ điều kiện cần ProfilePage + Person + BreadcrumbList (đúng 1 script); thiếu điều kiện thì không schema",
+    });
+    structural.push({
+      id: "taxonomy-author-no-article",
+      ok: !types.includes("NewsArticle") && !types.includes("BlogPosting"),
+      detail: "trang hồ sơ tác giả không được đánh dấu Article",
+    });
+    return structural;
+  }
+
+  structural.push({
+    id: "taxonomy-collection-jsonld",
+    ok: indexable
+      ? scripts === 1 && has("CollectionPage") && has("ItemList") && has("BreadcrumbList")
+      : scripts === 0 ||
+        (scripts === 1 && has("CollectionPage") && has("ItemList") && has("BreadcrumbList")),
+    detail:
+      "trang chuyên mục/tag đủ điều kiện cần CollectionPage + ItemList + BreadcrumbList (đúng 1 script); tag mỏng không schema",
+  });
+  structural.push({
+    id: "taxonomy-collection-no-article",
+    ok: !types.includes("NewsArticle") && !types.includes("BlogPosting"),
+    detail: "trang danh sách không được đánh dấu Article",
+  });
+  return structural;
+}
+
+const TAXONOMY_ROOTS = [
+  { dir: "chu-de", kind: "category" },
+  { dir: "tag", kind: "tag" },
+  { dir: "tac-gia", kind: "author" },
+];
+
+/**
+ * Trang chuyên mục/tag/tác giả trang 1 được SSG; CI staging không có DB nên
+ * không có file nào — bỏ qua. Trang `?page=N` là ISR on-demand, không có HTML tĩnh.
+ */
+const taxonomyPages = TAXONOMY_ROOTS.flatMap(({ dir, kind }) => {
+  const base = path.join(root, ".next", "server", "app", dir);
+  return collectArticleHtml(base)
+    .filter(
+      (htmlPath) =>
+        !path
+          .relative(base, htmlPath)
+          .split(path.sep)
+          .some((part) => part.startsWith("[")),
+    )
+    .map((htmlPath) => {
+      const slug = path
+        .relative(base, htmlPath)
+        .replace(/\.html$/, "")
+        .split(path.sep)
+        .join("/");
+      return {
+        label: `/${dir}/${slug}`,
+        htmlPath,
+        url: `http://localhost/${dir}/${slug}`,
+        titlePrefix: "",
+        titleDetail: `trang ${kind} cần có <title>`,
+        expectedRobots: expectedRobotsByEnv,
+        extraStructural(document) {
+          return taxonomyStructural(kind, document);
+        },
+      };
+    });
+});
+
+const currentPages = [
   {
     label: "/lab",
     htmlPath: path.join(root, ".next", "server", "app", "lab.html"),
@@ -117,6 +248,8 @@ const pages = [
     url: "http://localhost/",
     titlePrefix: "Matcha @ News",
     titleDetail: "title phải bắt đầu bằng “Matcha @ News”",
+    expectedRobots:
+      process.env.NEXT_PUBLIC_SITE_ENV === "production" ? ["index, follow"] : undefined,
     extraStructural(document) {
       const jsonLdNode = document.querySelector('script[type="application/ld+json"]');
       let graph = [];
@@ -160,12 +293,13 @@ const pages = [
     },
   },
   ...articlePages,
+  ...taxonomyPages,
 ];
 
 const blockingImpacts = new Set(["serious", "critical"]);
 let failed = false;
 
-for (const page of pages) {
+for (const page of currentPages) {
   if (!existsSync(page.htmlPath)) {
     console.error(
       `Không tìm thấy ${path.relative(root, page.htmlPath)} — chạy \`pnpm build\` trước rồi thử lại.`,
