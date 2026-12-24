@@ -11,8 +11,17 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
-import { Dialog, DialogContent, DialogTrigger, EmptyState, IconSearch, cn } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  EmptyState,
+  IconSearch,
+  Spinner,
+  cn,
+} from "@/components/ui";
 import { normalizeSearchText } from "@/lib/search/normalize";
+import { isSearchResponse, type SearchResultItem } from "@/lib/search/types";
 import { SITE_SECTIONS } from "@/lib/site";
 
 export interface SearchSuggestion {
@@ -36,20 +45,26 @@ export const DEFAULT_SEARCH_TRENDING: readonly SearchSuggestion[] = SITE_SECTION
   }),
 );
 
+/** Độ trễ debounce trước khi gọi API tìm kiếm (docs/03-ARCHITECTURE.md §9). */
+export const SEARCH_DEBOUNCE_MS = 200;
+export const SEARCH_DIALOG_LIMIT = 8;
+
 export interface SearchDialogProps {
   /** Nút mở hộp thoại (tuỳ chọn). Bỏ trống nếu điều khiển bằng `open`/`onOpenChange`. */
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Nhóm kết quả gợi ý (P2-07 sẽ nối dữ liệu tìm kiếm thật). */
+  /** Nhóm kết quả gợi ý tĩnh (chế độ `searchEndpoint={null}`, ví dụ demo /lab). */
   groups?: readonly SearchSuggestionGroup[];
   /** Gợi ý "đang được tìm" khi ô tìm còn trống. */
   trending?: readonly SearchSuggestion[];
   searchAction?: string;
+  /** API tìm kiếm; `null` để lọc cục bộ `groups`/`trending` và không gọi mạng. */
+  searchEndpoint?: string | null;
   placeholder?: string;
   title?: string;
   description?: string;
-  /** Bật phím tắt toàn cục ⌘K / Ctrl+K (tắt khi có nhiều hộp thoại cùng trang). */
+  /** Bật phím tắt toàn cục ⌘K / Ctrl+K (tắt khi Masthead đã giữ phím tắt). */
   hotkey?: boolean;
 }
 
@@ -59,10 +74,24 @@ function matchSuggestion(item: SearchSuggestion, normalizedQuery: string): boole
   return normalizedQuery.split(" ").every((token) => haystack.includes(token));
 }
 
+function resultToSuggestion(item: SearchResultItem): SearchSuggestion {
+  const meta = [`${item.readingMinutes} phút đọc`];
+  if (item.authorName) meta.push(item.authorName);
+  return {
+    title: item.title,
+    href: item.href,
+    hint: `${item.category.name} · ${meta.join(" · ")}`,
+  };
+}
+
 /**
- * Hộp thoại tìm kiếm (Radix Dialog): mở bằng nút hoặc ⌘K / Ctrl+K, gợi ý
- * "đang được tìm", lọc kết quả nhóm, phím ↑↓ chọn — Enter mở, Esc đóng và trả focus.
- * Chỉ là vỏ giao diện; backend /tim-kiem và dữ liệu thật nối ở P2-07.
+ * Hộp thoại tìm kiếm (Radix Dialog): mở bằng nút hoặc ⌘K / Ctrl+K.
+ *
+ * - Gọi API `/api/search` sau debounce 200ms, huỷ request cũ khi gõ tiếp/đóng;
+ *   hiển thị gợi ý trending khi ô còn trống; thông báo kết quả qua `role="status"`.
+ * - Phím ↑↓ chọn, Enter mở gợi ý đang chọn (chưa có gợi ý thì submit form GET
+ *   `/tim-kiem`), Esc đóng và trả focus về nơi mở.
+ * - `searchEndpoint={null}` giữ chế độ lọc tĩnh cho demo /lab (không gọi mạng).
  */
 export function SearchDialog({
   trigger,
@@ -71,6 +100,7 @@ export function SearchDialog({
   groups = [],
   trending = DEFAULT_SEARCH_TRENDING,
   searchAction = "/tim-kiem",
+  searchEndpoint = "/api/search",
   placeholder = "Tìm bài viết, chủ đề, tác giả…",
   title = "Tìm kiếm",
   description = "Tìm trên Matcha @ News — kết quả sẽ được lọc theo tiêu đề và chuyên mục.",
@@ -85,18 +115,31 @@ export function SearchDialog({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [apiItems, setApiItems] = useState<SearchSuggestion[] | null>(null);
+  const [apiTotal, setApiTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
   const isOpen = controlled ? open : uncontrolledOpen;
+  const fetchEnabled = searchEndpoint !== null;
+
+  const clearRemoteState = useCallback(() => {
+    setApiItems(null);
+    setApiTotal(0);
+    setLoading(false);
+    setRequestError(null);
+  }, []);
 
   const setOpen = useCallback(
     (next: boolean) => {
       if (!next) {
         setQuery("");
         setActiveIndex(0);
+        clearRemoteState();
       }
       if (!controlled) setUncontrolledOpen(next);
       onOpenChange?.(next);
     },
-    [controlled, onOpenChange],
+    [clearRemoteState, controlled, onOpenChange],
   );
 
   // Lưu phần tử đang focus trước khi mở để trả lại khi đóng (kể cả mở bằng phím tắt).
@@ -121,7 +164,45 @@ export function SearchDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hotkey, isOpen, setOpen]);
 
+  const trimmedQuery = query.trim();
   const normalizedQuery = normalizeSearchText(query);
+
+  // Debounce 200ms rồi gọi API; đổi từ khoá/đóng sẽ abort request cũ.
+  useEffect(() => {
+    if (!fetchEnabled || !isOpen || trimmedQuery === "") return;
+    const controller = new AbortController();
+    const endpoint = searchEndpoint;
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      const params = new URLSearchParams({ q: trimmedQuery, limit: String(SEARCH_DIALOG_LIMIT) });
+      fetch(`${endpoint}?${params.toString()}`, {
+        signal: controller.signal,
+        headers: { Accept: "application/json" },
+      })
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`Search request failed (${response.status})`);
+          const payload: unknown = await response.json();
+          if (!isSearchResponse(payload)) throw new Error("Invalid search response");
+          if (controller.signal.aborted) return;
+          setApiItems(payload.items.map(resultToSuggestion));
+          setApiTotal(payload.total);
+          setLoading(false);
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          const code = error instanceof Error ? error.name : "unknown";
+          console.error(`[search-dialog] search unavailable (${code})`);
+          setApiItems([]);
+          setApiTotal(0);
+          setLoading(false);
+          setRequestError("Không thể tìm kiếm lúc này. Bạn vẫn có thể bấm “Tìm toàn trang”.");
+        });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchEnabled, isOpen, searchEndpoint, trimmedQuery]);
 
   const visibleGroups = useMemo(
     () =>
@@ -139,12 +220,18 @@ export function SearchDialog({
     [trending, normalizedQuery],
   );
 
-  const flatItems = useMemo<readonly SearchSuggestion[]>(() => {
+  const localFlatItems = useMemo<readonly SearchSuggestion[]>(() => {
     if (!normalizedQuery) return visibleTrending;
     const flat = visibleGroups.flatMap((group) => group.items);
-    // Chưa có nhóm kết quả backend thì các gợi ý trending khớp truy vấn đóng vai trò kết quả tạm.
+    // Chế độ tĩnh: chưa có nhóm kết quả thì các gợi ý trending khớp truy vấn đóng vai trò kết quả tạm.
     return flat.length > 0 ? flat : visibleTrending;
   }, [normalizedQuery, visibleGroups, visibleTrending]);
+
+  const flatItems: readonly SearchSuggestion[] = fetchEnabled
+    ? normalizedQuery === ""
+      ? trending
+      : (apiItems ?? [])
+    : localFlatItems;
 
   const hasResults = flatItems.length > 0;
   const safeActiveIndex = hasResults ? Math.min(activeIndex, flatItems.length - 1) : -1;
@@ -201,6 +288,43 @@ export function SearchDialog({
     );
   };
 
+  const emptyResult = (sceneTitle: string, sceneDescription: string, ariaLabel: string) => (
+    <div id={listboxId} role="listbox" aria-label={ariaLabel}>
+      <EmptyState
+        scene="search-empty"
+        headingLevel="h3"
+        title={sceneTitle}
+        description={sceneDescription}
+        className="max-w-sm py-4"
+      />
+    </div>
+  );
+
+  let resultSummary: string;
+  if (normalizedQuery === "") {
+    resultSummary = "Chọn gợi ý hoặc nhập từ khoá để tìm toàn trang.";
+  } else if (fetchEnabled) {
+    if (loading || (apiItems === null && !requestError)) {
+      resultSummary = `Đang tìm các bài khớp “${trimmedQuery}”…`;
+    } else if (requestError) {
+      resultSummary = requestError;
+    } else if (apiItems !== null && apiItems.length > 0) {
+      const shownNote =
+        apiTotal > apiItems.length ? ` — đang hiện ${apiItems.length} gợi ý đầu.` : ".";
+      resultSummary = `Tìm thấy ${apiTotal} kết quả cho “${trimmedQuery}”${shownNote}`;
+    } else {
+      resultSummary = `Không tìm thấy kết quả nào cho “${trimmedQuery}”.`;
+    }
+  } else {
+    resultSummary = hasResults
+      ? `Tìm thấy ${flatItems.length} gợi ý cho “${trimmedQuery}”.`
+      : "Không có gợi ý nào khớp — bấm tìm để xem toàn bộ kết quả.";
+  }
+
+  const apiEmpty = fetchEnabled && normalizedQuery !== "" && !loading && apiItems !== null;
+  const apiPending =
+    fetchEnabled && normalizedQuery !== "" && (loading || (apiItems === null && !requestError));
+
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
@@ -213,6 +337,7 @@ export function SearchDialog({
           event.preventDefault();
           setQuery("");
           setActiveIndex(0);
+          clearRemoteState();
           inputRef.current?.focus();
         }}
         onCloseAutoFocus={(event) => {
@@ -228,6 +353,7 @@ export function SearchDialog({
           aria-label="Tìm kiếm trên Matcha @ News"
           action={searchAction}
           method="get"
+          aria-busy={loading || undefined}
           className="space-y-4"
         >
           <div className="relative">
@@ -244,6 +370,7 @@ export function SearchDialog({
               onChange={(event) => {
                 setQuery(event.target.value);
                 setActiveIndex(0);
+                if (fetchEnabled) clearRemoteState();
               }}
               onKeyDown={handleInputKeyDown}
               role="combobox"
@@ -322,6 +449,37 @@ export function SearchDialog({
                 </div>
               ) : null}
             </div>
+          ) : fetchEnabled ? (
+            apiPending ? (
+              <div
+                id={listboxId}
+                aria-busy="true"
+                className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-line bg-sunk px-4 py-3 font-sans text-ui text-muted"
+              >
+                <Spinner size={18} />
+                Đang tìm kiếm…
+              </div>
+            ) : apiEmpty && flatItems.length > 0 ? (
+              <div className="space-y-2">
+                <h3 className="font-sans text-label text-hojicha uppercase">Kết quả phù hợp</h3>
+                <ul
+                  id={listboxId}
+                  role="listbox"
+                  aria-label="Kết quả tìm kiếm"
+                  className="space-y-0.5"
+                >
+                  {flatItems.map((item, index) => option(item, index))}
+                </ul>
+              </div>
+            ) : requestError ? (
+              emptyResult("Chưa tìm được lúc này", requestError, "Không có kết quả")
+            ) : (
+              emptyResult(
+                "Chưa tìm thấy bài phù hợp",
+                "Thử từ khoá ngắn hơn hoặc không dấu. Bạn vẫn có thể gửi tìm kiếm đầy đủ bên dưới.",
+                "Không có kết quả",
+              )
+            )
           ) : visibleGroups.length > 0 ? (
             <div className="space-y-4" id={listboxId} role="listbox" aria-label="Kết quả gợi ý">
               {visibleGroups.map((group) => {
@@ -342,28 +500,20 @@ export function SearchDialog({
             <div className="space-y-2">
               <h3 className="font-sans text-label text-hojicha uppercase">Gợi ý khớp</h3>
               <ul id={listboxId} role="listbox" aria-label="Gợi ý khớp" className="space-y-0.5">
-                {visibleTrending.map((item, index) => option(item, index))}
+                {flatItems.map((item, index) => option(item, index))}
               </ul>
             </div>
           ) : (
-            <div id={listboxId} role="listbox" aria-label="Không có kết quả">
-              <EmptyState
-                scene="search-empty"
-                headingLevel="h3"
-                title="Chưa tìm thấy bài phù hợp"
-                description="Thử từ khoá ngắn hơn hoặc không dấu. Bạn vẫn có thể gửi tìm kiếm đầy đủ bên dưới."
-                className="max-w-sm py-4"
-              />
-            </div>
+            emptyResult(
+              "Chưa tìm thấy bài phù hợp",
+              "Thử từ khoá ngắn hơn hoặc không dấu. Bạn vẫn có thể gửi tìm kiếm đầy đủ bên dưới.",
+              "Không có kết quả",
+            )
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            <p className="font-sans text-caption text-muted">
-              {normalizedQuery === ""
-                ? "Chọn gợi ý hoặc nhập từ khoá để tìm toàn trang."
-                : hasResults
-                  ? `Tìm thấy ${flatItems.length} gợi ý cho “${query.trim()}”.`
-                  : "Không có gợi ý nào khớp — bấm tìm để xem toàn bộ kết quả."}
+            <p role="status" aria-live="polite" className="font-sans text-caption text-muted">
+              {resultSummary}
             </p>
             <button
               type="submit"

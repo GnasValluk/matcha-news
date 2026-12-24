@@ -61,6 +61,11 @@ function featuredForJsonLd(data: HomePageData): { title: string; href: string }[
 
 export function HomePageView({ data, siteUrl }: HomePageViewProps) {
   const heroTrending = data.trending.ranges["7d"].slice(0, HOME_HERO_TRENDING_LIMIT);
+  const searchTrending = data.trending.ranges["7d"].slice(0, 5).map((post) => ({
+    title: post.title,
+    href: post.href,
+    hint: `${post.category} · ${post.readingMinutes} phút đọc`,
+  }));
   const jsonLd = buildHomeJsonLd({ siteUrl, featured: featuredForJsonLd(data) });
   const today = getCurrentDate();
   const ranges = {
@@ -71,7 +76,11 @@ export function HomePageView({ data, siteUrl }: HomePageViewProps) {
 
   return (
     <>
-      <Masthead activeHref="/" date={today} />
+      <Masthead
+        activeHref="/"
+        date={today}
+        searchTrending={searchTrending.length > 0 ? searchTrending : undefined}
+      />
 
       <main id="main-content" className="bg-page text-ink">
         <h1 className="sr-only">
