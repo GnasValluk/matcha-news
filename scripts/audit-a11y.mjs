@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Kiểm tra tiếp cận tự động cho /lab, trang chủ /, trang bài viết và
- * chuyên mục / tag / tác giả trên HTML đã build (P1-09, mở rộng ở P2-04/05/06).
+ * Kiểm tra tiếp cận tự động cho /lab, trang chủ /, /xu-huong, trang bài viết và
+ * chuyên mục / tag / tác giả trên HTML đã build (P1-09, mở rộng ở P2-04/05/06/08).
  * Chạy: pnpm build && pnpm audit:a11y
  *
  * axe-core chạy trong jsdom (không cần trình duyệt). jsdom thiếu layout/canvas nên
@@ -288,6 +288,68 @@ const currentPages = [
             !types.some((entry) => /"(?:News)?Article"|"BlogPosting"/.test(entry)),
           detail:
             "JSON-LD trang chủ cần Organization, WebSite, CollectionPage và không đánh dấu Article",
+        },
+      ];
+    },
+  },
+  {
+    label: "/xu-huong",
+    htmlPath: path.join(root, ".next", "server", "app", "xu-huong.html"),
+    url: "http://localhost/xu-huong",
+    titlePrefix: "Đang được nhắc nhiều",
+    titleDetail: "title phải bắt đầu bằng “Đang được nhắc nhiều”",
+    expectedRobots:
+      process.env.NEXT_PUBLIC_SITE_ENV === "production" ? [expectedRobotsByEnv[0]] : undefined,
+    extraStructural(document) {
+      const { scripts, graph } = graphFrom(document);
+      const { has, types } = taxonomyTypes(graph);
+      const text = document.body.textContent ?? "";
+      const tabLabels = [...document.querySelectorAll('[role="tab"]')].map(
+        (node) => node.textContent?.trim() ?? "",
+      );
+      return [
+        {
+          id: "trending-main-id",
+          ok: document.querySelector("main#main-content") !== null,
+          detail: 'trang xu hướng cần <main id="main-content"> cho skip link',
+        },
+        {
+          id: "trending-tabs",
+          ok:
+            document.querySelector('[role="tablist"][aria-label="Khung thời gian xếp hạng"]') !==
+              null && ["24 giờ", "7 ngày", "30 ngày"].every((label) => tabLabels.includes(label)),
+          detail: "trang xu hướng cần đủ 3 tab 24 giờ / 7 ngày / 30 ngày",
+        },
+        {
+          id: "trending-method",
+          ok: text.includes("Bảng này được tính thế nào?"),
+          detail: "trang xu hướng cần khối giải thích tiêu chí xếp hạng",
+        },
+        {
+          id: "trending-breadcrumb",
+          ok: document.querySelector('nav[aria-label="Đường dẫn"]') !== null,
+          detail: "trang xu hướng cần breadcrumb Trang chủ › Xu hướng",
+        },
+        {
+          id: "trending-newsletter",
+          ok: document.querySelector('#ban-tin input[type="email"]') !== null,
+          detail: "trang xu hướng cần form bản tin có ô email",
+        },
+        {
+          id: "trending-jsonld",
+          ok:
+            scripts === 0 ||
+            (scripts === 1 && has("CollectionPage") && has("ItemList") && has("BreadcrumbList")),
+          detail:
+            "trang xu hướng có bài cần đúng 1 JSON-LD CollectionPage + ItemList + BreadcrumbList",
+        },
+        {
+          id: "trending-no-article",
+          ok:
+            !types.includes("Article") &&
+            !types.includes("NewsArticle") &&
+            !types.includes("BlogPosting"),
+          detail: "trang xu hướng không được đánh dấu Article cho toàn bộ danh sách",
         },
       ];
     },

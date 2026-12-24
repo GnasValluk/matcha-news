@@ -11,6 +11,7 @@
  *   `editorial_rank` cho cả ba khung, đánh dấu `isFallback = true` để UI ghi rõ.
  */
 import { getCurrentDate, parseDateOrNull, toUtcIsoString } from "@/lib/date";
+import { buildTrendingPageData } from "@/features/trending/model";
 import {
   ILLUSTRATION_COVERS,
   ILLUSTRATION_SECTION_KITS,
@@ -149,16 +150,53 @@ export function buildHomePageData(
     .slice(0, HOME_LATEST_LIMIT)
     .map(toHomeCard);
 
-  const trendingCards = editorialRanked.slice(0, HOME_TRENDING_LIMIT).map(toHomeCard);
+  const visibleById = new Map(visible.map((row) => [row.id, row]));
+  const trendingData = buildTrendingPageData(
+    {
+      posts: visible.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        dek: row.dek,
+        excerpt: row.excerpt,
+        status: row.status,
+        visibility: row.visibility,
+        publishedAt: row.publishedAt,
+        readingMinutes: row.readingMinutes,
+        editorialRank: row.editorialRank,
+        isTrendEligible: row.isTrendEligible === true,
+        categorySlug: row.categorySlug,
+        categoryName: row.categoryName,
+        authorName: row.authorName,
+      })),
+      snapshots: input.trendingSnapshots,
+    },
+    { now, limit: HOME_TRENDING_LIMIT },
+  );
   const ranges = Object.fromEntries(
-    TRENDING_RANGES.map((range) => [range, trendingCards]),
+    TRENDING_RANGES.map((range) => {
+      const cards = trendingData.ranges[range].items.flatMap((item) => {
+        const source = visibleById.get(item.id);
+        if (!source) return [];
+        const card = toHomeCard(source);
+        return [item.delta !== undefined ? { ...card, delta: item.delta } : card];
+      });
+      return [range, cards];
+    }),
   ) as Record<HomeTrendingRange, HomeCardPost[]>;
+  const trendingFallback = TRENDING_RANGES.some((range) => trendingData.ranges[range].isFallback);
 
   return {
     hero,
     editorialPicks,
     latest,
-    trending: { isFallback: true, ranges },
+    trending: {
+      isFallback: trendingFallback,
+      ...(trendingData.hasLiveRanking && trendingData.ranges["7d"].updatedAt
+        ? { updatedAt: trendingData.ranges["7d"].updatedAt }
+        : {}),
+      ranges,
+    },
     topics: buildTopics(input.categories, input.categoryCounts),
     dataAvailable: true,
   };

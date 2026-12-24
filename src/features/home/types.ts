@@ -2,6 +2,9 @@
  * DTO cho trang chủ (P2-04). Tách khỏi schema DB để tầng view/test không phụ
  * thuộc Drizzle; dữ liệu thật được map qua `model.ts` (hàm thuần).
  */
+import type { RankDelta } from "@/components/editorial/article-card";
+import type { TrendingSnapshotSet } from "@/features/trending/types";
+
 export interface HomeCardImage {
   src: string;
   alt: string;
@@ -26,6 +29,8 @@ export interface HomeCardPost {
   readingMinutes: number;
   image?: HomeCardImage;
   editorialReason?: string;
+  /** Thay đổi thứ hạng so với snapshot trước (chỉ có khi rail dùng snapshot thật). */
+  delta?: RankDelta;
 }
 
 /** Một dòng bài viết đã join category/author/cover — đầu vào thuần cho `model.ts`. */
@@ -42,6 +47,8 @@ export interface HomePostRecord {
   isFeatured: boolean;
   featuredRank: number | null;
   editorialRank: number | null;
+  /** P4 dùng cho snapshot Trending; bài mẫu/noindex mặc định false. */
+  isTrendEligible?: boolean;
   categorySlug: string;
   categoryName: string;
   authorName: string | null;
@@ -92,6 +99,8 @@ export interface HomeDataInput {
   categories: readonly HomeCategoryRecord[];
   /** Số bài published/public theo slug chuyên mục. */
   categoryCounts: Readonly<Record<string, number>>;
+  /** Snapshot Trending P4 (tuỳ chọn). Thiếu → rail dùng fallback biên tập top 5. */
+  trendingSnapshots?: TrendingSnapshotSet;
 }
 
 export interface HomeJsonLdItem {
