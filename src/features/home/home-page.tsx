@@ -44,6 +44,7 @@ function toTrendingItems(posts: readonly HomeCardPost[]): TrendingItem[] {
     author: post.author,
     publishedAt: post.publishedAt,
     readingMinutes: post.readingMinutes,
+    ...(post.delta !== undefined ? { delta: post.delta } : {}),
   }));
 }
 
@@ -64,7 +65,7 @@ export function HomePageView({ data, siteUrl }: HomePageViewProps) {
   const searchTrending = data.trending.ranges["7d"].slice(0, 5).map((post) => ({
     title: post.title,
     href: post.href,
-    hint: `${post.category} · ${post.readingMinutes} phút đọc`,
+    hint: `${post.category.name} · ${post.readingMinutes} phút đọc`,
   }));
   const jsonLd = buildHomeJsonLd({ siteUrl, featured: featuredForJsonLd(data) });
   const today = getCurrentDate();
@@ -187,6 +188,7 @@ export function HomePageView({ data, siteUrl }: HomePageViewProps) {
                         <ArticleCard
                           variant="rank"
                           rank={index + 1}
+                          rankDelta={post.delta}
                           headingLevel="h3"
                           title={post.title}
                           href={post.href}

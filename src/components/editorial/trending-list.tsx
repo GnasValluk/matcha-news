@@ -82,7 +82,11 @@ export function TrendingList({
                     scene="search-empty"
                     headingLevel="h3"
                     title="Chưa đủ dữ liệu để xếp hạng"
-                    description="Khung giờ này chưa có đủ tín hiệu ẩn danh. Bạn xem tạm danh sách Biên tập chọn bên dưới thay vì một bảng xếp hạng trống nhé."
+                    description={
+                      editorialPicks && editorialPicks.length > 0
+                        ? "Khung giờ này chưa có đủ tín hiệu ẩn danh. Bạn xem tạm danh sách Biên tập chọn bên dưới thay vì một bảng xếp hạng trống nhé."
+                        : "Khung giờ này chưa có đủ tín hiệu ẩn danh để xếp hạng. Bạn ghé lại sau ít phút, hoặc đọc thêm các bài mới trên trang chủ nhé."
+                    }
                     className="py-6"
                   />
                 ) : (

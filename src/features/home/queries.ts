@@ -40,6 +40,7 @@ async function queryHomeData(): Promise<HomePageData> {
       isFeatured: posts.isFeatured,
       featuredRank: posts.featuredRank,
       editorialRank: posts.editorialRank,
+      isTrendEligible: posts.isTrendEligible,
       categorySlug: categories.slug,
       categoryName: categories.name,
       authorName: profiles.displayName,
