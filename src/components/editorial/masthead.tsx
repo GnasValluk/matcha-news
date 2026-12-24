@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import NextLink from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   IconButton,
@@ -24,7 +25,12 @@ import {
   type SiteSection,
 } from "@/lib/site";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
-import { SearchDialog, type SearchSuggestion, type SearchSuggestionGroup } from "./search-dialog";
+import type { SearchSuggestion, SearchSuggestionGroup } from "./search-dialog";
+
+// Hộp tìm kiếm nạp lười (chunk riêng) ở lần mở đầu tiên để giảm JS ban đầu.
+const SearchDialog = dynamic(() => import("./search-dialog").then((mod) => mod.SearchDialog), {
+  ssr: false,
+});
 
 export interface MastheadProps {
   nav?: readonly SiteNavItem[];
@@ -65,6 +71,11 @@ export function Masthead({
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+  const openSearch = () => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  };
   const uid = useId();
   const sectionsTitleId = `${uid}-sections-title`;
   const themeButtons = useRef<Array<HTMLButtonElement | null>>([]);
@@ -100,6 +111,24 @@ export function Masthead({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Phím tắt toàn cục ⌘K / Ctrl+K ngay cả khi dialog chưa được nạp.
+  useEffect(() => {
+    if (!searchHotkey) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (searchOpen) {
+          setSearchOpen(false);
+        } else {
+          setSearchMounted(true);
+          setSearchOpen(true);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchHotkey, searchOpen]);
 
   const dateValue = date ?? getCurrentDate();
   const dateLabel = formatDateLong(dateValue);
@@ -159,7 +188,7 @@ export function Masthead({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(true)}
+                  onClick={openSearch}
                   className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-sm)] px-2.5 font-sans text-caption font-medium text-ink transition-colors duration-[var(--duration-fast)] hover:bg-matcha-soft"
                 >
                   <IconSearch size={18} aria-hidden="true" />
@@ -327,19 +356,21 @@ export function Masthead({
             ))}
           </nav>
 
-          <IconButton aria-label="Mở tìm kiếm" variant="ghost" onClick={() => setSearchOpen(true)}>
+          <IconButton aria-label="Mở tìm kiếm" variant="ghost" onClick={openSearch}>
             <IconSearch />
           </IconButton>
         </div>
       </header>
 
-      <SearchDialog
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        groups={searchGroups}
-        trending={searchTrending}
-        hotkey={searchHotkey}
-      />
+      {searchMounted ? (
+        <SearchDialog
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          groups={searchGroups}
+          trending={searchTrending}
+          hotkey={false}
+        />
+      ) : null}
     </>
   );
 }

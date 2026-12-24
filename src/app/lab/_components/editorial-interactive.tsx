@@ -98,6 +98,7 @@ export function EditorialInteractive() {
               }
               groups={DEMO_SEARCH_GROUPS}
               trending={DEMO_SEARCH_TRENDING}
+              searchEndpoint={null}
             />
             <p className="font-sans text-caption text-muted" role="status">
               Số lần bấm nút mẫu: {searchCount}
