@@ -27,6 +27,12 @@ export {
   type SearchSuggestion,
   type SearchSuggestionGroup,
 } from "./search-dialog";
+export {
+  Pagination,
+  buildPaginationItems,
+  type PaginationItem,
+  type PaginationProps,
+} from "./pagination";
 export { SectionHeading, type SectionHeadingProps } from "./section-heading";
 export { Toc, type TocProps } from "./toc";
 export {
