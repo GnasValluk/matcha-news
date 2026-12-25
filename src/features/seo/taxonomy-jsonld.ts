@@ -8,6 +8,7 @@
  *   JSON-LD bài viết để thực thể nhất quán.
  */
 import { buildBreadcrumbJsonLd } from "@/components/editorial/breadcrumb";
+import { buildSiteEntityNodes } from "./site-graph";
 import type {
   AuthorPageData,
   CategoryPageData,
@@ -80,8 +81,11 @@ export function buildCollectionPageJsonLd({
   const pageUrl = absoluteUrl(siteUrl, data.canonicalPath);
   const list = itemListNode(data, siteUrl, pageUrl);
   if (!list) return null;
+  const site = buildSiteEntityNodes(siteUrl);
 
   const graph: Record<string, unknown>[] = [
+    site.organization,
+    site.website,
     {
       "@type": "CollectionPage",
       "@id": `${pageUrl}#collection`,
@@ -132,7 +136,10 @@ export function buildAuthorProfileJsonLd({
     person.knowsAbout = [...author.expertise];
   }
 
+  const site = buildSiteEntityNodes(siteUrl);
   const graph: Record<string, unknown>[] = [
+    site.organization,
+    site.website,
     {
       "@type": "ProfilePage",
       "@id": `${pageUrl}#profile`,

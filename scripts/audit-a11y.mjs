@@ -544,6 +544,17 @@ for (const page of currentPages) {
       ok: document.documentElement.lang === "vi",
       detail: "html lang phải là vi",
     },
+    {
+      id: "feed-autodiscovery",
+      ok:
+        document.querySelector(
+          'link[rel="alternate"][type="application/rss+xml"][href$="/rss.xml"]',
+        ) !== null &&
+        document.querySelector(
+          'link[rel="alternate"][type="application/feed+json"][href$="/feed.json"]',
+        ) !== null,
+      detail: "mọi trang cần link autodiscovery RSS (/rss.xml) và JSON Feed (/feed.json)",
+    },
     ...(page.extraStructural?.(document) ?? []),
   ];
 

@@ -475,10 +475,14 @@ describe("Trending JSON-LD — CollectionPage + ItemList (P2-08)", () => {
     const graph = built as NonNullable<typeof built>;
     expect(graph["@context"]).toBe("https://schema.org");
     expect(graph["@graph"].map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
       "CollectionPage",
       "ItemList",
       "BreadcrumbList",
     ]);
+    expect(nodeByType(graph, "Organization")?.["@id"]).toBe("https://matchanews.example/#organization");
+    expect(nodeByType(graph, "WebSite")?.["@id"]).toBe("https://matchanews.example/#website");
     const serialized = JSON.stringify(graph);
     expect(serialized).not.toMatch(/"@type":"(?:News)?Article"|"BlogPosting"/i);
 
@@ -590,7 +594,13 @@ describe("TrendingPageView — SSR, 3 tab, tiêu chí & empty state Matchi (P2-0
     expect(fallbackMarkup.match(/application\/ld\+json/g)).toHaveLength(1);
     const data = jsonLdFrom(fallbackMarkup);
     const types = data["@graph"].map((node) => node["@type"]);
-    expect(types).toEqual(["CollectionPage", "ItemList", "BreadcrumbList"]);
+    expect(types).toEqual([
+      "Organization",
+      "WebSite",
+      "CollectionPage",
+      "ItemList",
+      "BreadcrumbList",
+    ]);
     expect(JSON.stringify(data)).not.toMatch(/"@type":"(?:News)?Article"|"BlogPosting"/i);
     const list = nodeByType(data, "ItemList");
     expect(list?.numberOfItems).toBe(7);
