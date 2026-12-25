@@ -509,10 +509,18 @@ describe("Taxonomy JSON-LD — CollectionPage/ProfilePage, chỉ node có dữ l
     const graph = built as TaxonomyJsonLdGraph;
     expect(graph["@context"]).toBe("https://schema.org");
     expect(graph["@graph"].map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
       "CollectionPage",
       "ItemList",
       "BreadcrumbList",
     ]);
+    expect(nodeByType(graph, "Organization")?.["@id"]).toBe(`${SITE}/#organization`);
+    expect(nodeByType(graph, "WebSite")).toMatchObject({
+      "@id": `${SITE}/#website`,
+      url: `${SITE}/`,
+      publisher: { "@id": `${SITE}/#organization` },
+    });
 
     const page = nodeByType(graph, "CollectionPage");
     const pageUrl = `${SITE}/chu-de/cong-nghe`;
@@ -597,6 +605,8 @@ describe("Taxonomy JSON-LD — CollectionPage/ProfilePage, chỉ node có dữ l
     expect(built).not.toBeNull();
     const graph = built as TaxonomyJsonLdGraph;
     expect(graph["@graph"].map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
       "ProfilePage",
       "Person",
       "BreadcrumbList",
@@ -738,6 +748,8 @@ describe("TaxonomyPageView — SSR, phân trang, empty state & JSON-LD (P2-06)",
     expect(categoryMarkup.match(/<script type="application\/ld\+json">/g)).toHaveLength(1);
     const data = jsonLdFrom(categoryMarkup);
     expect(data["@graph"].map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
       "CollectionPage",
       "ItemList",
       "BreadcrumbList",
@@ -787,6 +799,8 @@ describe("TaxonomyPageView — SSR, phân trang, empty state & JSON-LD (P2-06)",
 
     const graph = jsonLdFrom(authorMarkup);
     expect(graph["@graph"].map((node) => node["@type"])).toEqual([
+      "Organization",
+      "WebSite",
       "ProfilePage",
       "Person",
       "BreadcrumbList",

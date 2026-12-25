@@ -5,6 +5,7 @@
  * rỗng nên trả `null` khi trang chưa có bài.
  */
 import { buildBreadcrumbJsonLd } from "@/components/editorial/breadcrumb";
+import { buildSiteEntityNodes } from "./site-graph";
 import {
   selectPrimaryTrendingItems,
   TRENDING_PAGE_DESCRIPTION,
@@ -51,7 +52,10 @@ export function buildTrendingJsonLd({
     siteUrl,
   );
 
+  const site = buildSiteEntityNodes(origin);
   const graph: Record<string, unknown>[] = [
+    site.organization,
+    site.website,
     {
       "@type": "CollectionPage",
       "@id": `${pageUrl}#collection`,

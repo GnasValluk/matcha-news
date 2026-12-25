@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fraunces, Newsreader } from "next/font/google";
 import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { getClientEnv } from "@/lib/env";
+import { normalizeSiteOrigin } from "@/lib/seo/url";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteRobots } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -38,6 +39,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 const { NEXT_PUBLIC_SITE_URL } = getClientEnv();
+const SITE_ORIGIN = normalizeSiteOrigin(NEXT_PUBLIC_SITE_URL);
 const DEFAULT_TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
 const OG_IMAGE = BRAND_DIMENSIONS.ogLogo;
 
@@ -106,6 +108,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* RSS/JSON Feed autodiscovery trên mọi trang (docs/04 §2.2). */}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${SITE_NAME} — RSS`}
+          href={`${SITE_ORIGIN}/rss.xml`}
+        />
+        <link
+          rel="alternate"
+          type="application/feed+json"
+          title={`${SITE_NAME} — JSON Feed`}
+          href={`${SITE_ORIGIN}/feed.json`}
+        />
       </head>
       <body>
         <a
