@@ -200,6 +200,120 @@ const TAXONOMY_ROOTS = [
   { dir: "tac-gia", kind: "author" },
 ];
 
+/** 4 trang tĩnh biên tập P2-09: title prefix, schema type và khối related pages. */
+const STATIC_PAGE_AUDIT = [
+  { id: "gioi-thieu", titlePrefix: "Giới thiệu", schemaType: "AboutPage" },
+  { id: "nguyen-tac-bien-tap", titlePrefix: "Nguyên tắc biên tập", schemaType: "WebPage" },
+  { id: "lien-he", titlePrefix: "Liên hệ", schemaType: "ContactPage" },
+  { id: "ban-tin", titlePrefix: "Bản tin", schemaType: "WebPage" },
+];
+
+function staticPageStructural(schemaType, document) {
+  const { scripts, graph } = graphFrom(document);
+  const { has, types } = taxonomyTypes(graph);
+  return [
+    {
+      id: "static-main-id",
+      ok: document.querySelector("main#main-content") !== null,
+      detail: 'trang tĩnh cần <main id="main-content"> cho skip link',
+    },
+    {
+      id: "static-breadcrumb",
+      ok: document.querySelector('nav[aria-label="Đường dẫn"]') !== null,
+      detail: "trang tĩnh cần breadcrumb Trang chủ › mục hiện tại",
+    },
+    {
+      id: "static-related-pages",
+      ok: document.querySelector('[aria-labelledby="static-pages-aside-title"]') !== null,
+      detail: "trang tĩnh cần khối Trang liên quan (Về tòa soạn)",
+    },
+    {
+      id: "static-newsletter",
+      ok: document.querySelector('#ban-tin input[type="email"]') !== null,
+      detail: "trang tĩnh cần form bản tin có ô email",
+    },
+    {
+      id: "static-jsonld",
+      ok:
+        scripts === 1 &&
+        has("Organization") &&
+        has("WebSite") &&
+        has(schemaType) &&
+        has("BreadcrumbList"),
+      detail: `trang tĩnh cần đúng 1 JSON-LD Organization + WebSite + ${schemaType} + BreadcrumbList`,
+    },
+    {
+      id: "static-no-article",
+      ok:
+        !types.includes("Article") &&
+        !types.includes("NewsArticle") &&
+        !types.includes("BlogPosting"),
+      detail: "trang tĩnh không được đánh dấu Article",
+    },
+  ];
+}
+
+const staticPages = STATIC_PAGE_AUDIT.map((page) => ({
+  label: `/${page.id}`,
+  htmlPath: path.join(root, ".next", "server", "app", `${page.id}.html`),
+  url: `http://localhost/${page.id}`,
+  titlePrefix: page.titlePrefix,
+  titleDetail: `title phải bắt đầu bằng “${page.titlePrefix}”`,
+  expectedRobots:
+    process.env.NEXT_PUBLIC_SITE_ENV === "production" ? [expectedRobotsByEnv[0]] : undefined,
+  extraStructural(document) {
+    return staticPageStructural(page.schemaType, document);
+  },
+}));
+
+/**
+ * 404 (`not-found.tsx`): Next luôn chèn `<meta name="robots" content="noindex">`
+ * trước metadata của trang, nên kiểm đủ bộ meta robots ở extraStructural thay vì
+ * chỉ meta đầu tiên.
+ */
+const notFoundPage = {
+  label: "404",
+  htmlPath: path.join(root, ".next", "server", "app", "_not-found.html"),
+  url: "http://localhost/khong-ton-tai",
+  titlePrefix: "Không tìm thấy trang",
+  titleDetail: "title trang 404 phải bắt đầu bằng “Không tìm thấy trang”",
+  expectedRobots: ["noindex"],
+  extraStructural(document) {
+    const robotsContents = [...document.querySelectorAll('meta[name="robots"]')].map(
+      (node) => node.getAttribute("content") ?? "",
+    );
+    const ownRobots =
+      process.env.NEXT_PUBLIC_SITE_ENV === "production" ? "noindex, follow" : "noindex, nofollow";
+    const scene = document.querySelector('img[src*="matchi-scene-lost-404.svg"]');
+    return [
+      {
+        id: "not-found-robots",
+        ok:
+          robotsContents.length > 0 &&
+          robotsContents.every((content) => content.startsWith("noindex")) &&
+          robotsContents.includes(ownRobots),
+        detail: `trang 404 phải noindex và có meta robots “${ownRobots}”`,
+      },
+      {
+        id: "not-found-matchi",
+        ok:
+          scene !== null &&
+          (scene.getAttribute("alt") ?? "").trim().length > 0 &&
+          scene.getAttribute("width") !== null &&
+          scene.getAttribute("height") !== null,
+        detail: "trang 404 cần scene Matchi lost-404 có alt và kích thước",
+      },
+      {
+        id: "not-found-cta",
+        ok:
+          document.querySelector('main#main-content a[href="/"]') !== null &&
+          document.querySelector('main#main-content a[href="/tim-kiem"]') !== null,
+        detail: "trang 404 cần link về trang chủ và tìm kiếm trong main",
+      },
+    ];
+  },
+};
+
 /**
  * Trang chuyên mục/tag/tác giả trang 1 được SSG; CI staging không có DB nên
  * không có file nào — bỏ qua. Trang `?page=N` là ISR on-demand, không có HTML tĩnh.
@@ -354,6 +468,8 @@ const currentPages = [
       ];
     },
   },
+  ...staticPages,
+  notFoundPage,
   ...articlePages,
   ...taxonomyPages,
 ];
