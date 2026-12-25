@@ -422,8 +422,11 @@ describe("Taxonomy metadata — canonical, OG, robots (P2-06)", () => {
       images?: Array<{ url?: string; width?: number; height?: number; alt?: string }>;
     };
     expect(og.url).toBe(`${SITE}/chu-de/cong-nghe`);
-    expect(og.images?.[0]).toMatchObject({
-      url: "/brand/og-logo-1200x630.png",
+    const ogImage = og.images?.[0];
+    expect(ogImage?.url).toMatch(
+      /^https:\/\/matchanews\.example\/api\/og\/chu-de\/cong-nghe\?v=[0-9a-f]{8}$/,
+    );
+    expect(ogImage).toMatchObject({
       width: 1200,
       height: 630,
       alt: "Công nghệ — Chuyên mục",
@@ -433,7 +436,7 @@ describe("Taxonomy metadata — canonical, OG, robots (P2-06)", () => {
       images?: Array<{ url?: string }>;
     };
     expect(twitter.card).toBe("summary_large_image");
-    expect(twitter.images?.[0]?.url).toBe("/brand/og-logo-1200x630.png");
+    expect(twitter.images?.[0]?.url).toBe(ogImage?.url);
   });
 
   it("?page=2 self-canonical tuyệt đối kèm query; mô tả fallback dùng mô tả category/tag/bio", () => {
@@ -459,6 +462,23 @@ describe("Taxonomy metadata — canonical, OG, robots (P2-06)", () => {
     expect(authorMeta.title).toBe("Biên tập viên mẫu — Tác giả");
     expect(authorMeta.description).toBe(PROFILE.bio);
     expect(authorMeta.alternates?.canonical).toBe(`${SITE}/tac-gia/bien-tap-vien-mau`);
+
+    const authorOg = authorMeta.openGraph as unknown as {
+      images?: Array<{ url?: string; width?: number; height?: number }>;
+    };
+    expect(authorOg.images?.[0]?.url).toMatch(
+      /^https:\/\/matchanews\.example\/api\/og\/tac-gia\/bien-tap-vien-mau\?v=[0-9a-f]{8}$/,
+    );
+    expect(authorOg.images?.[0]).toMatchObject({ width: 1200, height: 630 });
+
+    const tagOg = tagMeta.openGraph as unknown as {
+      images?: Array<{ url?: string; width?: number; height?: number }>;
+    };
+    expect(tagOg.images?.[0]?.url).toBe("/brand/og-logo-1200x630.png");
+    expect(tagOg.images?.[0]).toMatchObject({ width: 1200, height: 630 });
+    const tagTwitter = tagMeta.twitter as unknown as { images?: Array<{ url?: string }> };
+    expect(tagTwitter.images?.[0]?.url).toBe("/brand/og-logo-1200x630.png");
+    expect(JSON.stringify(tagMeta)).not.toContain("/api/og/");
   });
 
   it("tag mỏng/author thiếu bio: production noindex,follow; ngoài production noindex,nofollow", () => {

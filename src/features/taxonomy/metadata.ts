@@ -4,7 +4,7 @@
  * index + môi trường site, Open Graph/Twitter dùng ảnh OG thương hiệu 1200×630.
  */
 import type { Metadata } from "next";
-import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
+import { buildTaxonomyOgImageMeta } from "@/features/og/metadata";
 import { SITE_NAME } from "@/lib/site";
 import { getTaxonomyRobots } from "./model";
 import type { TaxonomyKind, TaxonomyPageData } from "./types";
@@ -36,12 +36,7 @@ export function buildTaxonomyMetadata({
   const description = data.seoDescription;
   const absolutePageUrl = absoluteUrl(siteUrl, data.canonicalPath);
   const robots = getTaxonomyRobots(data.indexability, siteIndexable);
-  const image = {
-    url: BRAND_ASSETS.ogLogo,
-    width: BRAND_DIMENSIONS.ogLogo.width,
-    height: BRAND_DIMENSIONS.ogLogo.height,
-    alt: title,
-  };
+  const image = buildTaxonomyOgImageMeta(siteUrl, data, title);
 
   return {
     title,

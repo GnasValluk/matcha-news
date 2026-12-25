@@ -256,6 +256,17 @@ describe("Article page model — hàm thuần (P2-05)", () => {
     expect(ARTICLE.updatedAt).toBe(UPDATED);
     expect(ARTICLE.isUpdated).toBe(true);
     expect(ARTICLE.readingMinutes).toBe(6);
+    expect(ARTICLE.contentVersion).toBe(1);
+    const versioned = buildArticlePageData(
+      { article: { ...ARTICLE_ROW, contentVersion: 7 }, tags: TAGS, related: [] },
+      { now: NOW },
+    );
+    expect(versioned.article?.contentVersion).toBe(7);
+    const clampedVersion = buildArticlePageData(
+      { article: { ...ARTICLE_ROW, contentVersion: 0 }, tags: TAGS, related: [] },
+      { now: NOW },
+    );
+    expect(clampedVersion.article?.contentVersion).toBe(1);
     expect(ARTICLE.dropCap).toBe(true);
     expect(ARTICLE.contentHtml).toContain("<h2");
     expect(ARTICLE.contentHtml).toContain("Vì sao ủ chậm?");
@@ -1084,6 +1095,9 @@ describe("Article page — token, accessibility & contract guards (P2-05)", () =
     expect(routeSource).toContain("notFound()");
     expect(routeSource).toContain("getArticleRobots");
     expect(routeSource).toContain("siteIsIndexable");
+    expect(routeSource).toContain("buildArticleOgImageMeta");
+    expect(routeSource).toContain("summary_large_image");
+    expect(routeSource).not.toContain("BRAND_ASSETS");
     expect(routeSource).toContain("alternates: { canonical: article.canonicalUrl }");
     expect(routeSource).toContain('type: "article"');
     expect(routeSource).toContain("publishedTime: toSiteIsoString(article.publishedAt)");

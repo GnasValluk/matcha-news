@@ -50,6 +50,8 @@ export interface ArticleRecord {
   contentJson?: unknown;
   contentHtml?: string | null;
   toc?: readonly TocEntry[] | null;
+  /** Phiên bản nội dung (posts.content_version) — dùng cho cache OG immutable. */
+  contentVersion?: number | null;
   readingMinutes: number;
   articleType: string;
   status: string;
@@ -164,6 +166,8 @@ export interface ArticleDetail {
   publishedAt: string;
   updatedAt: string;
   isUpdated: boolean;
+  /** Phiên bản nội dung (>= 1) — nằm trong URL OG image để cache immutable. */
+  contentVersion: number;
   readingMinutes: number;
   contentHtml: string;
   /** Có đủ điều kiện bật drop cap không (đoạn mở đầu là chữ cái Unicode hợp lệ). */
