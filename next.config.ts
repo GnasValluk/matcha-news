@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Font TTF + asset tĩnh được route OG đọc bằng fs (Node runtime) — trace kèm khi deploy serverless.
+  outputFileTracingIncludes: {
+    "/api/og/**/*": [
+      "./src/assets/fonts/*.ttf",
+      "./public/brand/wordmark-horizontal-light.svg",
+      "./public/brand/og-logo-1200x630.png",
+      "./public/mascot/matchi-face-512.png",
+      "./public/illustrations/spots/*.svg",
+    ],
+  },
   async headers() {
     return [
       {

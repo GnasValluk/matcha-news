@@ -360,6 +360,10 @@ export function buildArticlePageData(
   const readingMinutes = Number.isFinite(row.readingMinutes)
     ? Math.max(0, Math.floor(row.readingMinutes))
     : 0;
+  const contentVersion =
+    typeof row.contentVersion === "number" && Number.isFinite(row.contentVersion)
+      ? Math.max(1, Math.floor(row.contentVersion))
+      : 1;
 
   const article: ArticleDetail = {
     id: row.id,
@@ -374,6 +378,7 @@ export function buildArticlePageData(
     publishedAt: publishedIso,
     updatedAt: updatedIso,
     isUpdated: updated.getTime() > published.getTime(),
+    contentVersion,
     readingMinutes,
     contentHtml: content.html,
     dropCap: content.dropCap,

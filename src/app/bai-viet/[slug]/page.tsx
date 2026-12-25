@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getArticleBySlug, getPublishedArticleSlugs } from "@/features/article/queries";
 import { ArticlePageView } from "@/features/article/article-page";
 import { getArticleRobots } from "@/features/article/model";
+import { buildArticleOgImageMeta } from "@/features/og/metadata";
 import { getClientEnv } from "@/lib/env";
-import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { toSiteIsoString } from "@/lib/date";
 import { SITE_NAME, siteIsIndexable } from "@/lib/site";
 
@@ -39,22 +39,7 @@ export async function generateMetadata({ params }: ArticleRouteProps): Promise<M
     siteIndexable: siteIsIndexable(),
   });
 
-  const ogSource =
-    article.og ??
-    (article.cover && !article.cover.src.endsWith(".svg") ? article.cover : undefined);
-  const ogImage = ogSource
-    ? {
-        url: ogSource.src,
-        width: ogSource.width,
-        height: ogSource.height,
-        alt: ogSource.alt,
-      }
-    : {
-        url: BRAND_ASSETS.ogLogo,
-        width: BRAND_DIMENSIONS.ogLogo.width,
-        height: BRAND_DIMENSIONS.ogLogo.height,
-        alt: article.title,
-      };
+  const ogImage = buildArticleOgImageMeta(NEXT_PUBLIC_SITE_URL, article, article.title);
   const absoluteUrl = /^https?:\/\//i.test(article.canonicalUrl)
     ? article.canonicalUrl
     : `${NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}${article.href}`;

@@ -555,6 +555,26 @@ for (const page of currentPages) {
         ) !== null,
       detail: "mọi trang cần link autodiscovery RSS (/rss.xml) và JSON Feed (/feed.json)",
     },
+    {
+      id: "og-twitter-image",
+      ok:
+        (document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "")
+          .trim()
+          .length > 0 &&
+        document
+          .querySelector('meta[property="og:image:width"]')
+          ?.getAttribute("content") === "1200" &&
+        document
+          .querySelector('meta[property="og:image:height"]')
+          ?.getAttribute("content") === "630" &&
+        (document.querySelector('meta[property="og:image:alt"]')?.getAttribute("content") ?? "")
+          .trim().length > 0 &&
+        document.querySelector('meta[name="twitter:card"]')?.getAttribute("content") ===
+          "summary_large_image" &&
+        (document.querySelector('meta[name="twitter:image"]')?.getAttribute("content") ?? "")
+          .trim().length > 0,
+      detail: "mỗi trang cần og:image 1200×630, og:image:alt và twitter:image summary_large_image",
+    },
     ...(page.extraStructural?.(document) ?? []),
   ];
 
