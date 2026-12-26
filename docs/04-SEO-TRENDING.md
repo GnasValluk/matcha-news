@@ -126,7 +126,7 @@ Trang chủ
 
 ### 2.4. Hiệu năng & Core Web Vitals
 
-- Ngân sách chi tiết ở `03-ARCHITECTURE.md` mục 13: LCP lab ≤ 1.8s, field p75 ≤ 2.5s; INP ≤ 200ms; CLS ≤ 0.05; JS trang bài ≤ 120KB gzip; Lighthouse mobile Performance ≥ 90, A11y/Best Practices/SEO ≥ 95.
+- Ngân sách chi tiết ở `03-ARCHITECTURE.md` mục 13: LCP lab ≤ 1.8s, field p75 ≤ 2.5s; INP ≤ 200ms; CLS ≤ 0.05; JS trang bài ≤ 200KB gzip (sàn framework ~135–140KB + app ≤ 60KB, chốt 26/12/2026); Lighthouse mobile Performance ≥ 90, A11y/Best Practices/SEO ≥ 95.
 - Ảnh: `next/image`, AVIF/WebP, `sizes` đúng, `priority` chỉ cho ảnh LCP, luôn có width/height; ảnh bìa 1600×900 nguồn, OG 1200×630.
 - Font: Vietnamese + latin subset, `display: swap`, preload có chọn lọc, `size-adjust` fallback.
 - Không third-party script nặng trên trang đọc (không chat widget, không SDK mạng xã hội, không popup).
