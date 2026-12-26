@@ -8,9 +8,9 @@
  * - CSS, font preload (woff2), ảnh hero (preload fetchPriority=high), request bên thứ ba
  *
  * Ngân sách cứng (fail CI): CSS ≤ 50KB gzip, font above-the-fold ≤ 150KB,
- * ảnh hero ≤ 250KB, third-party ≤ 2. JS bài viết ≤ 120KB gzip / trang chủ ≤ 160KB
- * đang vượt sàn framework Next 16.5 + React 19 (~133KB gzip trước code ứng dụng),
- * nên mặc định chỉ cảnh báo; thêm `--strict-js` để biến cảnh báo thành lỗi.
+ * ảnh hero ≤ 250KB, third-party ≤ 2. JS bài viết ≤ 200KB gzip / trang chủ ≤ 200KB
+ * (chủ dự án chốt 26/12/2026: sàn framework Next 16.5 + React 19 ~135–140KB +
+ * code ứng dụng ≤ 60KB; xem docs/03-ARCHITECTURE.md §13).
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -18,12 +18,11 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const strictJs = process.argv.includes("--strict-js");
 const verbose = process.argv.includes("--verbose");
 
 export const PERF_BUDGETS = {
-  articleJsGzipKb: 120,
-  homeJsGzipKb: 160,
+  articleJsGzipKb: 200,
+  homeJsGzipKb: 200,
   cssGzipKb: 50,
   fontPreloadKb: 150,
   heroImageKb: 250,
@@ -245,7 +244,6 @@ if (!pages.some((page) => page.htmlPath)) {
 const reports = [];
 let failed = false;
 const failures = [];
-let jsWarning = false;
 
 console.log("Ngân sách hiệu năng P2-12 (đo trên HTML build, JS bỏ chunk noModule):");
 
@@ -316,18 +314,13 @@ function jsBudget(id, kind, budgetKb, label) {
     if (gzKb <= budgetKb) {
       console.log(`PASS ${id}: ${label} ${gzKb.toFixed(1)}KB gzip ≤ ${budgetKb}KB`);
     } else {
-      jsWarning = true;
-      const message =
-        `${label} JS ${gzKb.toFixed(1)}KB gzip (${toKb(report.jsBrotli).toFixed(1)}KB brotli) ` +
-        `vượt ngân sách ${budgetKb}KB gzip — sàn framework Next 16.5 + React 19 chiếm ~133KB gzip ` +
-        `trước code ứng dụng (xem docs/03-ARCHITECTURE.md §13)`;
-      if (strictJs) {
-        failed = true;
-        failures.push(id);
-        console.error(`FAIL ${id}: ${message}`);
-      } else {
-        console.warn(`WARN ${id}: ${message}`);
-      }
+      failed = true;
+      failures.push(id);
+      console.error(
+        `FAIL ${id}: ${label} JS ${gzKb.toFixed(1)}KB gzip (${toKb(report.jsBrotli).toFixed(1)}KB brotli) ` +
+          `vượt ngân sách ${budgetKb}KB gzip — sàn framework Next 16.5 + React 19 chiếm ~135–140KB gzip ` +
+          `trước code ứng dụng (xem docs/03-ARCHITECTURE.md §13)`,
+      );
     }
   }
 }
@@ -342,10 +335,4 @@ if (failed) {
   process.exit(1);
 }
 
-if (jsWarning) {
-  console.warn(
-    "Audit hiệu năng: các ngân sách CSS/font/ảnh/third-party đạt; ngân sách JS total đang vượt do sàn framework (cảnh báo, chưa chặn CI). Dùng `--strict-js` để chặn.",
-  );
-} else {
-  console.log("Audit hiệu năng đạt toàn bộ ngân sách đo được.");
-}
+console.log("Audit hiệu năng đạt toàn bộ ngân sách đo được.");

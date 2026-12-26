@@ -115,8 +115,8 @@ describe("performance budget a11y/perf hardening (P2-12)", () => {
 
   it("enforces the documented budgets (docs/03 §13) in audit-perf", () => {
     for (const expected of [
-      "articleJsGzipKb: 120",
-      "homeJsGzipKb: 160",
+      "articleJsGzipKb: 200",
+      "homeJsGzipKb: 200",
       "cssGzipKb: 50",
       "fontPreloadKb: 150",
       "heroImageKb: 250",
@@ -127,7 +127,9 @@ describe("performance budget a11y/perf hardening (P2-12)", () => {
     // Legacy browsers receive the noModule polyfill; it must not count toward modern JS budget.
     expect(auditPerfSource).toContain('if ("nomodule" in attrs) continue;');
     expect(auditPerfSource).toContain('zlib.gzipSync(buffer, { level: 9 })');
-    expect(auditPerfSource).toContain("--strict-js");
+    // Ngân sách JS đã được chủ dự án nâng lên 200KB nên phải chặn CI như các ngân sách khác.
+    expect(auditPerfSource).not.toContain("jsWarning");
+    expect(auditPerfSource).not.toContain("strictJs");
     expect(auditPerfSource).toContain("--verbose");
   });
 });
