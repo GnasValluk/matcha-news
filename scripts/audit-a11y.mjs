@@ -271,6 +271,71 @@ const staticPages = STATIC_PAGE_AUDIT.map((page) => ({
  * trước metadata của trang, nên kiểm đủ bộ meta robots ở extraStructural thay vì
  * chỉ meta đầu tiên.
  */
+/**
+ * Trang đăng nhập/đăng ký P3-01: LUÔN `noindex, nofollow` ở mọi môi trường,
+ * không JSON-LD, có form email + Google và link chuyển trang giữ `next`.
+ */
+const authPages = [
+  {
+    kind: "login",
+    id: "dang-nhap",
+    path: "/dang-nhap",
+    titlePrefix: "Đăng nhập",
+    titleDetail: "title trang đăng nhập phải bắt đầu bằng “Đăng nhập”",
+    switchHref: "/dang-ky",
+  },
+  {
+    kind: "signup",
+    id: "dang-ky",
+    path: "/dang-ky",
+    titlePrefix: "Đăng ký tài khoản",
+    titleDetail: "title trang đăng ký phải bắt đầu bằng “Đăng ký tài khoản”",
+    switchHref: "/dang-nhap",
+  },
+].map((page) => ({
+  label: page.path,
+  htmlPath: path.join(root, ".next", "server", "app", `${page.id}.html`),
+  url: `http://localhost${page.path}`,
+  titlePrefix: page.titlePrefix,
+  titleDetail: page.titleDetail,
+  expectedRobots: ["noindex, nofollow"],
+  extraStructural(document) {
+    const { scripts, graph } = graphFrom(document);
+    const { types } = taxonomyTypes(graph);
+    const main = document.querySelector("main#main-content");
+    return [
+      {
+        id: `auth-${page.kind}-main-id`,
+        ok: main !== null,
+        detail: "trang auth cần <main id=\"main-content\"> cho skip link",
+      },
+      {
+        id: `auth-${page.kind}-form`,
+        ok:
+          document.querySelector('main#main-content input[type="email"][name="email"]') !== null &&
+          [...document.querySelectorAll('main#main-content button[type="submit"]')].some((node) =>
+            (node.textContent ?? "").includes("Tiếp tục với Google"),
+          ),
+        detail: "trang auth cần form email (input type=email) và nút tiếp tục với Google",
+      },
+      {
+        id: `auth-${page.kind}-switch`,
+        ok: document.querySelector(`main#main-content a[href="${page.switchHref}"]`) !== null,
+        detail: `trang auth cần link chuyển sang ${page.switchHref}`,
+      },
+      {
+        id: `auth-${page.kind}-no-jsonld`,
+        ok:
+          scripts === 0 &&
+          !types.includes("Article") &&
+          !types.includes("NewsArticle") &&
+          !types.includes("BlogPosting"),
+        detail: "trang auth không được đánh dấu JSON-LD/Article",
+      },
+    ];
+  },
+}));
+
 const notFoundPage = {
   label: "404",
   htmlPath: path.join(root, ".next", "server", "app", "_not-found.html"),
@@ -469,6 +534,7 @@ const currentPages = [
     },
   },
   ...staticPages,
+  ...authPages,
   notFoundPage,
   ...articlePages,
   ...taxonomyPages,
@@ -614,6 +680,24 @@ for (const page of currentPages) {
   }
 
   dom.window.close();
+}
+
+// `/studio/*` là dynamic + guard phía server: không được có HTML tĩnh lọt ra build
+// (nếu có nghĩa là route đã bị prerender khi chưa xác thực — rò rỉ nội dung).
+const studioBuildDir = path.join(root, ".next", "server", "app", "studio");
+const studioStaticHtml = [
+  ...collectArticleHtml(studioBuildDir),
+  ...(existsSync(path.join(root, ".next", "server", "app", "studio.html"))
+    ? [path.join(root, ".next", "server", "app", "studio.html")]
+    : []),
+];
+if (studioStaticHtml.length > 0) {
+  console.error(
+    `✗ studio-static-html: /studio/* không được prerender HTML tĩnh (${studioStaticHtml
+      .map((file) => path.relative(root, file))
+      .join(", ")})`,
+  );
+  failed = true;
 }
 
 if (failed) {
