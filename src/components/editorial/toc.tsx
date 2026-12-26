@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn, IconChevronDown } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconChevronDown } from "@/components/ui/icons";
 import type { TocEntry } from "@/lib/editor/types";
 
 export interface TocProps {

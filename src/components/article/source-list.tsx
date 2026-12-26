@@ -1,4 +1,5 @@
-import { cn, IconExternal } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconExternal } from "@/components/ui/icons";
 import type { ArticleSource } from "@/features/article/types";
 import { formatDateShort, parseDateOrNull } from "@/lib/date";
 

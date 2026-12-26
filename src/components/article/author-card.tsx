@@ -1,6 +1,8 @@
 import Image from "next/image";
 import NextLink from "next/link";
-import { cn, IconArrowRight, Tag } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Tag } from "@/components/ui/tag";
 import type { ArticleAuthor } from "@/features/article/types";
 import { MASCOT_ASSETS, MASCOT_DIMENSIONS } from "@/lib/mascot";
 

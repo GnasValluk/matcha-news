@@ -3,7 +3,8 @@
  * nút hiện tại có `aria-current="page"`. Không dùng infinite scroll hay JS.
  */
 import NextLink from "next/link";
-import { IconChevronRight, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconChevronRight } from "@/components/ui/icons";
 import { buildPageHref } from "@/lib/pagination";
 
 export type PaginationItem = number | "ellipsis";

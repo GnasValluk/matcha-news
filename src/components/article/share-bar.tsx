@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/components/ui/cn";
 import {
-  cn,
   IconCheck,
   IconCopy,
   IconFacebook,
   IconLinkedin,
   IconShare,
   IconX,
-} from "@/components/ui";
+} from "@/components/ui/icons";
 
 export type ShareBarLayout = "rail" | "bar";
 

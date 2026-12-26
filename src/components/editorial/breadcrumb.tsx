@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/seo/json-ld";
-import { cn, Link } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { Link } from "@/components/ui/link";
 import { getClientEnv } from "@/lib/env";
 
 export interface BreadcrumbItem {

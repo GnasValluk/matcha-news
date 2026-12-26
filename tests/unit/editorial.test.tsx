@@ -563,7 +563,13 @@ describe("Editorial components — token, accessibility & guardrails (P1-07)", (
   });
 
   it("marks only interactive modules as client components and keeps static ones server-friendly", () => {
-    for (const file of ["masthead.tsx", "search-dialog.tsx", "newsletter-form.tsx", "toc.tsx"]) {
+    for (const file of [
+      "masthead.tsx",
+      "mobile-menu.tsx",
+      "search-dialog.tsx",
+      "newsletter-form.tsx",
+      "toc.tsx",
+    ]) {
       const source = editorialSources.find((entry) => entry.file === file)?.source ?? "";
       expect(source.startsWith('"use client";'), file).toBe(true);
     }
@@ -627,18 +633,31 @@ describe("Editorial components — token, accessibility & guardrails (P1-07)", (
     expect(masthead).toContain('window.addEventListener("scroll"');
     expect(masthead).toContain("setCompact(window.scrollY > 48)");
     expect(masthead).toContain("THEME_STORAGE_KEY");
-    expect(masthead).toContain("Sheet");
-    expect(masthead).toContain("SheetContent");
-    expect(masthead).toContain("masthead-sheet");
+    // Menu di động + hộp tìm kiếm đều nạp lười để Radix Dialog ra khỏi JS ban đầu.
+    expect(masthead).toContain("MobileMenu");
+    expect(masthead).toContain('import("./mobile-menu")');
+    expect(masthead).toContain('aria-haspopup="dialog"');
+    expect(masthead).toContain("menuMounted");
     expect(masthead).toContain("SearchDialog");
+    expect(masthead).toContain('import("./search-dialog")');
+    expect(masthead).not.toContain('from "@/components/ui/sheet"');
     // Mobile <768px mở Sheet; tablet hiện nav 4 mục; nút tìm kiếm luôn hiện.
     expect(masthead).toContain("flex items-center gap-1 md:hidden");
     expect(masthead).toContain("md:flex lg:hidden");
     expect(masthead).toContain("nav.slice(0, 4)");
     expect(masthead).toContain("new MutationObserver");
-    expect(masthead).toContain("useId");
     expect(masthead).not.toContain('className="lg:hidden"');
     expect(masthead).not.toContain("masthead-sections-title");
+
+    const mobileMenu = read("src", "components", "editorial", "mobile-menu.tsx");
+    expect(mobileMenu).toContain("Sheet");
+    expect(mobileMenu).toContain("SheetContent");
+    expect(mobileMenu).toContain("masthead-sheet");
+    expect(mobileMenu).toContain("Đóng menu");
+    expect(mobileMenu).toContain("Điều hướng chính trong menu");
+    expect(mobileMenu).toContain("useId");
+    expect(mobileMenu).toContain("new MutationObserver");
+    expect(mobileMenu).toContain("onToggleTheme");
 
     const articleCard = read("src", "components", "editorial", "article-card.tsx");
     for (const variant of ["feature", "sheet", "clipping", "note", "rank"]) {

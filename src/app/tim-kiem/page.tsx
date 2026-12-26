@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentDate } from "@/lib/date";
 import { getClientEnv } from "@/lib/env";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 import { buildSearchMetadata, searchCategoryName } from "@/features/search/metadata";
 import { parseSearchPageParams } from "@/features/search/params";
 import { getSearchTrendingSuggestions, searchPublishedPosts } from "@/features/search/queries";

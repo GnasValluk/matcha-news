@@ -16,9 +16,15 @@ import { RelatedPosts } from "@/components/article/related-posts";
 import { SaveButton } from "@/components/article/save-button";
 import { ShareBar } from "@/components/article/share-bar";
 import { SourceList } from "@/components/article/source-list";
-import { Breadcrumb, Footer, Masthead, NewsletterForm, Toc } from "@/components/editorial";
+import { Breadcrumb } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
+import { Toc } from "@/components/editorial/toc";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Link, Tag, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { Link } from "@/components/ui/link";
+import { Tag } from "@/components/ui/tag";
 import {
   ARTICLE_TYPE_LABELS,
   buildArticleBreadcrumbs,

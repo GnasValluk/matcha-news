@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "audit:a11y": "node scripts/audit-a11y.mjs",
+    "audit:perf": "node scripts/audit-perf.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

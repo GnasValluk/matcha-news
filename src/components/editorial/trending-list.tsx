@@ -1,4 +1,6 @@
-import { cn, EmptyState, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/ui/empty-state";
 import { formatDateTime, toSiteIsoString } from "@/lib/date";
 import { ArticleCard, type RankDelta } from "./article-card";
 

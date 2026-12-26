@@ -8,17 +8,17 @@
  */
 import Image from "next/image";
 import NextLink from "next/link";
-import {
-  ArticleCard,
-  Footer,
-  Masthead,
-  NewsletterForm,
-  SectionHeading,
-  TrendingList,
-  type TrendingItem,
-} from "@/components/editorial";
+import { ArticleCard } from "@/components/editorial/article-card";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
+import { SectionHeading } from "@/components/editorial/section-heading";
+import { TrendingList, type TrendingItem } from "@/components/editorial/trending-list";
 import { JsonLd } from "@/components/seo/json-ld";
-import { EmptyState, IconArrowRight, Link, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Link } from "@/components/ui/link";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { HomeCardPost, HomePageData } from "@/features/home/types";
 import { HOME_HERO_TRENDING_LIMIT } from "@/features/home/model";
 import { buildHomeJsonLd } from "@/features/seo/home-jsonld";

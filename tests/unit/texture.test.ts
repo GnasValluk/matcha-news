@@ -101,7 +101,13 @@ describe("paper texture assets (P1-03)", () => {
     expect(overlay).toContain("background-image: var(--texture-grain-image)");
     expect(overlay).toContain("opacity: var(--texture-grain-opacity)");
     expect(textureCss).toMatch(/@media print[\s\S]*body::before[\s\S]*display: none/);
-    expect(tokensCss).toContain("--z-grain: 80;");
+    expect(tokensCss).toContain("--z-grain: 10;");
+    expect(tokensCss).toContain("--z-dialog: 50;");
+    expect(numberToken(tokens.light, "--z-grain")).toBeLessThan(numberToken(tokens.light, "--z-dialog"));
+    expect(numberToken(tokens.light, "--z-grain")).toBeLessThan(numberToken(tokens.light, "--z-toast"));
+    expect(decodeSvg(dataUris.find((uri) => decodeSvg(uri).includes("baseFrequency='.9'")) ?? "")).toContain(
+      "numOctaves='1'",
+    );
   });
 });
 

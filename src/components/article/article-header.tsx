@@ -1,6 +1,8 @@
 import Image from "next/image";
 import NextLink from "next/link";
-import { Link, Stamp, Tag } from "@/components/ui";
+import { Link } from "@/components/ui/link";
+import { Tag } from "@/components/ui/tag";
+import { Stamp } from "@/components/ui/stamp";
 import { SaveButton } from "@/components/article/save-button";
 import { ARTICLE_TYPE_LABELS } from "@/features/article/model";
 import type { ArticleDetail } from "@/features/article/types";

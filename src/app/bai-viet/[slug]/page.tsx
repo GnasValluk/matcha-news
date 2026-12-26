@@ -6,7 +6,8 @@ import { getArticleRobots } from "@/features/article/model";
 import { buildArticleOgImageMeta } from "@/features/og/metadata";
 import { getClientEnv } from "@/lib/env";
 import { toSiteIsoString } from "@/lib/date";
-import { SITE_NAME, siteIsIndexable } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 
 /** ISR fallback 300s (docs/03-ARCHITECTURE.md §5.1); tag `posts`, `sitemap`, `post:{id}` nằm trong loader. */
 export const revalidate = 300;

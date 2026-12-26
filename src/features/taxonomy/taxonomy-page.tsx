@@ -10,17 +10,18 @@
  *   thường nhưng không xuất JSON-LD; robots do metadata quyết định.
  */
 import Image from "next/image";
-import {
-  ArticleCard,
-  Breadcrumb,
-  Footer,
-  Masthead,
-  NewsletterForm,
-  Pagination,
-  SectionHeading,
-} from "@/components/editorial";
+import { ArticleCard } from "@/components/editorial/article-card";
+import { Breadcrumb } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
+import { Pagination } from "@/components/editorial/pagination";
+import { SectionHeading } from "@/components/editorial/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
-import { EmptyState, Link, Tag, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { Link } from "@/components/ui/link";
+import { Tag } from "@/components/ui/tag";
+import { EmptyState } from "@/components/ui/empty-state";
 import { buildTaxonomyJsonLd } from "@/features/seo/taxonomy-jsonld";
 import { getCurrentDate } from "@/lib/date";
 import { MASCOT_ASSETS, MASCOT_DIMENSIONS } from "@/lib/mascot";

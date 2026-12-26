@@ -1,6 +1,10 @@
 import Image from "next/image";
 import NextLink from "next/link";
-import { cn, IconArrowRight, Link, Stamp, Tag } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Link } from "@/components/ui/link";
+import { Tag } from "@/components/ui/tag";
+import { Stamp } from "@/components/ui/stamp";
 import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { formatDateShort, toSiteIsoString } from "@/lib/date";
 

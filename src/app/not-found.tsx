@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import NextLink from "next/link";
-import { Footer, Masthead } from "@/components/editorial";
-import { Link, BUTTON_SIZE_CLASS, BUTTON_VARIANT_CLASS, cn } from "@/components/ui";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { cn } from "@/components/ui/cn";
+import { BUTTON_SIZE_CLASS, BUTTON_VARIANT_CLASS } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
 import { ROBOTS_NOINDEX_FOLLOW, ROBOTS_NOINDEX_NOFOLLOW } from "@/features/seo/indexability";
 import { MASCOT_ASSETS, MASCOT_DIMENSIONS, MASCOT_SCENES } from "@/lib/mascot";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 
 export const metadata: Metadata = {
   title: "Không tìm thấy trang",

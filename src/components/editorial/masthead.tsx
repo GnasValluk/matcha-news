@@ -3,32 +3,23 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState } from "react";
-import {
-  IconButton,
-  IconMenu,
-  IconMoon,
-  IconSearch,
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-  cn,
-} from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/components/ui/cn";
+import { IconMenu, IconMoon, IconSearch } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { formatDateLong, getCurrentDate, toSiteIsoString } from "@/lib/date";
-import {
-  SITE_NAV,
-  SITE_SECTIONS,
-  SITE_TAGLINE,
-  type SiteNavItem,
-  type SiteSection,
-} from "@/lib/site";
+import { SITE_NAV, SITE_SECTIONS, type SiteNavItem, type SiteSection } from "@/lib/site";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import type { SearchSuggestion, SearchSuggestionGroup } from "./search-dialog";
 
 // Hộp tìm kiếm nạp lười (chunk riêng) ở lần mở đầu tiên để giảm JS ban đầu.
 const SearchDialog = dynamic(() => import("./search-dialog").then((mod) => mod.SearchDialog), {
+  ssr: false,
+});
+
+// Menu di động cũng nạp lười: Radix Dialog chỉ tải khi người đọc bấm "Mở menu".
+const MobileMenu = dynamic(() => import("./mobile-menu").then((mod) => mod.MobileMenu), {
   ssr: false,
 });
 
@@ -54,7 +45,7 @@ type ThemeName = "light" | "dark";
 /**
  * Masthead tạp chí: thanh ngày + số kỳ + tìm kiếm + "Quán đêm", hàng chính
  * wordmark + điều hướng. Sticky và tự gọn khi cuộn; mobile mở menu toàn màn hình
- * bằng Sheet (bẫy focus, Esc, trả focus). Không dùng glassmorphism/backdrop-blur.
+ * bằng Sheet nạp lười (bẫy focus, Esc, trả focus). Không dùng glassmorphism/backdrop-blur.
  */
 export function Masthead({
   nav = SITE_NAV,
@@ -70,14 +61,17 @@ export function Masthead({
 }: MastheadProps) {
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
+  const openMenu = () => {
+    setMenuMounted(true);
+    setMenuOpen(true);
+  };
   const openSearch = () => {
     setSearchMounted(true);
     setSearchOpen(true);
   };
-  const uid = useId();
-  const sectionsTitleId = `${uid}-sections-title`;
   const themeButtons = useRef<Array<HTMLButtonElement | null>>([]);
 
   const setThemeButton = (index: number, node: HTMLButtonElement | null) => {
@@ -215,87 +209,15 @@ export function Masthead({
 
         <div className="masthead-main mx-auto flex max-w-[var(--container)] items-center justify-between gap-3 px-4 py-2.5 xl:px-6">
           <div className="flex items-center gap-1 md:hidden">
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild>
-                <IconButton aria-label="Mở menu" variant="ghost">
-                  <IconMenu />
-                </IconButton>
-              </SheetTrigger>
-              <SheetContent
-                side="right"
-                title="Matcha @ News"
-                description={SITE_TAGLINE}
-                closeLabel="Đóng menu"
-                className="masthead-sheet"
-              >
-                <nav aria-label="Điều hướng chính trong menu">
-                  <ul className="space-y-1">
-                    {nav.map((item) => (
-                      <li key={`${item.href}-${item.label}`}>
-                        <SheetClose asChild>
-                          <NextLink
-                            href={item.href}
-                            aria-current={isActive(item.href) ? "page" : undefined}
-                            className={cn(
-                              "flex min-h-12 items-center rounded-[var(--radius-sm)] px-3 font-heading text-h3",
-                              isActive(item.href)
-                                ? "bg-matcha-soft text-matcha"
-                                : "text-ink hover:bg-sunk",
-                            )}
-                          >
-                            {item.label}
-                          </NextLink>
-                        </SheetClose>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-
-                <section aria-labelledby={sectionsTitleId} className="mt-7">
-                  <h2
-                    id={sectionsTitleId}
-                    className="px-3 font-sans text-label text-hojicha uppercase"
-                  >
-                    Chủ đề
-                  </h2>
-                  <ul className="mt-2 space-y-0.5">
-                    {sections.map((section) => (
-                      <li key={section.slug}>
-                        <SheetClose asChild>
-                          <NextLink
-                            href={section.href}
-                            className="flex min-h-11 flex-col justify-center rounded-[var(--radius-sm)] px-3 py-1.5 hover:bg-sunk"
-                          >
-                            <span className="font-sans text-ui font-medium text-ink">
-                              {section.name}
-                            </span>
-                            <span className="font-sans text-caption text-muted">
-                              {section.description}
-                            </span>
-                          </NextLink>
-                        </SheetClose>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-
-                <div className="mt-7 flex flex-col gap-2 border-t border-line pt-5">
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    aria-pressed="false"
-                    ref={(node) => setThemeButton(1, node)}
-                    className={cn(
-                      themeButtonClass,
-                      "justify-start px-3 text-ink hover:bg-matcha-soft",
-                    )}
-                  >
-                    <IconMoon size={20} aria-hidden="true" />
-                    Quán đêm
-                  </button>
-                </div>
-              </SheetContent>
-            </Sheet>
+            <IconButton
+              aria-label="Mở menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              variant="ghost"
+              onClick={openMenu}
+            >
+              <IconMenu />
+            </IconButton>
           </div>
 
           <div className="min-w-0 flex-1 lg:flex-none">
@@ -361,6 +283,17 @@ export function Masthead({
           </IconButton>
         </div>
       </header>
+
+      {menuMounted ? (
+        <MobileMenu
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          nav={nav}
+          sections={sections}
+          activeHref={activeHref}
+          onToggleTheme={toggleTheme}
+        />
+      ) : null}
 
       {searchMounted ? (
         <SearchDialog

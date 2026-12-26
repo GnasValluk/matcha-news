@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import { useId, useState, type FormEvent } from "react";
-import { Button, Checkbox, cn, IconArrowRight, Input } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MASCOT_ASSETS, MASCOT_DIMENSIONS, MASCOT_SCENES } from "@/lib/mascot";
 
 export interface NewsletterPayload {

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 import type { ArticleImage } from "@/features/article/types";
 
 export interface FigureProps {

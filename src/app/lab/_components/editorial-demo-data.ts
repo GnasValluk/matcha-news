@@ -1,9 +1,5 @@
-import type {
-  SearchSuggestionGroup,
-  TrendingEditorialPick,
-  TrendingItem,
-  TrendingRange,
-} from "@/components/editorial";
+import type { SearchSuggestionGroup } from "@/components/editorial/search-dialog";
+import type { TrendingEditorialPick, TrendingItem, TrendingRange } from "@/components/editorial/trending-list";
 import type { TocEntry } from "@/lib/editor/types";
 
 /** Dữ liệu mẫu chỉ để trưng bày giao diện trong /lab — không phải bài viết thật. */

@@ -1,4 +1,6 @@
-import { cn, IconArrowRight, Link } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Link } from "@/components/ui/link";
 
 export interface SectionHeadingProps {
   /** Nhãn nhỏ phía trên tiêu đề (ví dụ "Xu hướng", "Chuyên mục"). */

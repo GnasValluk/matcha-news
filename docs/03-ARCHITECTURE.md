@@ -534,15 +534,16 @@ Chi tiết công thức, schema, checklist: [04-SEO-TRENDING.md](04-SEO-TRENDING
 | INP | ≤ 200ms (field p75) | Hạn chế JS client, event handler nhẹ, lazy dialog/editor |
 | CLS | ≤ 0.05 | Kích thước ảnh rõ ràng, font fallback `size-adjust`, không chèn banner động |
 | TTFB (HTML cache) | ≤ 500ms | ISR/SSG, CDN Vercel, truy vấn DB có index |
-| JS phía client — trang bài | ≤ 120KB gzip | ShareBar/Save/SearchDialog lazy, không thư viện animation nặng |
-| JS phía client — trang chủ | ≤ 160KB gzip | Chỉ component tương tác nhỏ |
+| JS phía client — trang bài | ≤ 120KB gzip (tạm vượt sàn framework — xem ghi chú dưới) | ShareBar/Save/SearchDialog lazy, không thư viện animation nặng |
+| JS phía client — trang chủ | ≤ 160KB gzip (tạm vượt sàn framework — xem ghi chú dưới) | Chỉ component tương tác nhỏ |
 | CSS | ≤ 50KB gzip | Tailwind purge, không CSS thừa |
 | Font above-the-fold | ≤ 150KB woff2 | Vietnamese + latin subset, chỉ preload font cần thiết |
 | Ảnh hero | ≤ 250KB (AVIF/WebP 1600w) | `next/image`, responsive `sizes`, quality hợp lý |
 | Third-party requests (trang bài) | ≤ 2 (analytics) | Không SDK mạng xã hội, không chat widget, không A/B tool nặng |
 | Studio (admin-only) | Không áp ngân sách public; lazy-load Tiptap | Tách bundle, không ảnh hưởng trang public |
 
-- **Đo lường:** Lighthouse CI trên `/`, `/bai-viet/[mẫu]`, `/chu-de/[mẫu]`, `/xu-huong` ở mobile; bundle size check trong CI; PageSpeed/CrUX theo dõi sau launch.
+- **Đo lường:** Lighthouse CI trên `/`, `/bai-viet/[mẫu]`, `/chu-de/[mẫu]`, `/xu-huong` ở mobile; bundle size check trong CI (`pnpm audit:perf` đo HTML build, bỏ chunk `noModule`, enforce CSS/font/ảnh/third-party; JS tổng đang cảnh báo, `--strict-js` để chặn); PageSpeed/CrUX theo dõi sau launch.
+- **Ghi chú sàn framework (đo thực tế P2-12 ngày 26/12/2026, Next 16.5.3 + React 19.3.1, build Turbopack):** bản thân framework/Next+React đã chiếm ~134.5KB gzip trước code ứng dụng (`36xg2` 71.8KB + `0_u70` 49.7KB + runtime Turbopack/Next ~8.7KB + entry ~4.3KB). Sau khi tách `MobileMenu`/`SearchDialog` lazy, bỏ import barrel, `error.tsx` tối giản, đo được: trang chủ 187.1KB gzip (161.3KB brotli), trang bài 183.9KB gzip (158.3KB brotli, tất cả ~49KB còn lại là Masthead/NewsletterForm + next/image/link + Radix dùng chung), các trang còn lại 181.3KB gzip, 404 171.1KB gzip. Vì vậy ngân sách 120KB (bài) / 160KB (chủ) **không thể đạt nếu giữ Next.js 16 + React 19**; cần chủ dự án chốt: (a) nâng ngân sách JS lên ~200KB gzip (hoặc tách ngân sách framework ≈ 140KB + app ≤ 60KB), hoặc (b) đổi hướng framework nhẹ hơn. Các ngân sách khác đã đạt: CSS 15.3KB gzip, font preload 4 file woff2 115.3KB, ảnh hero SVG 7.9–8.7KB, third-party 0; LCP/INP/CLS/Lighthouse thật chờ P5-04 (Playwright/Lighthouse CI).
 - **Kỹ thuật:** Server Components mặc định; `next/dynamic` cho SearchDialog, Tiptap, OG preview; CSS animation thay vì JS animation; không dùng cả Radix lẫn một UI library khác; icon import theo nhu cầu hoặc inline SVG; analytics tải sau khi tương tác/idle.
 
 ---

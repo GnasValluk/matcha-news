@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
-import {
-  ArticleCard,
-  Breadcrumb,
-  Footer,
-  Masthead,
-  SectionHeading,
-  Toc,
-} from "@/components/editorial";
-import { EmptyState } from "@/components/ui";
+import { ArticleCard } from "@/components/editorial/article-card";
+import { Breadcrumb } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { SectionHeading } from "@/components/editorial/section-heading";
+import { Toc } from "@/components/editorial/toc";
+import { EmptyState } from "@/components/ui/empty-state";
 import { DEMO_COVER, DEMO_DATE, DEMO_SEARCH_TRENDING, DEMO_TOC } from "./editorial-demo-data";
 import { EditorialInteractive } from "./editorial-interactive";
 

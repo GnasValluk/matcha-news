@@ -1,4 +1,4 @@
-import { getClientEnv, type SiteEnv } from "@/lib/env";
+import type { SiteEnv } from "@/lib/env";
 
 export const SITE_NAME = "Matcha @ News";
 export const SITE_TAGLINE = "Tin tức ủ chậm. Góc nhìn chín kỹ.";
@@ -109,15 +109,6 @@ export function isIndexable(siteEnv: SiteEnv, vercelEnv?: string): boolean {
   return true;
 }
 
-export function siteIsIndexable(): boolean {
-  return isIndexable(getClientEnv().NEXT_PUBLIC_SITE_ENV, process.env.VERCEL_ENV);
-}
-
 export function getSiteRobots(indexable: boolean): RobotsDirectives {
   return indexable ? { index: true, follow: true } : { index: false, follow: false };
-}
-
-/** Preview / non-production: noindex, nofollow cho mọi trang trừ khi trang tự khai báo chặt hơn. */
-export function siteRobots(): RobotsDirectives {
-  return getSiteRobots(siteIsIndexable());
 }

@@ -159,7 +159,10 @@ describe("typography tokens (P1-02)", () => {
     expect(uiConfig).toContain("preload: false");
     expect(uiConfig).toContain('variable: "--font-ui"');
     expect(uiConfig).toContain('"400"');
-    expect(uiConfig).toContain('"700"');
+    expect(uiConfig).toContain('"500"');
+    expect(uiConfig).toContain('"600"');
+    // Chỉ 3 weight thực dùng (regular/medium/semibold); bỏ 700 để giảm font tải về.
+    expect(uiConfig).not.toContain('"700"');
     expect(uiConfig).not.toContain("preload: true");
   });
 });

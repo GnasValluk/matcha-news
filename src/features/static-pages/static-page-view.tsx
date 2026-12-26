@@ -8,15 +8,14 @@
  *   (không trong thân nội dung).
  */
 import NextLink from "next/link";
-import {
-  Breadcrumb,
-  Footer,
-  Masthead,
-  NewsletterForm,
-  type BreadcrumbItem,
-} from "@/components/editorial";
+import { Breadcrumb, type BreadcrumbItem } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
 import { JsonLd } from "@/components/seo/json-ld";
-import { IconArrowRight, Link, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight } from "@/components/ui/icons";
+import { Link } from "@/components/ui/link";
 import type { StaticPageSection } from "@/content/pages";
 import { buildStaticPageJsonLd } from "@/features/seo/static-page-jsonld";
 import type { StaticPageData } from "./model";

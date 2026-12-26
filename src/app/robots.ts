@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getClientEnv } from "@/lib/env";
 import { buildRobotsConfig } from "@/lib/seo/robots";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 
 /**
  * `/robots.txt` (P2-10): production cho phép nội dung công khai, chặn khu vực

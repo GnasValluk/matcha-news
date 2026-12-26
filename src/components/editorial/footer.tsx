@@ -12,7 +12,7 @@ import {
   type SiteFooterGroup,
   type SiteNavItem,
 } from "@/lib/site";
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 
 export interface FooterProps {
   /** 3 nhóm link hữu ích; mặc định lấy từ SITE_FOOTER_GROUPS. */
