@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, cn, IconBookmark, IconButton } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconBookmark } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { getCurrentDate, toUtcIsoString } from "@/lib/date";
 
 export const SAVED_POSTS_STORAGE_KEY = "matchanews:saved-posts";

@@ -3,7 +3,7 @@ import { buildTrendingMetadata } from "@/features/trending/metadata";
 import { getTrendingPageData } from "@/features/trending/queries";
 import { TrendingPageView } from "@/features/trending/trending-page";
 import { getClientEnv } from "@/lib/env";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 
 /** ISR fallback 600s (docs/03-ARCHITECTURE.md bảng routes); tag `trending`, `posts` trong loader. */
 export const revalidate = 600;

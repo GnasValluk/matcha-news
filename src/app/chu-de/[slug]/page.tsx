@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getClientEnv } from "@/lib/env";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 import { buildTaxonomyMetadata, buildTaxonomyNotFoundMetadata } from "@/features/taxonomy/metadata";
 import { getCategoryPage, getCategorySlugs } from "@/features/taxonomy/queries";
 import { TaxonomyPageView } from "@/features/taxonomy/taxonomy-page";

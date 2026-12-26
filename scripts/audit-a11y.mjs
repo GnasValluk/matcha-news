@@ -527,6 +527,11 @@ for (const page of currentPages) {
       detail: "cần đúng một landmark <main>",
     },
     {
+      id: "skip-link",
+      ok: document.querySelector('a[href="#main-content"]') !== null,
+      detail: 'mọi trang cần skip link <a href="#main-content"> ("Bỏ qua tới nội dung chính")',
+    },
+    {
       id: "single-h1",
       ok: document.querySelectorAll("h1").length === 1,
       detail: "cần đúng một <h1>",

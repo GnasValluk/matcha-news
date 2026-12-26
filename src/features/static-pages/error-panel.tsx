@@ -5,7 +5,8 @@
  */
 import Image from "next/image";
 import NextLink from "next/link";
-import { Button, BUTTON_SIZE_CLASS, BUTTON_VARIANT_CLASS, cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { Button, BUTTON_SIZE_CLASS, BUTTON_VARIANT_CLASS } from "@/components/ui/button";
 import { MASCOT_ASSETS, MASCOT_DIMENSIONS, MASCOT_SCENES } from "@/lib/mascot";
 
 const SPILLED_TEA_SCENE = MASCOT_SCENES.find((scene) => scene.id === "spilled-tea-500");

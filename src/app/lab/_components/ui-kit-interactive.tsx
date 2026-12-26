@@ -1,42 +1,25 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { IconChevronDown, IconCopy, IconMenu } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Tag } from "@/components/ui/tag";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioItem } from "@/components/ui/radio";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  Button,
-  Checkbox,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTrigger,
   Dropdown,
   DropdownContent,
   DropdownItem,
   DropdownLabel,
   DropdownSeparator,
   DropdownTrigger,
-  IconButton,
-  IconChevronDown,
-  IconCopy,
-  IconMenu,
-  RadioGroup,
-  RadioItem,
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Tag,
-  ToastProvider,
-  Toaster,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-  useToastQueue,
-} from "@/components/ui";
+} from "@/components/ui/dropdown";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToastProvider, Toaster, useToastQueue } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 function InteractiveCard({
   title,

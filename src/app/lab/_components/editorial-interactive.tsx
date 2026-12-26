@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, IconArrowRight, IconSearch, Spinner, Stamp } from "@/components/ui";
+import { IconArrowRight, IconSearch } from "@/components/ui/icons";
+import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+import { Stamp } from "@/components/ui/stamp";
 import {
   NewsletterForm,
-  SearchDialog,
-  TrendingList,
   type NewsletterPayload,
   type NewsletterSubmitResult,
-} from "@/components/editorial";
+} from "@/components/editorial/newsletter-form";
+import { SearchDialog } from "@/components/editorial/search-dialog";
+import { TrendingList } from "@/components/editorial/trending-list";
 import {
   DEMO_DATE,
   DEMO_EDITORIAL_PICKS,

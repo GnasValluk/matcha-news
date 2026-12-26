@@ -52,3 +52,6 @@ jobs:
 
       - name: A11y audit (/lab, axe-core + jsdom)
         run: pnpm audit:a11y
+
+      - name: Performance budget audit (HTML build, gzip)
+        run: pnpm audit:perf

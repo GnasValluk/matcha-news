@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 
 export interface ReadingProgressProps {
   /** id phần tử thân bài để đo tiến độ đọc. */

@@ -1,4 +1,4 @@
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 
 export interface ProseProps {
   /** HTML đã dựng từ allowlist renderer (`renderTiptapDoc`) ở tầng model — không phải chuỗi thô từ client. */

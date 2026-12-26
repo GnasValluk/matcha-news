@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 
 export interface PullQuoteProps {
   children: ReactNode;

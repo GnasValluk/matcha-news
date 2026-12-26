@@ -3,24 +3,19 @@
  * sách kết quả dạng thẻ `sheet`, trạng thái rỗng có Matchi, phân trang cursor
  * dạng link thường. Không xuất JSON-LD (trang utility noindex).
  */
-import {
-  ArticleCard,
-  Breadcrumb,
-  Footer,
-  Masthead,
-  NewsletterForm,
-  SectionHeading,
-} from "@/components/editorial";
-import {
-  Button,
-  EmptyState,
-  IconArrowRight,
-  IconSearch,
-  Input,
-  Link,
-  Select,
-  cn,
-} from "@/components/ui";
+import { ArticleCard } from "@/components/editorial/article-card";
+import { Breadcrumb } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
+import { SectionHeading } from "@/components/editorial/section-heading";
+import { cn } from "@/components/ui/cn";
+import { IconArrowRight, IconSearch } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getCurrentDate } from "@/lib/date";
 import { SITE_SECTIONS } from "@/lib/site";
 import { buildSearchHref } from "./params";

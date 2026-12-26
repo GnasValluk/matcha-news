@@ -11,15 +11,11 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-  EmptyState,
-  IconSearch,
-  Spinner,
-  cn,
-} from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { IconSearch } from "@/components/ui/icons";
+import { Spinner } from "@/components/ui/spinner";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { normalizeSearchText } from "@/lib/search/normalize";
 import { isSearchResponse, type SearchResultItem } from "@/lib/search/types";
 import { SITE_SECTIONS } from "@/lib/site";

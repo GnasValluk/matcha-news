@@ -1,5 +1,6 @@
-import { ArticleCard, SectionHeading } from "@/components/editorial";
-import { cn } from "@/components/ui";
+import { ArticleCard } from "@/components/editorial/article-card";
+import { SectionHeading } from "@/components/editorial/section-heading";
+import { cn } from "@/components/ui/cn";
 import type { ArticleRelatedPost } from "@/features/article/types";
 
 export interface RelatedPostsProps {

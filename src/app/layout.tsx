@@ -3,7 +3,8 @@ import { Be_Vietnam_Pro, Fraunces, Newsreader } from "next/font/google";
 import { BRAND_ASSETS, BRAND_DIMENSIONS } from "@/lib/brand";
 import { getClientEnv } from "@/lib/env";
 import { normalizeSiteOrigin } from "@/lib/seo/url";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteRobots } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { siteRobots } from "@/lib/site-indexing";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ const newsreader = Newsreader({
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
   variable: "--font-ui",
   preload: false,

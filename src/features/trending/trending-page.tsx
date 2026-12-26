@@ -8,20 +8,20 @@
  *   EmptyState Matchi `search-empty`. Không tự động làm mới để thứ hạng đứng yên.
  * - Tách khỏi `page.tsx` để test SSR không cần DB/Next cache.
  */
+import { Breadcrumb } from "@/components/editorial/breadcrumb";
+import { Footer } from "@/components/editorial/footer";
+import { Masthead } from "@/components/editorial/masthead";
+import { NewsletterForm } from "@/components/editorial/newsletter-form";
 import {
-  Breadcrumb,
-  Footer,
-  Masthead,
-  NewsletterForm,
   TrendingList,
   type TrendingEditorialPick,
   type TrendingItem,
   type TrendingRange,
-} from "@/components/editorial";
+} from "@/components/editorial/trending-list";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildTrendingJsonLd } from "@/features/seo/trending-jsonld";
 import { getCurrentDate } from "@/lib/date";
-import { cn } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 import { selectPrimaryTrendingItems, selectTrendingUpdatedAt, TRENDING_PAGE_TITLE } from "./model";
 import type { TrendingPageData, TrendingRankedCard, TrendingRangeData } from "./types";
 import type { TrendingWindow } from "./score";

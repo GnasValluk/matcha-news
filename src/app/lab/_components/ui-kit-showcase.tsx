@@ -1,23 +1,17 @@
 import type { ReactNode } from "react";
-import {
-  Button,
-  Checkbox,
-  EmptyState,
-  IconAlert,
-  IconArrowRight,
-  IconButton,
-  IconCopy,
-  IconSearch,
-  Input,
-  Link,
-  RadioGroup,
-  RadioItem,
-  Select,
-  Skeleton,
-  Stamp,
-  Tag,
-  Textarea,
-} from "@/components/ui";
+import { IconAlert, IconArrowRight, IconCopy, IconSearch } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Link } from "@/components/ui/link";
+import { Tag } from "@/components/ui/tag";
+import { Stamp } from "@/components/ui/stamp";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioItem } from "@/components/ui/radio";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { UiKitInteractive } from "./ui-kit-interactive";
 
 const SELECT_OPTIONS = [

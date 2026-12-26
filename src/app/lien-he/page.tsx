@@ -4,7 +4,7 @@ import { buildStaticPageData } from "@/features/static-pages/model";
 import { getSiteContactSettings } from "@/features/static-pages/queries";
 import { StaticPageView } from "@/features/static-pages/static-page-view";
 import { getClientEnv } from "@/lib/env";
-import { siteIsIndexable } from "@/lib/site";
+import { siteIsIndexable } from "@/lib/site-indexing";
 
 /** ISR 3600s; email liên hệ đọc từ `site_settings` (tag `site-settings`, `pages`) → env. */
 export const revalidate = 3600;

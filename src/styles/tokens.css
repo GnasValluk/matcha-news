@@ -139,7 +139,8 @@
   --z-dialog: 50;
   --z-toast: 60;
   --z-tooltip: 70;
-  --z-grain: 80;
+  /* Grain nằm dưới overlay/dialog/toast để không phủ lên chữ trong hộp thoại. */
+  --z-grain: 10;
 
   /* ----- Motion ----------------------------------------------------------- */
   --duration-fast: 120ms;
@@ -150,7 +151,7 @@
   --ease-gentle: cubic-bezier(0.3, 0.7, 0.2, 1);
 
   /* ----- Texture (P1-03) -------------------------------------------------- */
-  /* Grain giấy 3–4% ở light (4–5% ở dark); trang trí thủ công giảm còn 0.82 khi Quán đêm. */
+  /* Grain giấy 3–4% ở light (4–5% ở dark); 1 octave cho nhẹ GPU; nằm dưới dialog/toast. */
   --texture-grain-opacity: 0.035;
   --texture-decor-opacity: 1;
 }
