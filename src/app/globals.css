@@ -6,6 +6,7 @@
 @import "../styles/editorial.css";
 @import "../styles/article.css";
 @import "../styles/lab.css";
+@import "../styles/studio.css";
 
 /* Dark mode được điều khiển bằng data-theme="dark" (xem src/lib/theme.ts) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

@@ -150,6 +150,12 @@ export const CONTRAST_CHECKS: readonly ContrastCheck[] = [
     "AA",
     "Chữ trên nền trạng thái",
   ),
+  ...pairs(
+    "--color-on-accent",
+    ["--color-secondary"],
+    "AA",
+    "Chữ trên huy hiệu lịch đăng / màu hojicha",
+  ),
   ...pairs("--color-on-inverse", ["--color-inverse-surface"], "AAA", "Chữ trên tooltip/nền đảo"),
   ...pairs(
     "--color-on-inverse-muted",
