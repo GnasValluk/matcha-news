@@ -2,19 +2,33 @@ import type { Metadata } from "next";
 import { requireStudioUser, toAuthActor } from "@/features/auth/session";
 import { guardStudioSection } from "@/features/studio/guard";
 import { buildStudioPageMetadata } from "@/features/studio/metadata";
-import { buildStudioViewer } from "@/features/studio/model";
-import { StudioPlaceholderView } from "@/features/studio/placeholder-view";
+import {
+  isStudioPostsCreatedNotice,
+  parseStudioPostListParams,
+} from "@/features/studio/posts-model";
+import { listStudioPosts } from "@/features/studio/posts-queries";
+import { StudioPostsView } from "@/features/studio/posts-view";
 import { requireStudioSection } from "@/features/studio/sections";
 
+/** Danh sách bài viết Studio theo phạm vi quyền (P3-03): động, không cache, noindex. */
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   return buildStudioPageMetadata(requireStudioSection("posts").label);
 }
 
-export default async function StudioPostsPage() {
+interface StudioPostsPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function StudioPostsPage({ searchParams }: StudioPostsPageProps) {
   const user = await requireStudioUser();
   const section = requireStudioSection("posts");
-  guardStudioSection(toAuthActor(user), section.key);
-  return <StudioPlaceholderView section={section} viewer={buildStudioViewer(user)} />;
+  const actor = toAuthActor(user);
+  guardStudioSection(actor, section.key);
+
+  const rawParams = await searchParams;
+  const params = parseStudioPostListParams(rawParams);
+  const data = await listStudioPosts(actor, params);
+  return <StudioPostsView data={data} createdNotice={isStudioPostsCreatedNotice(rawParams)} />;
 }
