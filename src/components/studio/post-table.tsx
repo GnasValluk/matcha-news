@@ -8,26 +8,36 @@ export interface PostTableProps {
   /** Biên tập viên trở lên thấy cột tác giả; cộng tác viên/tác giả chỉ có bài của mình. */
   showAuthor?: boolean;
   className?: string;
+  /** Nhãn vùng cuộn cho trình đọc màn hình (mặc định bảng bài gần đây). */
+  regionLabel?: string;
+  /** Caption ẩn của bảng; mặc định theo `showAuthor`. */
+  captionText?: string;
 }
 
 /**
- * Bảng bài viết gần đây cho dashboard Studio: tiêu đề là `<th scope="row">`,
- * trạng thái có cả màu + chữ, cuộn ngang trong vùng focus được (`tabIndex=0`)
- * để bàn phím vẫn xem được cột bị khuất trên màn hình hẹp.
+ * Bảng bài viết Studio: tiêu đề là `<th scope="row">`, trạng thái có cả màu +
+ * chữ, cuộn ngang trong vùng focus được (`tabIndex=0`) để bàn phím vẫn xem được
+ * cột bị khuất trên màn hình hẹp.
  */
-export function PostTable({ posts, showAuthor = false, className }: PostTableProps) {
+export function PostTable({
+  posts,
+  showAuthor = false,
+  className,
+  regionLabel = "Bảng bài viết gần đây",
+  captionText,
+}: PostTableProps) {
+  const caption =
+    captionText ?? (showAuthor ? "Bài viết gần đây trong tòa soạn" : "Bài viết gần đây của bạn");
   return (
     <div className={className}>
       <div
         className="studio-table-scroll rounded-[var(--radius-md)] border border-line bg-sheet shadow-[var(--shadow-paper)]"
         role="region"
-        aria-label="Bảng bài viết gần đây"
+        aria-label={regionLabel}
         tabIndex={0}
       >
         <table className={cn("studio-table", showAuthor && "studio-table--wide")}>
-          <caption className="sr-only">
-            {showAuthor ? "Bài viết gần đây trong tòa soạn" : "Bài viết gần đây của bạn"}
-          </caption>
+          <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
               <th scope="col">Bài viết</th>

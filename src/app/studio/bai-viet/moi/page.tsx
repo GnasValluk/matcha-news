@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { requireStudioUser, toAuthActor } from "@/features/auth/session";
 import { guardStudioSection } from "@/features/studio/guard";
 import { buildStudioPageMetadata } from "@/features/studio/metadata";
-import { buildStudioViewer } from "@/features/studio/model";
-import { StudioPlaceholderView } from "@/features/studio/placeholder-view";
+import { StudioNewPostView } from "@/features/studio/new-post-view";
+import { getStudioNewPostOptions } from "@/features/studio/posts-queries";
 import { requireStudioSection } from "@/features/studio/sections";
 
+/** Form tạo bản nháp mới (P3-03): động, không cache, noindex. */
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
@@ -16,5 +17,7 @@ export default async function StudioNewPostPage() {
   const user = await requireStudioUser();
   const section = requireStudioSection("new-post");
   guardStudioSection(toAuthActor(user), section.key);
-  return <StudioPlaceholderView section={section} viewer={buildStudioViewer(user)} />;
+
+  const options = await getStudioNewPostOptions();
+  return <StudioNewPostView options={options} />;
 }

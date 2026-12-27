@@ -59,13 +59,12 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     href: "/studio/bai-viet",
     label: "Bài viết",
     shortLabel: "Bài viết",
-    description: "Danh sách bài viết theo phạm vi quyền của bạn.",
+    description: "Danh sách bài viết theo phạm vi quyền: lọc, tìm kiếm, phân trang.",
     icon: "file",
     group: "workspace",
     groupLabel: GROUP_LABELS.workspace,
-    plannedPhase: "P3-03",
-    placeholderNote:
-      "Bộ lọc theo trạng thái, chuyên mục, tác giả, tìm kiếm và phân trang sẽ được dựng ở P3-03. Trong lúc chờ, bảng bài gần đây ở trang Tổng quan đã dùng dữ liệu thật từ các bài bạn được xem.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: (actor) => can(actor, "post:create"),
   },
   {
@@ -73,13 +72,12 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     href: "/studio/bai-viet/moi",
     label: "Viết bài mới",
     shortLabel: "Viết bài",
-    description: "Bắt đầu một bản nháp mới.",
+    description: "Tạo bản nháp mới — luôn bắt đầu ở trạng thái Bản nháp.",
     icon: "plus",
     group: "workspace",
     groupLabel: GROUP_LABELS.workspace,
-    plannedPhase: "P3-03–P3-04",
-    placeholderNote:
-      "Biểu mẫu tạo bài và trình soạn thảo Tiptap (tự lưu, xem trước) sẽ được dựng ở P3-03 và P3-04. Mọi bài mới đều bắt đầu ở trạng thái bản nháp và phải qua biên tập trước khi xuất bản.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: (actor) => can(actor, "post:create"),
   },
   {
