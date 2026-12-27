@@ -1,74 +1,38 @@
 import type { Metadata } from "next";
-import NextLink from "next/link";
-import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/features/auth/actions";
-import { ROLE_LABELS } from "@/features/auth/roles";
-import { requireStudioUser } from "@/features/auth/session";
+import { requireStudioUser, toAuthActor } from "@/features/auth/session";
+import { StudioDashboardView } from "@/features/studio/dashboard-view";
+import { buildStudioPageMetadata } from "@/features/studio/metadata";
+import { buildStudioDashboardData, buildStudioViewer } from "@/features/studio/model";
+import { getStudioAnnouncement, getStudioPostSummary } from "@/features/studio/queries";
 
-/** Trang Studio tối thiểu chứng minh guard (P3-01); shell đầy đủ ở P3-02. */
+/** Dashboard Studio theo vai trò (P3-02): render động theo phiên, không index. */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Studio",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = buildStudioPageMetadata("Tổng quan");
 
-export default async function StudioPage() {
+interface StudioPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function StudioPage({ searchParams }: StudioPageProps) {
   const user = await requireStudioUser();
-  const roleLabel = ROLE_LABELS[user.profile.role];
+  const actor = toAuthActor(user);
+  const viewer = buildStudioViewer(user);
+  const params = await searchParams;
+  const forbiddenNotice = params.loi === "khong-du-quyen";
+
+  // Tuần tự trên pooler (max_pipeline: 1); mỗi truy vấn tự fallback an toàn khi lỗi.
+  const summary = await getStudioPostSummary(actor);
+  const announcement = await getStudioAnnouncement();
+  const data = buildStudioDashboardData({ actor, summary, announcement });
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-[var(--container)] px-5 py-10 md:px-8 md:py-14">
-      <header className="border-b border-line pb-6">
-        <p className="font-sans text-label text-hojicha uppercase">Matcha @ News · Studio</p>
-        <h1 className="mt-2 font-heading text-display-lg text-ink">Xin chào, {user.profile.displayName}</h1>
-        <p className="mt-3 max-w-[60ch] font-prose text-body-lg text-muted">
-          Bạn đang đăng nhập với vai trò <strong className="font-semibold text-ink">{roleLabel}</strong>.
-          Khung Studio đầy đủ (danh sách bài, trình soạn thảo, media, quy trình duyệt) sẽ được dựng ở
-          P3-02; trang này xác nhận phiên và phân quyền đã hoạt động.
-        </p>
-      </header>
-
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <section className="rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
-          <h2 className="font-heading text-h3 text-ink">Tài khoản</h2>
-          <dl className="mt-4 space-y-2 font-sans text-ui">
-            <div>
-              <dt className="text-caption text-muted">Tên hiển thị</dt>
-              <dd className="font-medium text-ink">{user.profile.displayName}</dd>
-            </div>
-            <div>
-              <dt className="text-caption text-muted">Tên đăng nhập</dt>
-              <dd className="font-mono text-caption break-all text-ink">{user.profile.username}</dd>
-            </div>
-            <div>
-              <dt className="text-caption text-muted">Email</dt>
-              <dd className="font-sans text-ui break-all text-ink">{user.email ?? "Chưa có email"}</dd>
-            </div>
-            <div>
-              <dt className="text-caption text-muted">Vai trò</dt>
-              <dd className="font-medium text-ink">
-                {roleLabel} <span className="font-mono text-caption text-muted">({user.profile.role})</span>
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="flex flex-col items-start gap-3 rounded-[var(--radius-md)] border border-line bg-sheet p-5 shadow-[var(--shadow-paper)]">
-          <h2 className="font-heading text-h3 text-ink">Điều hướng</h2>
-          <NextLink
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 font-sans text-ui font-medium text-ink underline decoration-[1.5px] underline-offset-4 hover:text-matcha"
-          >
-            Về trang chủ Matcha @ News
-          </NextLink>
-          <form action={signOutAction} className="mt-2">
-            <Button type="submit" variant="secondary">
-              Đăng xuất
-            </Button>
-          </form>
-        </section>
-      </div>
-    </main>
+    <StudioDashboardView
+      data={data}
+      viewer={viewer}
+      signOut={signOutAction}
+      forbiddenNotice={forbiddenNotice}
+    />
   );
 }

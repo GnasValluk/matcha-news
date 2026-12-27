@@ -32,7 +32,7 @@ describe("Studio guard nhiều lớp + không rò rỉ bundle (P3-01)", () => {
     expect(source).not.toContain("getSession(");
   });
 
-  it("trang /studio: dynamic, noindex, gọi requireStudioUser, có nút đăng xuất + khung chờ P3-02", async () => {
+  it("trang /studio: dynamic, noindex, gọi requireStudioUser và render dashboard có <main> + đăng xuất", async () => {
     const page = await import("@/app/studio/page");
     expect(page.dynamic).toBe("force-dynamic");
     expect(page.metadata.robots).toMatchObject({ index: false, follow: false });
@@ -40,10 +40,14 @@ describe("Studio guard nhiều lớp + không rò rỉ bundle (P3-01)", () => {
     const source = read("src", "app", "studio", "page.tsx");
     expect(source).toContain("await requireStudioUser()");
     expect(source).toContain("signOutAction");
-    expect(source).toContain("P3-02");
-    expect(source).toContain('id="main-content"');
+    expect(source).toContain("StudioDashboardView");
     expect(source).not.toContain("getSession(");
     expect(source).not.toContain('"use client"');
+
+    const view = read("src", "features", "studio", "dashboard-view.tsx");
+    expect(view).toContain('id="main-content"');
+    expect(view).toContain("signOut");
+    expect(view).not.toContain('"use client"');
   });
 
   it("signOutAction xoá phiên Supabase rồi về trang chủ; mọi lỗi được nuốt an toàn", () => {

@@ -1,0 +1,215 @@
+/* =============================================================================
+   Matcha @ News — Studio shell & dashboard (P3-02)
+   Chỉ dùng token ngữ nghĩa; mật độ cao hơn trang công khai, trang trí tối thiểu.
+   Không hard-code hex/rgb/hsl/thời lượng; tôn trọng prefers-reduced-motion.
+   ============================================================================= */
+
+@layer components {
+  /* ----- Khung 2 cột: sidebar cố định + vùng làm việc ---------------------- */
+  .studio-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  @media (min-width: 768px) {
+    .studio-shell {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  .studio-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: 16.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .studio-sidebar {
+      width: 4.75rem;
+    }
+  }
+
+  /* ----- Điều hướng Studio trên nền đảo ------------------------------------ */
+  .studio-nav-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: var(--space-3);
+    border-radius: var(--radius-sm);
+    padding-inline: var(--space-3);
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-ui);
+    line-height: var(--leading-ui);
+    font-weight: 500;
+    color: var(--color-on-inverse);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .studio-nav-link:hover {
+    background-color: color-mix(in srgb, var(--color-on-inverse) 12%, transparent);
+  }
+
+  .studio-nav-link[aria-current="page"] {
+    background-color: var(--color-on-inverse-accent);
+    color: var(--color-inverse-surface);
+    font-weight: 600;
+  }
+
+  .studio-nav-icon {
+    flex-shrink: 0;
+  }
+
+  .studio-nav-link[aria-current="page"] .studio-nav-icon {
+    color: var(--color-inverse-surface);
+  }
+
+  .studio-nav-group-label {
+    padding-inline: var(--space-3);
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-label);
+    line-height: var(--leading-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-on-inverse-muted);
+  }
+
+  /* Sidebar thu gọn ở tablet: chỉ icon, nhãn để lại cho screen reader qua aria-label. */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .studio-sidebar .studio-nav-link {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .studio-sidebar .studio-nav-label,
+    .studio-sidebar .studio-nav-group-label,
+    .studio-sidebar .studio-sidebar-detail {
+      display: none;
+    }
+
+    .studio-sidebar .studio-nav-group + .studio-nav-group {
+      margin-top: var(--space-3);
+      border-top: 1px solid color-mix(in srgb, var(--color-on-inverse) 16%, transparent);
+      padding-top: var(--space-3);
+    }
+  }
+
+  /* ----- Huy hiệu trạng thái: màu + chấm + chữ (không chỉ dựa vào màu) ---- */
+  .studio-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    white-space: nowrap;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xs);
+    padding-block: 0.125rem;
+    padding-inline: var(--space-2);
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-caption);
+    line-height: var(--leading-caption);
+    font-weight: 600;
+    color: var(--color-text);
+    background-color: var(--color-surface-muted);
+  }
+
+  .studio-status-badge::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+  }
+
+  .studio-status-badge[data-tone="pending"] {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: var(--color-on-accent);
+  }
+
+  .studio-status-badge[data-tone="positive"] {
+    background-color: var(--color-accent-soft);
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    color: var(--color-text);
+  }
+
+  .studio-status-badge[data-tone="attention"] {
+    background-color: var(--color-note-surface);
+    border-color: var(--color-on-note-muted);
+    color: var(--color-on-note);
+  }
+
+  .studio-status-badge[data-tone="muted"] {
+    background-color: transparent;
+    border-style: dashed;
+    color: var(--color-text-muted);
+  }
+
+  /* ----- Bảng bài viết: cuộn ngang có kiểm soát trong vùng focus được ----- */
+  .studio-table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    max-width: 100%;
+  }
+
+  .studio-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-ui);
+    line-height: var(--leading-ui);
+    color: var(--color-text);
+  }
+
+  .studio-table--wide {
+    min-width: 48rem;
+  }
+
+  .studio-table thead th {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+    font-family: var(--font-stack-ui);
+    font-size: var(--type-label);
+    line-height: var(--leading-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .studio-table tbody th,
+  .studio-table tbody td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  .studio-table tbody tr:last-child > th,
+  .studio-table tbody tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .studio-table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
+  }
+
+  .studio-table-title {
+    min-width: 14rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-nav-link {
+    transition: none !important;
+  }
+}

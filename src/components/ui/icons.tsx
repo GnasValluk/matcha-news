@@ -183,3 +183,117 @@ export function IconLinkedin(props: IconProps) {
     </IconBase>
   );
 }
+
+/* ----- Studio (P3-02): cùng nét 1.5px, 24×24, chỉ dùng trong /studio ------ */
+
+export function IconGrid(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="4" y="4" width="7" height="7" rx="1" />
+      <rect x="13" y="4" width="7" height="7" rx="1" />
+      <rect x="4" y="13" width="7" height="7" rx="1" />
+      <rect x="13" y="13" width="7" height="7" rx="1" />
+    </IconBase>
+  );
+}
+
+export function IconFileText(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+      <path d="M14 3v4h4" />
+      <path d="M9 12h6M9 16h6" />
+    </IconBase>
+  );
+}
+
+export function IconImage(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="10" r="1.5" />
+      <path d="m21 16-4.5-4.5L9 19" />
+    </IconBase>
+  );
+}
+
+export function IconUsers(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M3 20a6 6 0 0 1 12 0" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M17 14.5a5.5 5.5 0 0 1 4 5.5" />
+    </IconBase>
+  );
+}
+
+export function IconFolder(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+    </IconBase>
+  );
+}
+
+export function IconChart(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 4v16h16" />
+      <path d="M8 16v-5M12 16V8M16 16v-3" />
+    </IconBase>
+  );
+}
+
+export function IconMail(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </IconBase>
+  );
+}
+
+export function IconSettings(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </IconBase>
+  );
+}
+
+export function IconBell(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z" />
+      <path d="M10 19.5a2 2 0 0 0 4 0" />
+    </IconBase>
+  );
+}
+
+export function IconLogout(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+      <path d="m15 8 4 4-4 4M19 12H9" />
+    </IconBase>
+  );
+}
+
+export function IconUser(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
+    </IconBase>
+  );
+}
+
+export function IconPlus(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </IconBase>
+  );
+}
