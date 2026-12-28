@@ -167,7 +167,7 @@ export function buildStudioPostListData({
   const canEditAny = can(actor, "post:edit_any");
   return {
     ok: true,
-    items: rows.map(buildStudioRecentPost),
+    items: rows.map((row) => buildStudioRecentPost(row, actor)),
     meta,
     filters: scope.filters,
     categories: categories.map((category) => ({ value: category.slug, label: category.name })),

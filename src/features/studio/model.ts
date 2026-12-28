@@ -9,6 +9,7 @@
 import { can, type AuthActor, type PostStatus } from "@/features/auth/permissions";
 import { ROLE_LABELS, type UserRole } from "@/features/auth/roles";
 import { formatDateTime, parseDateOrNull, toSiteIsoString } from "@/lib/date";
+import { buildStudioPostEditHref } from "./editor-model";
 import { canAccessStudioSection, getAllowedStudioSections } from "./sections";
 import type {
   StudioAnnouncement,
@@ -106,8 +107,17 @@ export function buildRecentPostHref(
   return `/bai-viet/${row.slug}`;
 }
 
-export function buildStudioRecentPost(row: StudioRecentPostRow): StudioRecentPost {
+export function buildStudioRecentPost(
+  row: StudioRecentPostRow,
+  actor?: AuthActor,
+): StudioRecentPost {
   const date = parseDateOrNull(row.updatedAt);
+  // Chỉ gắn link sửa khi biết người xem và người đó thực sự có quyền `post:edit`.
+  const editHref = actor
+    ? can(actor, "post:edit", { ownerId: row.authorId, status: row.status })
+      ? buildStudioPostEditHref(row.id)
+      : null
+    : undefined;
   return {
     id: row.id,
     title: row.title,
@@ -117,6 +127,7 @@ export function buildStudioRecentPost(row: StudioRecentPostRow): StudioRecentPos
     updatedAtLabel: date ? formatDateTime(date) : "—",
     updatedAtIso: date ? toSiteIsoString(date) : "",
     href: buildRecentPostHref(row),
+    ...(editHref !== undefined ? { editHref } : {}),
   };
 }
 
@@ -338,7 +349,7 @@ export function buildStudioDashboardData({
     showAuthor: can(actor, "post:edit_any"),
     totalPosts: summary.ok ? summary.totalPosts : 0,
     stats: buildStudioStats(actor, summary),
-    recentPosts: summary.recent.map(buildStudioRecentPost),
+    recentPosts: summary.recent.map((row) => buildStudioRecentPost(row, actor)),
     notifications: buildStudioNotifications(actor, summary, announcement),
     shortcuts: buildStudioShortcuts(actor),
   };

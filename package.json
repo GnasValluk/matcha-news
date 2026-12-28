@@ -34,6 +34,13 @@
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-link": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "postgres": "4.3.0",

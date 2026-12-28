@@ -5,6 +5,7 @@
  */
 import type { AuthActor, PostStatus } from "@/features/auth/permissions";
 import type { UserRole } from "@/features/auth/roles";
+import type { TiptapDoc } from "@/lib/editor/types";
 import type { PaginationMeta } from "@/lib/pagination";
 
 export type StudioSectionKey =
@@ -104,6 +105,8 @@ export interface StudioRecentPost {
   /** Chuỗi ISO cho thuộc tính `dateTime` của `<time>`; rỗng nếu ngày không hợp lệ. */
   updatedAtIso: string;
   href: string | null;
+  /** Link vào trình soạn thảo Studio khi vai trò hiện tại được sửa bài (P3-04). */
+  editHref?: string | null;
 }
 
 export type StudioPostVisibility = "public" | "unlisted" | "private";
@@ -215,3 +218,87 @@ export interface StudioNewPostActionState {
 }
 
 export const STUDIO_NEW_POST_INITIAL_STATE: StudioNewPostActionState = { status: "idle" };
+
+/* -------------------------------------------------------------------------- */
+/* P3-04 — Trình soạn thảo Tiptap: autosave, media chọn, preview              */
+/* -------------------------------------------------------------------------- */
+
+export const STUDIO_EDITOR_AUTOSAVE_DELAY_MS = 2500;
+export const STUDIO_EDITOR_MEDIA_LIMIT = 60;
+export const STUDIO_POST_EDIT_TITLE_MAX = STUDIO_NEW_POST_TITLE_MAX;
+export const STUDIO_POST_EDIT_DEK_MAX = STUDIO_NEW_POST_DEK_MAX;
+export const STUDIO_PREVIEW_PATH_SUFFIX = "/xem-truoc";
+
+export interface StudioEditorMediaItem {
+  id: string;
+  url: string;
+  width: number | null;
+  height: number | null;
+  altText: string;
+  caption: string;
+  credit: string;
+  mimeType: string;
+}
+
+/** Danh sách media chọn chèn ảnh; `ok: false` khi DB lỗi (không bịa ảnh mẫu). */
+export interface StudioEditorMediaList {
+  ok: boolean;
+  items: readonly StudioEditorMediaItem[];
+}
+
+/** Bài viết ở dạng trình soạn thảo cần (chỉ trả khi người xem có quyền sửa). */
+export interface StudioEditablePost {
+  id: string;
+  slug: string;
+  title: string;
+  dek: string;
+  status: PostStatus;
+  contentJson: TiptapDoc;
+  contentVersion: number;
+  categoryName: string | null;
+  authorName: string | null;
+  updatedAtLabel: string;
+  updatedAtIso: string;
+  editHref: string;
+  previewHref: string;
+}
+
+export interface StudioAutosaveRequest {
+  postId: string;
+  expectedVersion: number;
+  title?: string;
+  dek?: string;
+  contentJson: unknown;
+}
+
+export type StudioAutosaveError =
+  | "invalid_input"
+  | "forbidden"
+  | "not_found"
+  | "invalid_content"
+  | "conflict"
+  | "db_error";
+
+export type StudioAutosaveResult =
+  | {
+      ok: true;
+      version: number;
+      savedAt: string;
+      readingMinutes: number;
+      wordCount: number;
+    }
+  | {
+      ok: false;
+      error: StudioAutosaveError;
+      message?: string;
+      currentVersion?: number;
+    };
+
+/** Dữ liệu trang xem trước — HTML đã compile từ Tiptap JSON ở server. */
+export interface StudioPreviewData {
+  post: StudioEditablePost;
+  html: string;
+  toc: readonly { id: string; text: string; level: number }[];
+  readingMinutes: number;
+  wordCount: number;
+}

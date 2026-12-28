@@ -26,6 +26,7 @@ export function PostTable({
   regionLabel = "Bảng bài viết gần đây",
   captionText,
 }: PostTableProps) {
+  const showActions = posts.some((post) => Boolean(post.editHref));
   const caption =
     captionText ?? (showAuthor ? "Bài viết gần đây trong tòa soạn" : "Bài viết gần đây của bạn");
   return (
@@ -36,7 +37,7 @@ export function PostTable({
         aria-label={regionLabel}
         tabIndex={0}
       >
-        <table className={cn("studio-table", showAuthor && "studio-table--wide")}>
+        <table className={cn("studio-table", (showAuthor || showActions) && "studio-table--wide")}>
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
@@ -45,6 +46,7 @@ export function PostTable({
               <th scope="col">Chuyên mục</th>
               {showAuthor ? <th scope="col">Tác giả</th> : null}
               <th scope="col">Cập nhật</th>
+              {showActions ? <th scope="col">Thao tác</th> : null}
             </tr>
           </thead>
           <tbody>
@@ -74,6 +76,21 @@ export function PostTable({
                     post.updatedAtLabel
                   )}
                 </td>
+                {showActions ? (
+                  <td className="whitespace-nowrap">
+                    {post.editHref ? (
+                      <NextLink
+                        href={post.editHref}
+                        aria-label={`Sửa bài ${post.title}`}
+                        className="inline-flex min-h-9 items-center rounded-[var(--radius-xs)] px-2 font-sans text-caption font-semibold text-matcha underline decoration-[1.5px] underline-offset-2 hover:text-ink"
+                      >
+                        Sửa
+                      </NextLink>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>

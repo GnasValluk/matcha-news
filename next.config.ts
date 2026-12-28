@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Autosave Tiptap (P3-04) gửi JSON tối đa 200.000 ký tự + 10.000 node tiếng Việt
+  // (UTF-8 nhiều byte/ký tự); mặc định 1MB của Next 16 quá sát nên nâng có chủ đích.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "2mb",
+    },
+  },
   // Font TTF + asset tĩnh được route OG đọc bằng fs (Node runtime) — trace kèm khi deploy serverless.
   outputFileTracingIncludes: {
     "/api/og/**/*": [
