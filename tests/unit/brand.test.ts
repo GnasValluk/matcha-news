@@ -15,6 +15,7 @@ const labSource = read("src", "app", "lab", "page.tsx");
 const exportScript = read("scripts", "export-brand-assets.mjs");
 const packageJson = JSON.parse(read("package.json")) as {
   scripts: Record<string, string>;
+  dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
 
@@ -206,11 +207,15 @@ describe("brand assets (P1-04)", () => {
 
   it("keeps the export pipeline reproducible and documented in package scripts", () => {
     expect(packageJson.scripts["brand:export"]).toBe("node scripts/export-brand-assets.mjs");
-    expect(packageJson.devDependencies).toMatchObject({
+    // sharp chuyển sang dependencies từ P3-05 (re-encode ảnh media lúc chạy);
+    // script build asset dùng chung dependency runtime đó.
+    expect(packageJson.dependencies).toMatchObject({
       sharp: expect.any(String),
+    });
+    expect(packageJson.devDependencies).toMatchObject({
       fontkit: expect.any(String),
     });
-    expect(packageJson.devDependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(packageJson.dependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
     expect(packageJson.devDependencies.fontkit).toMatch(/^\^?\d+\.\d+\.\d+$/);
     for (const url of Object.values(BRAND_ASSETS)) {
       const base = path.basename(url);

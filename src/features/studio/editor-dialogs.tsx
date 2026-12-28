@@ -9,6 +9,7 @@
  * bộ JSON khi autosave.
  */
 import type { Editor } from "@tiptap/core";
+import NextLink from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,7 +19,11 @@ import { Select } from "@/components/ui/select";
 import type { CalloutTone } from "@/lib/editor/types";
 import { safeHttpUrl, safeLinkHref } from "@/lib/editor/url";
 import { normalizeEmbedInput } from "./editor-model";
-import type { StudioEditorMediaItem, StudioEditorMediaList } from "./types";
+import {
+  STUDIO_MEDIA_PATH,
+  type StudioEditorMediaItem,
+  type StudioEditorMediaList,
+} from "./types";
 
 export type StudioEditorDialogKind = "link" | "callout" | "embed" | "source" | "image" | "table";
 
@@ -441,7 +446,7 @@ function ImageDialog({
       open
       onClose={onClose}
       title="Chèn ảnh từ thư viện media"
-      description="Ảnh dán trực tiếp từ clipboard không được nhận — chọn ảnh đã có trong thư viện media của tòa soạn. Tải ảnh mới sẽ có ở mục Media (P3-05)."
+      description="Ảnh dán trực tiếp từ clipboard không được nhận — chọn ảnh đã có trong thư viện media của tòa soạn. Ảnh mới tải lên ở mục Media sẽ xuất hiện tại đây sau khi tải lại trang soạn thảo."
       size="lg"
       footer={
         <>
@@ -455,6 +460,18 @@ function ImageDialog({
       }
     >
       <form id={formId} onSubmit={submit} className="grid gap-4" noValidate>
+        <p className={MUTED_CLASS}>
+          Cần ảnh mới?{" "}
+          <NextLink
+            href={STUDIO_MEDIA_PATH}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-matcha underline decoration-[1.5px] underline-offset-4 hover:text-ink"
+          >
+            Mở thư viện Media để tải ảnh lên
+          </NextLink>{" "}
+          (tab mới), rồi tải lại trang soạn thảo để chọn ảnh vừa tải.
+        </p>
         {!media.ok ? (
           <p role="alert" className={ERROR_CLASS}>
             Chưa tải được thư viện media từ cơ sở dữ liệu. Bạn thử lại sau ít phút.

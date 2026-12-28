@@ -302,3 +302,103 @@ export interface StudioPreviewData {
   readingMinutes: number;
   wordCount: number;
 }
+
+/* -------------------------------------------------------------------------- */
+/* P3-05 — Thư viện media: upload, tối ưu, metadata, lưu trữ (xoá mềm)        */
+/* -------------------------------------------------------------------------- */
+
+export const STUDIO_MEDIA_PATH = "/studio/media";
+export const STUDIO_MEDIA_UPLOAD_PATH = "/api/studio/media/upload";
+export const STUDIO_MEDIA_PAGE_SIZE = 12;
+export const STUDIO_MEDIA_MAX_QUERY = 100;
+export const STUDIO_MEDIA_MAX_BYTES = 8 * 1024 * 1024;
+export const STUDIO_MEDIA_MAX_DIMENSION = 6000;
+export const STUDIO_MEDIA_OUTPUT_MAX_DIMENSION = 2400;
+export const STUDIO_MEDIA_WEBP_QUALITY = 82;
+export const STUDIO_MEDIA_BLUR_WIDTH = 16;
+export const STUDIO_MEDIA_ALT_MAX = 300;
+export const STUDIO_MEDIA_CAPTION_MAX = 500;
+export const STUDIO_MEDIA_CREDIT_MAX = 500;
+export const STUDIO_MEDIA_BUCKET = "media";
+export const STUDIO_MEDIA_ARCHIVE_GRACE_DAYS = 30;
+/** Query param sau khi lưu trữ ảnh — mở tab Đã lưu trữ kèm thông báo tham chiếu. */
+export const STUDIO_MEDIA_ARCHIVED_PARAM = "luu-tru";
+
+/** Ảnh nguồn được chấp nhận (kiểm tra lại bằng magic bytes ở server; SVG bị chặn). */
+export const STUDIO_MEDIA_ALLOWED_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+] as const;
+
+export const STUDIO_MEDIA_ALLOWED_ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/gif";
+
+export type StudioMediaStatus = "active" | "archived";
+
+export interface StudioMediaItem {
+  id: string;
+  url: string;
+  storagePath: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  mimeType: string;
+  altText: string;
+  caption: string;
+  credit: string;
+  blurDataUrl: string | null;
+  status: StudioMediaStatus;
+  createdAtLabel: string;
+  createdAtIso: string;
+  uploaderId: string;
+  uploaderName: string | null;
+  /** Người tải lên hoặc biên tập viên trở lên (`media:manage_any`). */
+  canManage: boolean;
+}
+
+export interface StudioMediaListFilters {
+  status: StudioMediaStatus;
+  q: string;
+}
+
+export interface StudioMediaListParams extends StudioMediaListFilters {
+  page: number;
+}
+
+export interface StudioMediaListData {
+  /** `false` khi truy vấn lỗi: UI nói rõ chưa tải được thay vì thư viện rỗng giả. */
+  ok: boolean;
+  items: readonly StudioMediaItem[];
+  meta: PaginationMeta;
+  filters: StudioMediaListFilters;
+  canViewAll: boolean;
+  canUpload: boolean;
+}
+
+export type StudioMediaField = "altText" | "caption" | "credit";
+
+export interface StudioMediaReference {
+  kind: "post" | "revision" | "avatar" | "category";
+  label: string;
+}
+
+/** Thông báo sau khi lưu trữ ảnh: ảnh còn được tham chiếu hay sẽ được dọn sau 30 ngày. */
+export interface StudioMediaArchiveNotice {
+  mediaId: string;
+  inUse: boolean;
+  references: readonly StudioMediaReference[];
+}
+
+/** Trạng thái trả về từ Server Action sửa metadata / lưu trữ media cho `useActionState`. */
+export type StudioMediaActionState =
+  | { status: "idle" }
+  | { status: "error"; message: string; fieldErrors?: Partial<Record<StudioMediaField, string>> }
+  | {
+      status: "success";
+      message: string;
+      archived?: { inUse: boolean; references: readonly StudioMediaReference[] };
+    };
+
+export const STUDIO_MEDIA_ACTION_INITIAL_STATE: StudioMediaActionState = { status: "idle" };

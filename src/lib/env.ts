@@ -98,3 +98,28 @@ export function getServerEnv(): ServerEnv {
   cachedServerEnv ??= parseServerEnv(process.env);
   return cachedServerEnv;
 }
+
+export interface SupabaseStorageEnv {
+  url: string;
+  serviceRoleKey: string;
+}
+
+/**
+ * Cấu hình Supabase Storage (P3-05) — chỉ server, dùng service role key.
+ * Trả `null` (fail-safe) khi thiếu env hoặc env chưa hợp lệ để route upload báo
+ * lỗi tiếng Việt thân thiện thay vì crash. Không bao giờ gửi object này ra client.
+ * Đặt tại đây để mọi nơi khác chỉ đọc qua hàm, không truy cập trực tiếp biến secret.
+ */
+export function getSupabaseStorageEnv(): SupabaseStorageEnv | null {
+  try {
+    const env = getServerEnv();
+    const rawUrl = env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!rawUrl || !serviceRoleKey) return null;
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    return { url: rawUrl.replace(/\/+$/, ""), serviceRoleKey };
+  } catch {
+    return null;
+  }
+}
