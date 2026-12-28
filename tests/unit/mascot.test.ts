@@ -19,6 +19,7 @@ const labSource = read("src", "app", "lab", "page.tsx");
 const buildScript = read("scripts", "build-mascot-assets.mjs");
 const packageJson = JSON.parse(read("package.json")) as {
   scripts: Record<string, string>;
+  dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
 
@@ -180,9 +181,9 @@ describe("Mascot Matchi assets (P1-05)", () => {
     expect(labSource).toContain("không bao giờ trong thân bài");
   });
 
-  it("provides a reproducible build script using existing devDependencies only", () => {
+  it("provides a reproducible build script using the shared sharp dependency", () => {
     expect(packageJson.scripts["mascot:build"]).toBe("node scripts/build-mascot-assets.mjs");
-    expect(packageJson.devDependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(packageJson.dependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
     for (const url of Object.values(MASCOT_ASSETS)) {
       const base = path.basename(url);
       if (base === "matchi-face-512.png" || base === "matchi-face-1024.png") {

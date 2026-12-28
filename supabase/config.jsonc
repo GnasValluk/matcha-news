@@ -135,15 +135,16 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Bucket phục vụ thư viện media Studio (P3-05): public để đọc ảnh đã tối ưu,
+    // chỉ server (service role) ghi/xoá; object là WebP đã re-encode, tối đa 8MB.
+    "buckets": {
+      "media": {
+        "public": true,
+        "file_size_limit": "8MiB",
+        "allowed_mime_types": ["image/webp"],
+        "objects_path": "./media"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {

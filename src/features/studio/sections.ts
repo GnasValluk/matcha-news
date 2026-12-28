@@ -85,13 +85,12 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     href: "/studio/media",
     label: "Media",
     shortLabel: "Media",
-    description: "Thư viện ảnh và tệp của bạn.",
+    description: "Thư viện ảnh: tải lên, tối ưu, sửa mô tả và lưu trữ.",
     icon: "image",
     group: "workspace",
     groupLabel: GROUP_LABELS.workspace,
-    plannedPhase: "P3-05",
-    placeholderNote:
-      "Tải ảnh có giới hạn MIME/dung lượng, re-encode và thư viện chọn ảnh sẽ được dựng ở P3-05. Cộng tác viên chỉ thấy media do chính mình tải lên; biên tập viên trở lên thấy toàn bộ thư viện.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: (actor) => can(actor, "media:upload"),
   },
   {

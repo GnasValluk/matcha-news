@@ -22,6 +22,7 @@ const labSource = read("src", "app", "lab", "page.tsx");
 const buildScript = read("scripts", "build-illustration-assets.mjs");
 const packageJson = JSON.parse(read("package.json")) as {
   scripts: Record<string, string>;
+  dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
 
@@ -212,7 +213,7 @@ describe("Illustration kit 5 trụ cột (P1-08)", () => {
     expect(packageJson.scripts["illustrations:build"]).toBe(
       "node scripts/build-illustration-assets.mjs",
     );
-    expect(packageJson.devDependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(packageJson.dependencies.sharp).toMatch(/^\d+\.\d+\.\d+$/);
     expect(buildScript).toContain("sharp");
     expect(buildScript).toContain("public/brand/app-icon.svg");
     expect(buildScript).toContain("cover-${cover.id}");

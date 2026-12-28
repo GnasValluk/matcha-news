@@ -11,8 +11,27 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Ảnh raster (media bài viết/avatar) ưu tiên AVIF rồi WebP; SVG public giữ unoptimized.
+  // Chỉ mở đúng bucket public `media` của Supabase Storage (P3-05) cho next/image,
+  // không mở toàn bộ miền hay đường dẫn khác.
   images: {
     formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/media/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        pathname: "/storage/v1/object/public/media/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        pathname: "/storage/v1/object/public/media/**",
+      },
+    ],
   },
   turbopack: {
     rules: {

@@ -230,6 +230,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@24.19.5)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -273,9 +276,6 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.8.0
         version: 0.8.1(prettier@3.10.3)
-      sharp:
-        specifier: 0.35.6
-        version: 0.35.6(@types/node@24.19.5)
       supabase:
         specifier: ^3.7.0
         version: 3.7.0

@@ -602,13 +602,12 @@ describe("Render dashboard & placeholder Studio (SSR)", () => {
   });
 });
 
-describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 đã thay bài viết + viết bài mới)", () => {
+describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 thay bài viết + viết bài mới; P3-05 thay media)", () => {
   const ROUTES: ReadonlyArray<{
     key: StudioSectionKey;
     dir: string;
     file: string;
   }> = [
-    { key: "media", dir: "media", file: "media/page.tsx" },
     { key: "review", dir: "duyet-bai", file: "duyet-bai/page.tsx" },
     { key: "categories", dir: "chuyen-muc", file: "chuyen-muc/page.tsx" },
     { key: "applications", dir: "don-cong-tac", file: "don-cong-tac/page.tsx" },
@@ -618,7 +617,7 @@ describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 
     { key: "settings", dir: "cai-dat", file: "cai-dat/page.tsx" },
   ];
 
-  it("đủ 8 route placeholder còn lại: force-dynamic, metadata noindex, guard server 2 lớp", async () => {
+  it("đủ 7 route placeholder còn lại: force-dynamic, metadata noindex, guard server 2 lớp", async () => {
     for (const route of ROUTES) {
       const modulePath = `@/app/studio/${route.dir}/page`;
       vi.resetModules();
