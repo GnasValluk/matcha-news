@@ -475,6 +475,47 @@ describe("Article page model — hàm thuần (P2-05)", () => {
     expect(fallback.article?.canonicalUrl).toBe("/bai-viet/bai-mau-matcha");
   });
 
+  it("canonical bài viết được làm sạch utm/fbclid/hash/dấu / thừa; giữ canonical tuyệt đối hợp lệ", () => {
+    const withTracking = buildArticlePageData(
+      {
+        article: {
+          ...ARTICLE_ROW,
+          canonicalUrl:
+            "https://matchanews.example/bai-viet/bai-mau-matcha/?utm_source=fb&utm_medium=social&fbclid=abc#tom-tat",
+        },
+        tags: [],
+        related: [],
+      },
+      { now: NOW },
+    );
+    expect(withTracking.article?.canonicalUrl).toBe(
+      "https://matchanews.example/bai-viet/bai-mau-matcha",
+    );
+
+    const relative = buildArticlePageData(
+      {
+        article: {
+          ...ARTICLE_ROW,
+          canonicalUrl: "/bai-viet/bai-khac/?utm_campaign=x&gclid=1",
+        },
+        tags: [],
+        related: [],
+      },
+      { now: NOW },
+    );
+    expect(relative.article?.canonicalUrl).toBe("/bai-viet/bai-khac");
+
+    const emptyCanonical = buildArticlePageData(
+      {
+        article: { ...ARTICLE_ROW, canonicalUrl: "   " },
+        tags: [],
+        related: [],
+      },
+      { now: NOW },
+    );
+    expect(emptyCanonical.article?.canonicalUrl).toBe("/bai-viet/bai-mau-matcha");
+  });
+
   it("chọn bài liên quan: ưu tiên cùng chuyên mục + nhiều tag chung, loại trùng/bài hiện tại/bài chưa publish", () => {
     const related = selectRelatedPosts(
       RELATED_ROWS,
@@ -1099,6 +1140,8 @@ describe("Article page — token, accessibility & contract guards (P2-05)", () =
     expect(routeSource).toContain("summary_large_image");
     expect(routeSource).not.toContain("BRAND_ASSETS");
     expect(routeSource).toContain("alternates: { canonical: article.canonicalUrl }");
+    expect(routeSource).toContain("isAbsoluteHttpUrl(article.canonicalUrl)");
+    expect(routeSource).toContain("absoluteSeoUrl(NEXT_PUBLIC_SITE_URL, article.canonicalUrl)");
     expect(routeSource).toContain('type: "article"');
     expect(routeSource).toContain("publishedTime: toSiteIsoString(article.publishedAt)");
     expect(routeSource).toContain("modifiedTime: toSiteIsoString(article.updatedAt)");

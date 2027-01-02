@@ -63,6 +63,7 @@ vi.mock("@supabase/ssr", () => ({
   },
 }));
 
+import { clearSeoRedirectCache } from "@/lib/seo/redirects";
 import { proxy } from "@/proxy";
 
 const ORIGIN = "https://matchanews.example";
@@ -85,8 +86,10 @@ function redirectParams(response: Response): { pathname: string; next: string | 
 describe("proxy guard /studio/* + rewrite taxonomy (P3-01)", () => {
   const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   const originalAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const originalServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   beforeEach(() => {
+    clearSeoRedirectCache();
     process.env.NEXT_PUBLIC_SITE_URL = ORIGIN;
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_test_key";
     state.user = null;
@@ -105,11 +108,15 @@ describe("proxy guard /studio/* + rewrite taxonomy (P3-01)", () => {
   });
 
   afterEach(() => {
+    clearSeoRedirectCache();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     if (originalSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
     else process.env.NEXT_PUBLIC_SITE_URL = originalSiteUrl;
     if (originalAnonKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = originalAnonKey;
+    if (originalServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceKey;
   });
 
   it("thiếu env Supabase → fail closed redirect /dang-nhap?loi=cau-hinh, không gọi Supabase", async () => {
@@ -248,12 +255,65 @@ describe("proxy guard /studio/* + rewrite taxonomy (P3-01)", () => {
     expect(state.createCalls).toBe(0);
   });
 
-  it("proxy giữ matcher taxonomy + thêm /studio/:path*, KHÔNG khớp toàn site (trang công khai không chạy proxy)", () => {
+  it("redirect 301 thật cho slug bài cũ từ seo_redirects, không đụng auth Studio", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test_key";
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      const from = url.searchParams.get("from_path");
+      const rows =
+        from === "eq./bai-viet/bai-cu"
+          ? [{ to_path: "/bai-viet/bai-moi", status_code: "301" }]
+          : from === "eq./bai-viet/bai-cu-308"
+            ? [{ to_path: "/bai-viet/bai-moi", status_code: "308" }]
+            : [];
+      return new Response(JSON.stringify(rows), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const redirected = await proxy(req("/bai-viet/bai-cu"));
+    expect(redirected.status).toBe(301);
+    expect(redirected.headers.get("location")).toBe(`${ORIGIN}/bai-viet/bai-moi`);
+
+    const redirected308 = await proxy(req("/bai-viet/bai-cu-308"));
+    expect(redirected308.status).toBe(308);
+    expect(redirected308.headers.get("location")).toBe(`${ORIGIN}/bai-viet/bai-moi`);
+
+    const untouched = await proxy(req("/bai-viet/chua-co-redirect"));
+    expect(untouched.status).toBe(200);
+    expect(untouched.headers.get("location")).toBeNull();
+    expect(untouched.headers.get("x-middleware-next")).toBe("1");
+    expect(state.createCalls).toBe(0);
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it("lỗi mạng khi tra redirect: trang bài viết vẫn chạy bình thường (fail-safe)", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test_key";
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("network down");
+      }),
+    );
+    const response = await proxy(req("/bai-viet/bai-cu"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(errorSpy).toHaveBeenCalledWith("seo.redirect_lookup_failed (TypeError)");
+    expect(JSON.stringify(state.logs)).not.toContain("secret");
+  });
+
+  it("proxy giữ matcher taxonomy + thêm /studio/:path* + /bai-viet/:path*, KHÔNG khớp toàn site", () => {
     const source = readFileSync(path.join(process.cwd(), "src", "proxy.ts"), "utf8");
     expect(source).toContain('"/chu-de/:path*"');
     expect(source).toContain('"/tag/:path*"');
     expect(source).toContain('"/tac-gia/:path*"');
     expect(source).toContain('"/studio/:path*"');
+    expect(source).toContain('"/bai-viet/:path*"');
     expect(source).not.toContain('matcher: ["/((?!');
     expect(source).not.toMatch(/matcher:\s*\[\s*["']\/:path\*["']/);
     expect(source).toContain("isStudioPath");
@@ -262,6 +322,9 @@ describe("proxy guard /studio/* + rewrite taxonomy (P3-01)", () => {
     expect(source).not.toContain("getSession(");
     expect(source).toContain('.from("profiles")');
     expect(source).toContain('.select("role")');
+    expect(source).toContain("resolveSeoRedirect");
+    expect(source).toContain("NextResponse.redirect");
+    expect(source).toContain("request.url");
   });
 });
 

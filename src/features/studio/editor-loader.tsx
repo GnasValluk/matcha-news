@@ -25,8 +25,10 @@ const EditorClient = dynamic(
 export interface StudioEditorLoaderProps {
   post: StudioEditablePost;
   media: StudioEditorMediaList;
+  siteUrl?: string;
+  canSchedule?: boolean;
 }
 
-export function StudioEditorLoader({ post, media }: StudioEditorLoaderProps) {
-  return <EditorClient post={post} media={media} />;
+export function StudioEditorLoader({ post, media, siteUrl, canSchedule }: StudioEditorLoaderProps) {
+  return <EditorClient post={post} media={media} siteUrl={siteUrl} canSchedule={canSchedule} />;
 }

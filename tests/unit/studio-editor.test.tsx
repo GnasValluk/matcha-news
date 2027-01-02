@@ -635,19 +635,45 @@ const sampleDoc: TiptapDoc = {
   ],
 };
 
+const CATEGORY_ID = "33333333-3333-4333-8333-333333333333";
+const AUTHOR_ID = "44444444-4444-4444-8444-444444444444";
+
 function makeEditablePost(overrides: Partial<StudioEditablePost> = {}): StudioEditablePost {
   return {
     id: POST_ID,
     slug: "ba-phut-cho-mot-tach-matcha",
     title: "Ba phút cho một tách matcha",
     dek: "Một nghi thức nhỏ buổi sáng.",
+    excerpt: "",
     status: "draft",
+    visibility: "public",
+    articleType: "explainer",
     contentJson: sampleDoc,
     contentVersion: 2,
+    categoryId: CATEGORY_ID,
+    categorySlug: "doi-song",
     categoryName: "Đời sống",
+    authorId: AUTHOR_ID,
     authorName: "Tác Giả A",
+    authorBio: "",
     updatedAtLabel: "20/12/2026 10:30",
     updatedAtIso: "2026-12-20T10:30:00+07:00",
+    publishedAtIso: "",
+    scheduledForIso: "",
+    scheduledForLocal: "",
+    seoTitle: "",
+    seoDescription: "",
+    focusKeyword: "",
+    secondaryKeywords: [],
+    canonicalUrl: "",
+    noindex: false,
+    keyTakeaways: [],
+    sources: [],
+    faq: [],
+    coverMediaId: "",
+    ogMediaId: "",
+    cover: null,
+    og: null,
     editHref: buildStudioPostEditHref(POST_ID),
     previewHref: buildStudioPostPreviewHref(POST_ID),
     ...overrides,
@@ -1058,13 +1084,37 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
     expect(actionSource).not.toContain("getSession(");
     expect(actionSource).not.toContain("service_role");
 
-    for (const file of ["editor-client.tsx", "editor-loader.tsx", "editor-toolbar.tsx", "editor-dialogs.tsx"]) {
+    for (const file of ["editor-client.tsx", "editor-loader.tsx", "editor-toolbar.tsx", "editor-dialogs.tsx", "seo-panel.tsx", "seo-preview.tsx"]) {
       const source = read("src", "features", "studio", file);
       expect(source.startsWith('"use client";'), file).toBe(true);
       expect(source, file).not.toMatch(/from\s+["']@\/db|@\/lib\/supabase|@\/features\/auth\/session/);
       expect(source, file).not.toContain("new Date(");
       expect(source, file).not.toContain("getSession(");
       expect(source, file).not.toContain('from "@/features/seo');
+      expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+    }
+
+    const seoPanelSource = read("src", "features", "studio", "seo-panel.tsx");
+    expect(seoPanelSource).toContain("saveStudioSeoAction");
+    expect(seoPanelSource).toContain("evaluateSeoChecklist");
+    expect(seoPanelSource).toContain("useDeferredValue(contentJson)");
+    expect(seoPanelSource).not.toMatch(/\bstatus\s*:/);
+    expect(seoPanelSource).not.toContain("authorId:");
+
+    const seoActionSource = read("src", "features", "studio", "seo-actions.ts");
+    expect(seoActionSource.startsWith('"use server";')).toBe(true);
+    expect(seoActionSource).toContain("requireStudioUser()");
+    expect(seoActionSource).toContain("parseStudioSeoInput");
+    expect(seoActionSource).toContain("saveStudioPostSeo");
+    expect(seoActionSource).not.toContain("getSession(");
+    expect(seoActionSource).not.toContain("service_role");
+
+    for (const file of ["seo-model.ts", "seo-schemas.ts", "seo-mutations.ts", "seo-actions.ts"]) {
+      const source = read("src", "features", "studio", file);
+      expect(source, file).not.toContain('"use client"');
+      expect(source, file).not.toContain("new Date(");
+      expect(source, file).not.toContain("getSession(");
+      expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
     }
     const loaderSource = read("src", "features", "studio", "editor-loader.tsx");
     expect(loaderSource).toContain("next/dynamic");
@@ -1101,6 +1151,10 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
     expect(css).toContain(".studio-editor-surface");
     expect(css).toContain(".studio-editor-media-item");
     expect(css).toContain(".studio-preview-layout");
+    expect(css).toContain(".studio-seo");
+    expect(css).toContain(".studio-seo-checklist__list");
+    expect(css).toContain(".studio-seo-preview");
+    expect(css).toContain(".studio-seo-og");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\brgba?\(/);

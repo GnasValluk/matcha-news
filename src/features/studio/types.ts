@@ -3,6 +3,7 @@
  * tạo bài viết (P3-03). Không import DB/Drizzle để dùng được ở cả server
  * component, client leaf và test.
  */
+import type { ArticleType } from "@/features/article/types";
 import type { AuthActor, PostStatus } from "@/features/auth/permissions";
 import type { UserRole } from "@/features/auth/roles";
 import type { TiptapDoc } from "@/lib/editor/types";
@@ -246,19 +247,66 @@ export interface StudioEditorMediaList {
   items: readonly StudioEditorMediaItem[];
 }
 
+/** Ảnh đang gắn với bài (bìa/OG) trong phạm vi media đang hoạt động. */
+export interface StudioSeoMedia {
+  id: string;
+  url: string;
+  width: number | null;
+  height: number | null;
+  altText: string;
+  caption: string;
+  credit: string;
+}
+
+/** Nguồn ngoài dạng phẳng để đưa vào form; `accessedAt` là `YYYY-MM-DD` hoặc rỗng. */
+export interface StudioSeoSource {
+  title: string;
+  url: string;
+  publisher: string;
+  accessedAt: string;
+}
+
+export interface StudioSeoFaq {
+  question: string;
+  answer: string;
+}
+
 /** Bài viết ở dạng trình soạn thảo cần (chỉ trả khi người xem có quyền sửa). */
 export interface StudioEditablePost {
   id: string;
   slug: string;
   title: string;
   dek: string;
+  excerpt: string;
   status: PostStatus;
+  visibility: StudioPostVisibility;
+  articleType: ArticleType;
   contentJson: TiptapDoc;
   contentVersion: number;
+  categoryId: string;
+  categorySlug: string;
   categoryName: string | null;
+  authorId: string;
   authorName: string | null;
+  authorBio: string;
   updatedAtLabel: string;
   updatedAtIso: string;
+  publishedAtIso: string;
+  scheduledForIso: string;
+  scheduledForLocal: string;
+  seoTitle: string;
+  seoDescription: string;
+  focusKeyword: string;
+  secondaryKeywords: readonly string[];
+  canonicalUrl: string;
+  noindex: boolean;
+  keyTakeaways: readonly string[];
+  sources: readonly StudioSeoSource[];
+  faq: readonly StudioSeoFaq[];
+  coverMediaId: string;
+  ogMediaId: string;
+  cover: StudioSeoMedia | null;
+  og: StudioSeoMedia | null;
   editHref: string;
   previewHref: string;
 }
@@ -402,3 +450,105 @@ export type StudioMediaActionState =
     };
 
 export const STUDIO_MEDIA_ACTION_INITIAL_STATE: StudioMediaActionState = { status: "idle" };
+
+/* -------------------------------------------------------------------------- */
+/* P3-06 — SEO panel: metadata, checklist, slug/redirect, lịch xuất bản       */
+/* -------------------------------------------------------------------------- */
+
+export const STUDIO_SEO_TITLE_MAX = 120;
+export const STUDIO_SEO_DESCRIPTION_MAX = 400;
+export const STUDIO_SEO_KEYWORD_MAX = 120;
+export const STUDIO_SEO_KEYWORDS_RAW_MAX = 1000;
+export const STUDIO_SEO_TAKEAWAY_MAX = 300;
+export const STUDIO_SEO_TAKEAWAYS_RAW_MAX = 2000;
+export const STUDIO_SEO_SOURCE_TITLE_MAX = 300;
+export const STUDIO_SEO_SOURCE_URL_MAX = 2048;
+export const STUDIO_SEO_SOURCE_PUBLISHER_MAX = 200;
+export const STUDIO_SEO_FAQ_QUESTION_MAX = 300;
+export const STUDIO_SEO_FAQ_ANSWER_MAX = 2000;
+export const STUDIO_SEO_CANONICAL_MAX = 500;
+export const STUDIO_SEO_SCHEDULE_MAX_DAYS = 730;
+
+export type StudioSeoField =
+  | "slug"
+  | "seoTitle"
+  | "seoDescription"
+  | "focusKeyword"
+  | "secondaryKeywords"
+  | "articleType"
+  | "keyTakeaways"
+  | "sources"
+  | "faq"
+  | "canonicalUrl"
+  | "noindex"
+  | "coverMediaId"
+  | "ogMediaId"
+  | "scheduledFor";
+
+export type StudioSeoError =
+  | "invalid_input"
+  | "forbidden"
+  | "not_found"
+  | "slug_taken"
+  | "invalid_media"
+  | "invalid_schedule"
+  | "schedule_forbidden"
+  | "not_ready"
+  | "db_error";
+
+/** Payload đã validate gửi từ panel SEO tới Server Action. */
+export interface StudioSeoSaveRequest {
+  postId: string;
+  slug: string;
+  seoTitle: string;
+  seoDescription: string;
+  focusKeyword: string;
+  secondaryKeywords: string[];
+  articleType: ArticleType;
+  keyTakeaways: string[];
+  sources: StudioSeoSource[];
+  faq: StudioSeoFaq[];
+  canonicalUrl: string;
+  noindex: boolean;
+  coverMediaId: string;
+  ogMediaId: string;
+  /** `YYYY-MM-DDTHH:mm` theo giờ Việt Nam hoặc rỗng (không lên lịch). */
+  scheduledForLocal: string;
+}
+
+/** Giá trị đã chuẩn hoá server trả lại để form/preview khớp dữ liệu thật đã lưu. */
+export interface StudioSeoNormalizedValues {
+  slug: string;
+  seoTitle: string;
+  seoDescription: string;
+  focusKeyword: string;
+  secondaryKeywords: string[];
+  articleType: ArticleType;
+  keyTakeaways: string[];
+  sources: StudioSeoSource[];
+  faq: StudioSeoFaq[];
+  canonicalUrl: string;
+  noindex: boolean;
+  coverMediaId: string;
+  ogMediaId: string;
+  scheduledForLocal: string;
+}
+
+export type StudioSeoSaveResult =
+  | {
+      ok: true;
+      slug: string;
+      previousSlug: string;
+      slugChanged: boolean;
+      redirectCreated: boolean;
+      scheduledForLocal: string;
+      canonicalUrl: string;
+      normalized: StudioSeoNormalizedValues;
+    }
+  | {
+      ok: false;
+      error: StudioSeoError;
+      message?: string;
+      fieldErrors?: Partial<Record<StudioSeoField, string>>;
+      blocking?: readonly string[];
+    };

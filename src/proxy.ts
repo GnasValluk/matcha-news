@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { decideStudioGuard } from "@/features/auth/guard";
 import { isStudioPath } from "@/features/auth/paths";
 import { taxonomyPagedPath } from "@/features/taxonomy/rewrite";
+import { resolveSeoRedirect } from "@/lib/seo/redirects";
 import {
   AUTH_NO_STORE_HEADERS,
   buildSupabaseCookieOptions,
@@ -100,19 +101,27 @@ async function guardStudioRequest(request: NextRequest): Promise<NextResponse> {
 
 /**
  * - `/studio/*`: auth guard + role guard (P3-01).
+ * - `/bai-viet/*`: tra `seo_redirects` cho slug cũ và trả **301** thật (P3-06)
+ *   trước khi trang render; không có redirect → đi tiếp bình thường.
  * - `/chu-de`, `/tag`, `/tac-gia`: rewrite nội bộ `?page=N` sang `/trang/N`;
  *   URL trình duyệt và canonical giữ nguyên dạng query. Trang 1/giá trị lỗi
  *   không rewrite.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  if (isStudioPath(request.nextUrl.pathname)) {
+  const pathname = request.nextUrl.pathname;
+  if (isStudioPath(pathname)) {
     return guardStudioRequest(request);
   }
 
-  const target = taxonomyPagedPath(
-    request.nextUrl.pathname,
-    request.nextUrl.searchParams.get("page"),
-  );
+  if (pathname.startsWith("/bai-viet/")) {
+    const redirect = await resolveSeoRedirect(pathname);
+    if (redirect) {
+      return NextResponse.redirect(new URL(redirect.toPath, request.url), redirect.statusCode);
+    }
+    return NextResponse.next();
+  }
+
+  const target = taxonomyPagedPath(pathname, request.nextUrl.searchParams.get("page"));
   if (!target) return NextResponse.next();
 
   const url = request.nextUrl.clone();
@@ -122,5 +131,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ["/chu-de/:path*", "/tag/:path*", "/tac-gia/:path*", "/studio/:path*"],
+  matcher: [
+    "/chu-de/:path*",
+    "/tag/:path*",
+    "/tac-gia/:path*",
+    "/studio/:path*",
+    "/bai-viet/:path*",
+  ],
 };

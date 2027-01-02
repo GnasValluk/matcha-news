@@ -11,7 +11,8 @@ import { rawText } from "@/lib/editor/extract";
 import { renderTiptapDoc } from "@/lib/editor/render";
 import { validateTiptapDoc } from "@/lib/editor/schema";
 import type { TiptapDoc, TocEntry } from "@/lib/editor/types";
-import { safeHttpUrl, safeLinkHref } from "@/lib/editor/url";
+import { safeHttpUrl } from "@/lib/editor/url";
+import { normalizeCanonicalUrl } from "@/lib/seo/url";
 import {
   ARTICLE_TYPES,
   type ArticleAuthor,
@@ -221,9 +222,8 @@ function normalizeCanonical(raw: string | null | undefined, slug: string): strin
   const fallback = `/bai-viet/${slug}`;
   const value = text(raw);
   if (!value) return fallback;
-  const resolved = safeLinkHref(value);
-  if (!resolved || /^mailto:/i.test(resolved)) return fallback;
-  return resolved;
+  // Bỏ utm_*/fbclid…, hash và dấu `/` cuối; chỉ nhận URL http(s) hoặc đường dẫn nội bộ.
+  return normalizeCanonicalUrl(value) ?? fallback;
 }
 
 function resolveContent(raw: unknown): { html: string; toc: TocEntry[]; dropCap: boolean } {
