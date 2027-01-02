@@ -552,3 +552,173 @@ export type StudioSeoSaveResult =
       fieldErrors?: Partial<Record<StudioSeoField, string>>;
       blocking?: readonly string[];
     };
+
+/* -------------------------------------------------------------------------- */
+/* P3-07 — Workflow duyệt, revision, phản hồi biên tập, audit log            */
+/* -------------------------------------------------------------------------- */
+
+export const STUDIO_WORKFLOW_ACTIONS = [
+  "submit_review",
+  "schedule",
+  "publish",
+  "request_changes",
+  "archive",
+  "unpublish",
+  "save_revision",
+  "restore_revision",
+] as const;
+
+export type StudioWorkflowAction = (typeof STUDIO_WORKFLOW_ACTIONS)[number];
+
+/** Thao tác chuyển trạng thái (không gồm lưu/khôi phục phiên bản). */
+export type StudioWorkflowTransitionAction = Exclude<
+  StudioWorkflowAction,
+  "save_revision" | "restore_revision"
+>;
+
+export const STUDIO_WORKFLOW_NOTE_MAX = 2000;
+export const STUDIO_WORKFLOW_REVISION_NOTE_MAX = 300;
+export const STUDIO_WORKFLOW_REVISIONS_LIMIT = 30;
+/** Query param của `/studio/bai-viet` báo thao tác workflow vừa thành công. */
+export const STUDIO_POSTS_WORKFLOW_NOTICE_PARAM = "cap-nhat";
+export const STUDIO_REVIEW_PATH = "/studio/duyet-bai";
+/** Query param của hàng đợi duyệt báo thao tác vừa thành công (không phải bộ lọc). */
+export const STUDIO_REVIEW_NOTICE_PARAM = "cap-nhat";
+export const STUDIO_REVIEW_PAGE_SIZE = 10;
+export const STUDIO_REVIEW_MAX_QUERY = 100;
+export const STUDIO_REVIEW_QUEUE_STATUSES = [
+  "in_review",
+  "changes_requested",
+  "scheduled",
+  "draft",
+] as const;
+
+export type StudioReviewQueueStatus = (typeof STUDIO_REVIEW_QUEUE_STATUSES)[number];
+
+export type StudioWorkflowField = "postId" | "action" | "note" | "scheduledForLocal" | "revisionId";
+
+/** Payload đã validate gửi từ UI tới Server Action workflow. */
+export interface StudioWorkflowRequest {
+  postId: string;
+  action: StudioWorkflowAction;
+  note?: string;
+  /** `YYYY-MM-DDTHH:mm` theo giờ Việt Nam (chỉ dùng cho `schedule`). */
+  scheduledForLocal?: string;
+  revisionId?: string;
+}
+
+export type StudioWorkflowError =
+  | "invalid_input"
+  | "forbidden"
+  | "not_found"
+  | "invalid_transition"
+  | "not_ready"
+  | "invalid_schedule"
+  | "revision_not_found"
+  | "invalid_content"
+  | "db_error";
+
+export type StudioWorkflowResult =
+  | {
+      ok: true;
+      action: StudioWorkflowAction;
+      status: PostStatus;
+      statusLabel: string;
+      scheduledForLocal?: string;
+      publishedAtIso?: string;
+      revisionId?: string;
+      /** Đích chuyển trang khi người thao tác không còn quyền sửa bài sau bước này. */
+      redirectTo?: string;
+    }
+  | {
+      ok: false;
+      error: StudioWorkflowError;
+      message?: string;
+      fieldErrors?: Partial<Record<StudioWorkflowField, string>>;
+      blocking?: readonly string[];
+    };
+
+export type StudioWorkflowActionTone = "primary" | "secondary" | "danger";
+
+/** Một thao tác chuyển trạng thái khả dụng (hoặc bị khoá kèm lý do) trên UI. */
+export interface StudioWorkflowActionOption {
+  action: StudioWorkflowTransitionAction;
+  label: string;
+  description: string;
+  tone: StudioWorkflowActionTone;
+  requiresNote: boolean;
+  requiresSchedule: boolean;
+  confirm: boolean;
+  disabled: boolean;
+  disabledReason: string;
+}
+
+export interface StudioPostRevisionItem {
+  id: string;
+  title: string;
+  changeNote: string;
+  editorName: string | null;
+  createdAtLabel: string;
+  createdAtIso: string;
+  wordCount: number;
+  isAuto?: boolean;
+}
+
+export interface StudioEditorialFeedback {
+  note: string;
+  actorName: string | null;
+  createdAtLabel: string;
+  createdAtIso: string;
+}
+
+export interface StudioPostWorkflowData {
+  ok: boolean;
+  actions: readonly StudioWorkflowActionOption[];
+  revisions: readonly StudioPostRevisionItem[];
+  revisionsOk: boolean;
+  feedback: StudioEditorialFeedback | null;
+  feedbackOk: boolean;
+  publishReady: boolean;
+  blockingLabels: readonly string[];
+  canSaveRevision: boolean;
+  canRestoreRevision: boolean;
+  scheduledForLocal: string;
+}
+
+export interface StudioReviewQueueFilters {
+  status: StudioReviewQueueStatus;
+  q: string;
+}
+
+export interface StudioReviewQueueParams extends StudioReviewQueueFilters {
+  page: number;
+}
+
+export interface StudioReviewQueueItem {
+  id: string;
+  slug: string;
+  title: string;
+  dek: string;
+  status: PostStatus;
+  authorName: string | null;
+  categoryName: string | null;
+  updatedAtLabel: string;
+  updatedAtIso: string;
+  scheduledForLabel: string;
+  scheduledForIso: string;
+  scheduledForLocal: string;
+  editHref: string;
+  publishReady: boolean;
+  blockingCount: number;
+  blockingLabels: readonly string[];
+  actions: readonly StudioWorkflowActionOption[];
+}
+
+export interface StudioReviewQueueData {
+  ok: boolean;
+  forbidden: boolean;
+  items: readonly StudioReviewQueueItem[];
+  meta: PaginationMeta;
+  filters: StudioReviewQueueFilters;
+  counts: Partial<Record<StudioReviewQueueStatus, number>>;
+}

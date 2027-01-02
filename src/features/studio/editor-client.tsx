@@ -23,7 +23,7 @@ import {
   STUDIO_EDITOR_BASE_PROPS,
   STUDIO_EDITOR_EXTENSIONS,
 } from "./editor-extensions";
-import { sanitizeEditorDoc } from "./editor-model";
+import { createEditorInitialDoc, sanitizeEditorDoc } from "./editor-model";
 import { EditorToolbar } from "./editor-toolbar";
 import { StudioSeoPanel } from "./seo-panel";
 import {
@@ -198,6 +198,24 @@ export function StudioEditorClient({
   useEffect(() => {
     if (editor) editor.setEditable(!lockedRef.current);
   }, [editor]);
+
+  // P3-07: khôi phục phiên bản cũ làm `content_version` tăng ở server — đồng bộ
+  // lại nội dung đang hiển thị khi props từ server đổi (không áp dụng cho autosave
+  // vì autosave cập nhật `versionRef` trước, tránh remount mất con trỏ).
+  useEffect(() => {
+    if (post.contentVersion === versionRef.current) return;
+    versionRef.current = post.contentVersion;
+    setVersion(post.contentVersion);
+    titleRef.current = post.title;
+    setTitle(post.title);
+    dekRef.current = post.dek;
+    setDek(post.dek);
+    const nextDoc = createEditorInitialDoc(post.contentJson);
+    dirtyRef.current = false;
+    setLiveDoc(nextDoc);
+    setSaveState("idle");
+    if (editor) editor.commands.setContent(nextDoc, { emitUpdate: false });
+  }, [editor, post.contentVersion, post.contentJson, post.dek, post.title]);
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {

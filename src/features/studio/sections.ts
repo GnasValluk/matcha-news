@@ -98,13 +98,12 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     href: "/studio/duyet-bai",
     label: "Duyệt bài",
     shortLabel: "Duyệt bài",
-    description: "Hàng đợi bài chờ biên tập.",
+    description: "Hàng đợi bài chờ biên tập: yêu cầu sửa, lên lịch, xuất bản.",
     icon: "check",
     group: "editorial",
     groupLabel: GROUP_LABELS.editorial,
-    plannedPhase: "P3-07",
-    placeholderNote:
-      "Hàng đợi duyệt, phản hồi biên tập và lịch sử phiên bản sẽ được dựng ở P3-07. Mọi thay đổi trạng thái bài đều đi qua server và được ghi audit log.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: (actor) => can(actor, "post:edit_any"),
   },
   {

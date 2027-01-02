@@ -10,6 +10,7 @@
  *   vẫn là nơi quyết định quyền, slug trùng, redirect 301 và điều kiện lên lịch.
  * - Không tự đổi trạng thái/nội dung bài; không gửi `status`/`authorId`.
  */
+import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -209,6 +210,7 @@ export function StudioSeoPanel({
   const [ogMediaId, setOgMediaId] = useState(post.ogMediaId);
   const [scheduledForLocal, setScheduledForLocal] = useState(post.scheduledForLocal);
 
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -374,6 +376,8 @@ export function StudioSeoPanel({
         } else {
           setSavedNotice("Đã lưu cấu hình SEO.");
         }
+        // P3-07: checklist server (panel quy trình) cần cập nhật theo dữ liệu vừa lưu.
+        router.refresh();
       } else {
         setErrorMessage(
           result.message ?? "Chưa lưu được cấu hình SEO. Bạn kiểm tra lại rồi thử lại nhé.",
