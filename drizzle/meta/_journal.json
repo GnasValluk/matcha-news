@@ -22,6 +22,20 @@
       "when": 1797833207594,
       "tag": "0002_rls_and_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798856993160,
+      "tag": "0003_absent_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798934400000,
+      "tag": "0004_contributor_applications_rls",
+      "breakpoints": true
     }
   ]
 }

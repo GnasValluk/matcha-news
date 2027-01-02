@@ -3,10 +3,12 @@
  *
  * Phase 2 — core content: profiles, media, categories, tags, posts, post_tags,
  * post_revisions, seo_redirects, site_settings, audit_logs.
+ * P3-08 — cổng cộng tác viên: contributor_applications (+ enum application_status).
  * RLS, trigger `updated_at`, trigger `handle_new_user`, FK vòng
  * `profiles.avatar_media_id → media.id` và trigger `search_document` nằm trong
  * migration thủ công `drizzle/0002_rls_and_triggers.sql` (drizzle-kit không
- * biểu diễn được policy/trigger).
+ * biểu diễn được policy/trigger); RLS cho contributor_applications ở
+ * `drizzle/0004_contributor_applications_rls.sql`.
  *
  * Quy ước:
  * - Mọi thời gian lưu UTC (`timestamptz`); hiển thị theo `Asia/Ho_Chi_Minh` ở tầng UI.
@@ -28,6 +30,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -68,6 +71,13 @@ export const mediaStatusEnum = pgEnum("media_status", ["active", "archived"]);
 export const redirectStatusEnum = pgEnum("redirect_status", ["301", "308"]);
 
 export const contributionsModeEnum = pgEnum("contributions_mode", ["off", "invite_only", "apply"]);
+
+export const applicationStatusEnum = pgEnum("application_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "withdrawn",
+]);
 
 /* -------------------------------------------------------------------------- */
 /* Kiểu JSON / cột tuỳ biến                                                   */
@@ -437,5 +447,41 @@ export const auditLogs = pgTable(
     index("audit_logs_entity_idx").on(t.entityType, t.entityId),
     index("audit_logs_actor_created_at_idx").on(t.actorId, t.createdAt.desc()),
     index("audit_logs_created_at_idx").on(t.createdAt.desc()),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* contributor_applications — đơn xin cộng tác (P3-08)                        */
+/* -------------------------------------------------------------------------- */
+
+export const contributorApplications = pgTable(
+  "contributor_applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    message: text("message").notNull(),
+    sampleUrls: text("sample_urls").array().notNull().default(emptyTextArray),
+    status: applicationStatusEnum("status").notNull().default("pending"),
+    reviewedBy: uuid("reviewed_by").references(() => profiles.id, { onDelete: "set null" }),
+    reviewNote: text("review_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("contributor_applications_one_pending_per_user_idx")
+      .on(t.userId)
+      .where(sql`${t.status} = 'pending'`),
+    index("contributor_applications_status_created_at_idx").on(t.status, t.createdAt.desc()),
+    index("contributor_applications_user_created_at_idx").on(t.userId, t.createdAt.desc()),
+    check(
+      "contributor_applications_message_not_blank_check",
+      sql`length(btrim(${t.message})) > 0`,
+    ),
+    check(
+      "contributor_applications_review_state_check",
+      sql`(${t.status} = 'pending' AND ${t.reviewedAt} IS NULL) OR (${t.status} <> 'pending' AND ${t.reviewedAt} IS NOT NULL)`,
+    ),
   ],
 );

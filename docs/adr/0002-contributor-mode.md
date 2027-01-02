@@ -37,9 +37,16 @@ Nội dung của cộng tác viên vẫn đi qua đúng sanitizer, media library
 - Không được để lọt đường vòng quyền (ví dụ contributor gọi thẳng API publish) → test ma trận quyền bắt buộc.
 
 **Việc cần làm**
-- [ ] P3-07/P3-08: workflow + đơn cộng tác + feature flag.
-- [ ] Trang "Gửi bài cho Matcha @ News" (hướng dẫn, quyền lợi, quy trình duyệt, tiêu chí nội dung).
-- [ ] Test bảo mật: contributor không thể publish/sửa bài người khác/xem cockpit.
+- [x] P3-07 (02/01/2027): workflow duyệt `draft → in_review → changes_requested → scheduled → published → archived` + revision + audit (xem `docs/03-ARCHITECTURE.md` §8.5).
+- [x] P3-08 (02/01/2027): đơn cộng tác (`contributor_applications`), hàng chờ duyệt `/studio/don-cong-tac`, quản lý thành viên `/studio/thanh-vien`, feature flag `contributions.mode` đọc DB mỗi request, email thông báo Resend + rate limit + audit (xem `docs/03-ARCHITECTURE.md` §8.6).
+- [x] Trang "Gửi bài cho Matcha @ News" tại `/cong-tac` (hướng dẫn, quy trình duyệt, checklist nội dung, form đơn cho `reader`, trạng thái đơn + rút đơn; route công khai `force-dynamic`).
+- [x] Test bảo mật: contributor không thể publish/sửa bài người khác/xem cockpit (ma trận `can()` + test hồi quy trong `tests/unit/contributors*.test.*`, `auth*.test.*`).
+
+## Ghi chú triển khai (02/01/2027 — P3-07/P3-08)
+
+- **Cách đổi `contributions.mode` không cần deploy:** admin vào `/studio/don-cong-tac` (khối “Chế độ nhận cộng tác”) chọn `off` / `invite_only` / `apply` → Server Action `updateContributionsModeAction` cập nhật `site_settings.contributions_mode` (id=1) + audit `site.contributions_mode` + revalidate. Trang `/cong-tac` là `force-dynamic` và đọc mode từ DB theo từng request nên hiệu lực ngay; lỗi DB → fail-closed `off`.
+- **Vai trò:** `reader` gửi đơn (1 đơn `pending` tại một thời điểm, partial unique index) → editor/admin duyệt → nâng `reader → contributor` (audit `application.approve` + `member.role_change`). Chỉ admin nâng lên `author`/`editor` hoặc hạ vai trò; editor chỉ được `reader → contributor`; không ai tự đổi role mình, không hạ được admin cuối cùng.
+- **Còn lại trước khi bật thật:** chạy migration `drizzle/0003_absent_calypso.sql` + `0004_contributor_applications_rls.sql` lên Supabase Cloud (cần xác nhận), cấu hình `RESEND_API_KEY` + `NEWSLETTER_FROM_EMAIL` (nếu thiếu, email trả `skipped`), cấu hình Auth redirect/email template/Google và QA trình duyệt/đăng nhập thật.
 
 ## Phương án đã cân nhắc
 

@@ -69,7 +69,9 @@ try {
       await tx.execute(sql`
         INSERT INTO auth.users (
           id, instance_id, aud, role, email,
-          raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+          raw_app_meta_data, raw_user_meta_data,
+          confirmation_token, recovery_token, email_change_token_new, email_change,
+          created_at, updated_at
         ) VALUES (
           ${author.id}::uuid,
           '00000000-0000-0000-0000-000000000000'::uuid,
@@ -78,6 +80,10 @@ try {
           ${author.email},
           ${JSON.stringify({ provider: "email", providers: ["email"] })}::jsonb,
           ${JSON.stringify(author.rawUserMeta)}::jsonb,
+          '',
+          '',
+          '',
+          '',
           now(),
           now()
         )

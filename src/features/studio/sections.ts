@@ -129,9 +129,8 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     icon: "users",
     group: "editorial",
     groupLabel: GROUP_LABELS.editorial,
-    plannedPhase: "P3-08",
-    placeholderNote:
-      "Hàng chờ đơn cộng tác, chống spam và cấp vai trò Cộng tác viên sẽ được dựng ở P3-08, theo cờ contributions.mode trong site settings.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: (actor) => can(actor, "application:review"),
   },
   {
@@ -171,9 +170,8 @@ const SECTION_LIST: readonly StudioSectionDefinition[] = [
     icon: "user",
     group: "operations",
     groupLabel: GROUP_LABELS.operations,
-    plannedPhase: "P3-08",
-    placeholderNote:
-      "Danh sách thành viên và cấp vai trò sẽ được dựng ở P3-08. Biên tập viên chỉ có thể duyệt Độc giả thành Cộng tác viên; Quản trị viên quản lý các vai trò còn lại. Không ai tự đổi vai trò của chính mình.",
+    plannedPhase: "",
+    placeholderNote: "",
     canAccess: canManageMembers,
   },
   {
