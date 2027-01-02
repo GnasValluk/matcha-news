@@ -279,6 +279,19 @@ export async function saveStudioPostSeo(
       ? formatSiteDateTimeLocal(existingScheduleDate)
       : "";
     const scheduleUnchanged = scheduledRaw === existingScheduleLocal;
+    // P3-07: bài đang `scheduled` phải luôn có `scheduled_for` — không xoá trống qua form SEO.
+    if (!scheduledRaw && existing.status === "scheduled") {
+      return {
+        ok: false,
+        error: "invalid_schedule",
+        message:
+          "Bài đang ở trạng thái Đã lên lịch — hãy chọn thời gian xuất bản mới hoặc dùng thao tác Lưu trữ trong khối quy trình xuất bản.",
+        fieldErrors: fieldError(
+          "scheduledFor",
+          "Bài đang lên lịch cần giữ thời gian xuất bản.",
+        ),
+      };
+    }
     let scheduledDate: Date | null = null;
     if (scheduledRaw) {
       const parsedSchedule = parseSiteDateTimeLocal(scheduledRaw);

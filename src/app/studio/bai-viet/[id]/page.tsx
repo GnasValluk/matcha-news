@@ -8,6 +8,7 @@ import { StudioEditorView } from "@/features/studio/editor-view";
 import { guardStudioSection } from "@/features/studio/guard";
 import { buildStudioPageMetadata } from "@/features/studio/metadata";
 import { requireStudioSection } from "@/features/studio/sections";
+import { getStudioPostWorkflowData } from "@/features/studio/workflow-queries";
 
 /** Trình soạn thảo bài viết Studio (P3-04): động, không cache, noindex. */
 export const dynamic = "force-dynamic";
@@ -32,12 +33,19 @@ export default async function StudioEditPostPage({ params }: StudioEditPostPageP
   if (!post) notFound();
 
   const media = await listStudioMediaOptions(actor);
+  const workflow = await getStudioPostWorkflowData(actor, post);
   const canSchedule = can(actor, "post:publish", {
     ownerId: post.authorId,
     status: post.status,
   });
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
   return (
-    <StudioEditorView post={post} media={media} siteUrl={siteUrl} canSchedule={canSchedule} />
+    <StudioEditorView
+      post={post}
+      media={media}
+      siteUrl={siteUrl}
+      canSchedule={canSchedule}
+      workflow={workflow}
+    />
   );
 }

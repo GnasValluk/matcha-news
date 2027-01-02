@@ -9,6 +9,7 @@ import {
 import { listStudioPosts } from "@/features/studio/posts-queries";
 import { StudioPostsView } from "@/features/studio/posts-view";
 import { requireStudioSection } from "@/features/studio/sections";
+import { parseStudioPostsWorkflowNotice } from "@/features/studio/workflow-model";
 
 /** Danh sách bài viết Studio theo phạm vi quyền (P3-03): động, không cache, noindex. */
 export const dynamic = "force-dynamic";
@@ -30,5 +31,11 @@ export default async function StudioPostsPage({ searchParams }: StudioPostsPageP
   const rawParams = await searchParams;
   const params = parseStudioPostListParams(rawParams);
   const data = await listStudioPosts(actor, params);
-  return <StudioPostsView data={data} createdNotice={isStudioPostsCreatedNotice(rawParams)} />;
+  return (
+    <StudioPostsView
+      data={data}
+      createdNotice={isStudioPostsCreatedNotice(rawParams)}
+      workflowNotice={parseStudioPostsWorkflowNotice(rawParams)}
+    />
+  );
 }

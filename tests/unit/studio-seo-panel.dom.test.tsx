@@ -9,7 +9,14 @@ import type {
   StudioSeoSaveResult,
 } from "@/features/studio/types";
 
-const { saveMock } = vi.hoisted(() => ({ saveMock: vi.fn() }));
+const { saveMock, refreshMock } = vi.hoisted(() => ({
+  saveMock: vi.fn(),
+  refreshMock: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: refreshMock }),
+}));
 
 vi.mock("@/features/studio/seo-actions", () => ({
   saveStudioSeoAction: saveMock,

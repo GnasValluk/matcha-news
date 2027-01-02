@@ -20,6 +20,7 @@ import { StudioPreviewView } from "@/features/studio/preview-view";
 import type {
   StudioEditablePost,
   StudioEditorMediaList,
+  StudioPostWorkflowData,
   StudioPreviewData,
   StudioRecentPost,
   StudioRecentPostRow,
@@ -696,6 +697,37 @@ const mediaList: StudioEditorMediaList = {
   ],
 };
 
+function makeWorkflowData(
+  overrides: Partial<StudioPostWorkflowData> = {},
+): StudioPostWorkflowData {
+  return {
+    ok: true,
+    publishReady: false,
+    blockingLabels: ["Meta description"],
+    actions: [
+      {
+        action: "submit_review",
+        label: "Gửi duyệt",
+        description: "Gửi bài cho biên tập viên đọc và quyết định.",
+        tone: "primary",
+        requiresNote: false,
+        requiresSchedule: false,
+        confirm: false,
+        disabled: false,
+        disabledReason: "",
+      },
+    ],
+    scheduledForLocal: "",
+    canSaveRevision: true,
+    canRestoreRevision: true,
+    revisionsOk: true,
+    revisions: [],
+    feedback: null,
+    feedbackOk: true,
+    ...overrides,
+  };
+}
+
 describe("StudioEditorView SSR (P3-04)", () => {
   it("một main/h1, link xem trước mở tab mới và danh sách bài, badge trạng thái, loader nạp lười", () => {
     const html = renderToStaticMarkup(<StudioEditorView post={makeEditablePost()} media={mediaList} />);
@@ -939,6 +971,13 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
         calls.push("notFound");
         throw notFoundSentinel;
       },
+      useRouter: () => ({ refresh: () => {} }),
+    }));
+    vi.doMock("@/features/studio/workflow-queries", () => ({
+      getStudioPostWorkflowData: async () => {
+        calls.push("workflow");
+        return makeWorkflowData();
+      },
     }));
 
     const page = await import("@/app/studio/bai-viet/[id]/page");
@@ -992,15 +1031,28 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
       notFound: () => {
         throw new Error("NEXT_NOT_FOUND");
       },
+      useRouter: () => ({ refresh: () => {} }),
+    }));
+    vi.doMock("@/features/studio/workflow-queries", () => ({
+      getStudioPostWorkflowData: async (actorArg: AuthActor, postArg: StudioEditablePost) => {
+        calls.push(`workflow:${actorArg.role}:${postArg.id}`);
+        return makeWorkflowData();
+      },
     }));
 
     const editPage = await import("@/app/studio/bai-viet/[id]/page");
     const editHtml = renderToStaticMarkup(
       await editPage.default({ params: Promise.resolve({ id: POST_ID }) }),
     );
-    expect(calls).toEqual([`editable:editor:${POST_ID}`, "media:editor"]);
+    expect(calls).toEqual([
+      `editable:editor:${POST_ID}`,
+      "media:editor",
+      `workflow:editor:${POST_ID}`,
+    ]);
     expect(editHtml).toContain("Sửa bài viết");
     expect(editHtml).toContain("Đang tải trình soạn thảo…");
+    expect(editHtml).toContain("Xuất bản &amp; phiên bản");
+    expect(editHtml).toContain("Gửi duyệt");
 
     calls.length = 0;
     const previewPage = await import("@/app/studio/bai-viet/[id]/xem-truoc/page");
@@ -1036,6 +1088,7 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
         calls.push("notFound");
         throw notFoundSentinel;
       },
+      useRouter: () => ({ refresh: () => {} }),
     }));
     const page = await import("@/app/studio/bai-viet/[id]/xem-truoc/page");
     await expect(page.default({ params: Promise.resolve({ id: "bad" }) })).rejects.toBe(
@@ -1084,7 +1137,7 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
     expect(actionSource).not.toContain("getSession(");
     expect(actionSource).not.toContain("service_role");
 
-    for (const file of ["editor-client.tsx", "editor-loader.tsx", "editor-toolbar.tsx", "editor-dialogs.tsx", "seo-panel.tsx", "seo-preview.tsx"]) {
+    for (const file of ["editor-client.tsx", "editor-loader.tsx", "editor-toolbar.tsx", "editor-dialogs.tsx", "seo-panel.tsx", "seo-preview.tsx", "workflow-panel.tsx", "workflow-action-controls.tsx", "review-item-actions.tsx"]) {
       const source = read("src", "features", "studio", file);
       expect(source.startsWith('"use client";'), file).toBe(true);
       expect(source, file).not.toMatch(/from\s+["']@\/db|@\/lib\/supabase|@\/features\/auth\/session/);
@@ -1145,6 +1198,26 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
       expect(source, file).not.toContain("getSession(");
       expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
     }
+    for (const file of [
+      "workflow-model.ts",
+      "workflow-schemas.ts",
+      "workflow-mutations.ts",
+      "workflow-actions.ts",
+      "workflow-queries.ts",
+      "review-view.tsx",
+    ]) {
+      const source = read("src", "features", "studio", file);
+      expect(source, file).not.toContain('"use client"');
+      expect(source, file).not.toContain("new Date(");
+      expect(source, file).not.toContain("getSession(");
+      expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/);
+    }
+    const workflowActionSource = read("src", "features", "studio", "workflow-actions.ts");
+    expect(workflowActionSource.startsWith('"use server";')).toBe(true);
+    expect(workflowActionSource).toContain("requireStudioUser()");
+    expect(workflowActionSource).toContain("parseStudioWorkflowInput");
+    expect(workflowActionSource).toContain("executeStudioWorkflow");
+    expect(workflowActionSource).not.toContain("service_role");
 
     const css = read("src", "styles", "studio.css");
     expect(css).toContain(".studio-editor-workspace");
@@ -1155,6 +1228,10 @@ describe("Route sửa bài + xem trước Studio (P3-04)", () => {
     expect(css).toContain(".studio-seo-checklist__list");
     expect(css).toContain(".studio-seo-preview");
     expect(css).toContain(".studio-seo-og");
+    expect(css).toContain(".studio-workflow");
+    expect(css).toContain(".studio-workflow-revisions");
+    expect(css).toContain(".studio-review-tab");
+    expect(css).toContain(".studio-review-card");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\brgba?\(/);

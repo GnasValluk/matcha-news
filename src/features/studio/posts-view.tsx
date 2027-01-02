@@ -21,16 +21,20 @@ import {
   hasActiveStudioPostFilters,
 } from "./posts-model";
 import { POST_STATUS_LABELS, POST_STATUS_VALUES } from "./status";
+import { getWorkflowNotice } from "./workflow-model";
 import {
   STUDIO_NEW_POST_PATH,
   STUDIO_POSTS_MAX_QUERY,
   STUDIO_POSTS_PATH,
   type StudioPostListData,
+  type StudioWorkflowAction,
 } from "./types";
 
 export interface StudioPostsViewProps {
   data: StudioPostListData;
   createdNotice?: boolean;
+  /** Thao tác workflow vừa hoàn tất sau khi chuyển về danh sách (`?cap-nhat=`). */
+  workflowNotice?: StudioWorkflowAction | null;
 }
 
 const PRIMARY_LINK_CLASS =
@@ -53,7 +57,11 @@ const STATUS_OPTIONS = [
   })),
 ];
 
-export function StudioPostsView({ data, createdNotice = false }: StudioPostsViewProps) {
+export function StudioPostsView({
+  data,
+  createdNotice = false,
+  workflowNotice = null,
+}: StudioPostsViewProps) {
   const filtersActive = hasActiveStudioPostFilters(data.filters);
   const listBaseHref = buildStudioPostListHref(data.filters, 1);
   const categoryOptions = [{ value: "", label: "Tất cả chuyên mục" }, ...data.categories];
@@ -94,6 +102,12 @@ export function StudioPostsView({ data, createdNotice = false }: StudioPostsView
         <p role="status" className={SUCCESS_CLASS}>
           Đã tạo bản nháp mới. Bài đang ở trạng thái Bản nháp, chưa xuất bản và sẽ qua biên tập
           trước khi lên trang công khai.
+        </p>
+      ) : null}
+
+      {workflowNotice ? (
+        <p role="status" className={SUCCESS_CLASS}>
+          {getWorkflowNotice(workflowNotice)}
         </p>
       ) : null}
 

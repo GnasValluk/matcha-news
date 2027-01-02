@@ -6,19 +6,32 @@
 import NextLink from "next/link";
 import { StatusBadge } from "@/components/studio/status-badge";
 import { StudioEditorLoader } from "./editor-loader";
-import { STUDIO_POSTS_PATH, type StudioEditablePost, type StudioEditorMediaList } from "./types";
+import { StudioWorkflowPanel } from "./workflow-panel";
+import {
+  STUDIO_POSTS_PATH,
+  type StudioEditablePost,
+  type StudioEditorMediaList,
+  type StudioPostWorkflowData,
+} from "./types";
 
 export interface StudioEditorViewProps {
   post: StudioEditablePost;
   media: StudioEditorMediaList;
   siteUrl?: string;
   canSchedule?: boolean;
+  workflow?: StudioPostWorkflowData;
 }
 
 const LINK_CLASS =
   "inline-flex min-h-10 items-center gap-1 rounded-[var(--radius-xs)] font-sans text-caption font-medium text-matcha underline decoration-[1.5px] underline-offset-4 hover:text-ink";
 
-export function StudioEditorView({ post, media, siteUrl, canSchedule }: StudioEditorViewProps) {
+export function StudioEditorView({
+  post,
+  media,
+  siteUrl,
+  canSchedule,
+  workflow,
+}: StudioEditorViewProps) {
   return (
     <main
       id="main-content"
@@ -60,6 +73,12 @@ export function StudioEditorView({ post, media, siteUrl, canSchedule }: StudioEd
           chèn từ thư viện media — dán ảnh từ clipboard sẽ không được nhận.
         </p>
       </header>
+
+      {workflow ? (
+        <div className="mt-5">
+          <StudioWorkflowPanel postId={post.id} postStatus={post.status} workflow={workflow} />
+        </div>
+      ) : null}
 
       <div className="mt-6">
         <StudioEditorLoader post={post} media={media} siteUrl={siteUrl} canSchedule={canSchedule} />

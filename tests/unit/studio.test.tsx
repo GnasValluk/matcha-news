@@ -585,15 +585,15 @@ describe("Render dashboard & placeholder Studio (SSR)", () => {
   });
 
   it("placeholder view: một h1, nêu phase + ghi chú thật, không bịa chức năng", () => {
-    const section = requireStudioSection("review");
+    const section = requireStudioSection("categories");
     const html = renderToStaticMarkup(
       <StudioPlaceholderView section={section} viewer={makeViewer("editor")} />,
     );
     expect(html.match(/<h1\b/g) ?? []).toHaveLength(1);
     expect(html).toContain('id="main-content"');
-    expect(html).toContain("Duyệt bài");
+    expect(html).toContain("Chuyên mục");
     expect(html).toContain("Đang hoàn thiện");
-    expect(html).toContain("P3-07");
+    expect(html).toContain(section.plannedPhase);
     expect(html).toContain(section.placeholderNote);
     expect(html).toContain("Biên tập viên");
     expect(html).toContain('href="/studio"');
@@ -602,13 +602,12 @@ describe("Render dashboard & placeholder Studio (SSR)", () => {
   });
 });
 
-describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 thay bài viết + viết bài mới; P3-05 thay media)", () => {
+describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 thay bài viết + viết bài mới; P3-05 thay media; P3-07 thay duyệt bài)", () => {
   const ROUTES: ReadonlyArray<{
     key: StudioSectionKey;
     dir: string;
     file: string;
   }> = [
-    { key: "review", dir: "duyet-bai", file: "duyet-bai/page.tsx" },
     { key: "categories", dir: "chuyen-muc", file: "chuyen-muc/page.tsx" },
     { key: "applications", dir: "don-cong-tac", file: "don-cong-tac/page.tsx" },
     { key: "analytics", dir: "phan-tich", file: "phan-tich/page.tsx" },
@@ -617,7 +616,7 @@ describe("Route placeholder Studio & shell — hợp đồng file (P3-02; P3-03 
     { key: "settings", dir: "cai-dat", file: "cai-dat/page.tsx" },
   ];
 
-  it("đủ 7 route placeholder còn lại: force-dynamic, metadata noindex, guard server 2 lớp", async () => {
+  it("đủ 6 route placeholder còn lại: force-dynamic, metadata noindex, guard server 2 lớp", async () => {
     for (const route of ROUTES) {
       const modulePath = `@/app/studio/${route.dir}/page`;
       vi.resetModules();
