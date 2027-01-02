@@ -11,12 +11,14 @@ import { STUDIO_POSTS_PATH, type StudioEditablePost, type StudioEditorMediaList 
 export interface StudioEditorViewProps {
   post: StudioEditablePost;
   media: StudioEditorMediaList;
+  siteUrl?: string;
+  canSchedule?: boolean;
 }
 
 const LINK_CLASS =
   "inline-flex min-h-10 items-center gap-1 rounded-[var(--radius-xs)] font-sans text-caption font-medium text-matcha underline decoration-[1.5px] underline-offset-4 hover:text-ink";
 
-export function StudioEditorView({ post, media }: StudioEditorViewProps) {
+export function StudioEditorView({ post, media, siteUrl, canSchedule }: StudioEditorViewProps) {
   return (
     <main
       id="main-content"
@@ -60,7 +62,7 @@ export function StudioEditorView({ post, media }: StudioEditorViewProps) {
       </header>
 
       <div className="mt-6">
-        <StudioEditorLoader post={post} media={media} />
+        <StudioEditorLoader post={post} media={media} siteUrl={siteUrl} canSchedule={canSchedule} />
       </div>
     </main>
   );

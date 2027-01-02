@@ -25,6 +25,7 @@ import {
 } from "./editor-extensions";
 import { sanitizeEditorDoc } from "./editor-model";
 import { EditorToolbar } from "./editor-toolbar";
+import { StudioSeoPanel } from "./seo-panel";
 import {
   STUDIO_EDITOR_AUTOSAVE_DELAY_MS,
   STUDIO_POST_EDIT_DEK_MAX,
@@ -32,10 +33,13 @@ import {
   type StudioEditablePost,
   type StudioEditorMediaList,
 } from "./types";
+import type { TiptapDoc } from "@/lib/editor/types";
 
 export interface StudioEditorClientProps {
   post: StudioEditablePost;
   media: StudioEditorMediaList;
+  siteUrl?: string;
+  canSchedule?: boolean;
 }
 
 type SaveState = "idle" | "pending" | "saving" | "saved" | "error" | "conflict";
@@ -44,9 +48,15 @@ const IMAGE_NOTICE =
   "Ảnh chỉ được chèn từ thư viện media. Dùng nút “Chèn ảnh” trên thanh công cụ để chọn ảnh có sẵn.";
 const NOTICE_DURATION_MS = 8000;
 
-export function StudioEditorClient({ post, media }: StudioEditorClientProps) {
+export function StudioEditorClient({
+  post,
+  media,
+  siteUrl = "",
+  canSchedule = true,
+}: StudioEditorClientProps) {
   const [title, setTitle] = useState(post.title);
   const [dek, setDek] = useState(post.dek);
+  const [liveDoc, setLiveDoc] = useState<TiptapDoc>(post.contentJson);
   const [version, setVersion] = useState(post.contentVersion);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [stats, setStats] = useState<{ words: number; minutes: number } | null>(null);
@@ -104,8 +114,9 @@ export function StudioEditorClient({ post, media }: StudioEditorClientProps) {
         return false;
       },
     },
-    onUpdate: () => {
+    onUpdate: ({ editor: currentEditor }) => {
       scheduleRef.current();
+      setLiveDoc(currentEditor.getJSON() as TiptapDoc);
     },
   });
 
@@ -289,6 +300,16 @@ export function StudioEditorClient({ post, media }: StudioEditorClientProps) {
           </Button>
         ) : null}
       </div>
+
+      <StudioSeoPanel
+        post={post}
+        media={media}
+        title={title}
+        dek={dek}
+        contentJson={liveDoc}
+        siteUrl={siteUrl}
+        canSchedule={canSchedule}
+      />
 
       <EditorDialogs editor={editor} media={media} dialog={dialog} onClose={() => setDialog(null)} />
     </div>

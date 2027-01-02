@@ -6,6 +6,7 @@ import { getArticleRobots } from "@/features/article/model";
 import { buildArticleOgImageMeta } from "@/features/og/metadata";
 import { getClientEnv } from "@/lib/env";
 import { toSiteIsoString } from "@/lib/date";
+import { absoluteSeoUrl, isAbsoluteHttpUrl } from "@/lib/seo/url";
 import { SITE_NAME } from "@/lib/site";
 import { siteIsIndexable } from "@/lib/site-indexing";
 
@@ -41,9 +42,9 @@ export async function generateMetadata({ params }: ArticleRouteProps): Promise<M
   });
 
   const ogImage = buildArticleOgImageMeta(NEXT_PUBLIC_SITE_URL, article, article.title);
-  const absoluteUrl = /^https?:\/\//i.test(article.canonicalUrl)
+  const absoluteUrl = isAbsoluteHttpUrl(article.canonicalUrl)
     ? article.canonicalUrl
-    : `${NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}${article.href}`;
+    : absoluteSeoUrl(NEXT_PUBLIC_SITE_URL, article.canonicalUrl);
 
   return {
     title,

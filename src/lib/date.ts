@@ -82,6 +82,48 @@ export function toUtcIsoString(input: DateInput): string {
   return toValidDate(input).toISOString();
 }
 
+/**
+ * Giá trị cho `<input type="datetime-local">` theo giờ Việt Nam: `YYYY-MM-DDTHH:mm`.
+ * Dùng cho lịch đăng bài trong Studio (lưu UTC trong DB, hiển thị + nhập theo +07:00).
+ */
+export function formatSiteDateTimeLocal(input: DateInput): string {
+  const iso = toSiteIsoString(input);
+  return iso.slice(0, 16);
+}
+
+const SITE_LOCAL_DATETIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/**
+ * Đọc giá trị `YYYY-MM-DDTHH:mm` hiểu là giờ Việt Nam (+07:00) → Date UTC.
+ * Trả `null` nếu sai định dạng, ngày không tồn tại hoặc giá trị bị cuộn (31/02…).
+ */
+export function parseSiteDateTimeLocal(value: string): Date | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  const match = SITE_LOCAL_DATETIME_PATTERN.exec(trimmed);
+  if (!match) return null;
+  const [, year, month, day, hour, minute] = match;
+  const date = new Date(`${year}-${month}-${day}T${hour}:${minute}:00${SITE_UTC_OFFSET}`);
+  if (Number.isNaN(date.getTime())) return null;
+  // Đối chiếu ngược để chặn ngày ảo (ví dụ 2026-02-31 bị JS cuộn sang tháng 3).
+  return formatSiteDateTimeLocal(date) === trimmed ? date : null;
+}
+
+const SITE_DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Đọc ngày dạng `YYYY-MM-DD` (ví dụ ngày truy cập nguồn) hiểu là 00:00 giờ Việt Nam.
+ * Trả `null` nếu sai định dạng hoặc ngày không tồn tại.
+ */
+export function parseSiteDateOnly(value: string): Date | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!SITE_DATE_ONLY_PATTERN.test(trimmed)) return null;
+  const date = new Date(`${trimmed}T00:00:00${SITE_UTC_OFFSET}`);
+  if (Number.isNaN(date.getTime())) return null;
+  return toSiteIsoString(date).slice(0, 10) === trimmed ? date : null;
+}
+
 /** Đổi input ngày giờ thành Date; trả `null` nếu không hợp lệ (không ném lỗi). */
 export function parseDateOrNull(input: DateInput): Date | null {
   const date = input instanceof Date ? input : new Date(input);

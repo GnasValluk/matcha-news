@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { can } from "@/features/auth/permissions";
 import { requireStudioUser, toAuthActor } from "@/features/auth/session";
 import { isStudioPostId } from "@/features/studio/editor-model";
 import { getStudioEditablePost, listStudioMediaOptions } from "@/features/studio/editor-queries";
@@ -31,5 +32,12 @@ export default async function StudioEditPostPage({ params }: StudioEditPostPageP
   if (!post) notFound();
 
   const media = await listStudioMediaOptions(actor);
-  return <StudioEditorView post={post} media={media} />;
+  const canSchedule = can(actor, "post:publish", {
+    ownerId: post.authorId,
+    status: post.status,
+  });
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
+  return (
+    <StudioEditorView post={post} media={media} siteUrl={siteUrl} canSchedule={canSchedule} />
+  );
 }

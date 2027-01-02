@@ -123,3 +123,21 @@ export function getSupabaseStorageEnv(): SupabaseStorageEnv | null {
     return null;
   }
 }
+
+/**
+ * Cấu hình Supabase service-role cho tra `seo_redirects` trong proxy (P3-06).
+ * Đọc env trực tiếp từng lần (không cache) để fail-safe ngay khi thiếu/sai env
+ * và để test điều khiển được biến môi trường; trả `null` thay vì ném lỗi.
+ */
+export function getSupabaseServiceEnv(): SupabaseStorageEnv | null {
+  try {
+    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!rawUrl || !serviceRoleKey) return null;
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    return { url: rawUrl.replace(/\/+$/, ""), serviceRoleKey };
+  } catch {
+    return null;
+  }
+}

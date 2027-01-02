@@ -5,8 +5,12 @@ import {
   formatDateLong,
   formatDateShort,
   formatDateTime,
+  formatSiteDateTimeLocal,
   formatTime,
   getCurrentSiteYear,
+  parseDateOrNull,
+  parseSiteDateOnly,
+  parseSiteDateTimeLocal,
   toSiteIsoString,
   toUtcIsoString,
 } from "@/lib/date";
@@ -58,5 +62,76 @@ describe("Tiện ích ngày giờ — UTC lưu, Asia/Ho_Chi_Minh hiển thị", 
       vi.setSystemTime(new Date("2027-01-01T03:00:00Z"));
       expect(getCurrentSiteYear()).toBe(2027);
     });
+  });
+});
+
+describe("Ngày giờ cho lịch xuất bản & ngày truy cập nguồn (P3-06)", () => {
+  it("formatSiteDateTimeLocal xuất YYYY-MM-DDTHH:mm theo giờ Việt Nam", () => {
+    expect(formatSiteDateTimeLocal(new Date("2026-12-22T03:14:18.000Z"))).toBe("2026-12-22T10:14");
+    expect(formatSiteDateTimeLocal("2026-12-31T17:00:00Z")).toBe("2027-01-01T00:00");
+    expect(formatSiteDateTimeLocal("2026-12-21T18:30:00Z")).toBe("2026-12-22T01:30");
+    expect(() => formatSiteDateTimeLocal("không-hợp-lệ")).toThrow(RangeError);
+  });
+
+  it("parseSiteDateTimeLocal đọc giờ Việt Nam → Date UTC và khứ hồi đúng", () => {
+    const parsed = parseSiteDateTimeLocal("2026-12-22T10:14");
+    expect(parsed).toBeInstanceOf(Date);
+    expect(parsed?.toISOString()).toBe("2026-12-22T03:14:00.000Z");
+    expect(formatSiteDateTimeLocal(parsed!)).toBe("2026-12-22T10:14");
+    expect(parseSiteDateTimeLocal(" 2026-12-31T17:00 ")?.toISOString()).toBe("2026-12-31T10:00:00.000Z");
+    expect(parseSiteDateTimeLocal("2027-01-01T00:00")?.toISOString()).toBe("2026-12-31T17:00:00.000Z");
+
+    for (const invalid of [
+      "",
+      "   ",
+      "2026-12-22",
+      "2026-12-22 10:14",
+      "2026-12-22T10:14:00",
+      "2026-12-22T10:14:00+07:00",
+      "22/12/2026 10:14",
+      "2026-02-31T10:00",
+      "2026-13-01T10:00",
+      "2026-12-22T24:00",
+      "2026-12-22T10:60",
+      "2026-12-22T10:14Z",
+      "not-a-date",
+    ]) {
+      expect(parseSiteDateTimeLocal(invalid), invalid).toBeNull();
+    }
+    expect(parseSiteDateTimeLocal(null as unknown as string)).toBeNull();
+  });
+
+  it("parseSiteDateOnly đọc YYYY-MM-DD là 00:00 giờ Việt Nam và chặn ngày ảo", () => {
+    const parsed = parseSiteDateOnly("2026-12-22");
+    expect(parsed?.toISOString()).toBe("2026-12-21T17:00:00.000Z");
+    expect(toSiteIsoString(parsed!).slice(0, 10)).toBe("2026-12-22");
+    expect(parseSiteDateOnly(" 2027-01-01 ")?.toISOString()).toBe("2026-12-31T17:00:00.000Z");
+    expect(parseSiteDateOnly("2028-02-29")?.toISOString()).toBe("2028-02-28T17:00:00.000Z");
+
+    for (const invalid of [
+      "",
+      "2026-12-22T00:00",
+      "2026-2-3",
+      "22/12/2026",
+      "2026-02-29",
+      "2026-02-31",
+      "2026-04-31",
+      "2026-13-01",
+      "2026-00-10",
+      "khong-phai-ngay",
+    ]) {
+      expect(parseSiteDateOnly(invalid), invalid).toBeNull();
+    }
+    expect(parseSiteDateOnly(undefined as unknown as string)).toBeNull();
+  });
+
+  it("parseDateOrNull nhận Date/chuỗi/số hợp lệ, trả null thay vì ném lỗi", () => {
+    const date = new Date("2026-12-22T03:14:18.000Z");
+    expect(parseDateOrNull(date)?.getTime()).toBe(date.getTime());
+    expect(parseDateOrNull("2026-12-22T03:14:18.000Z")?.toISOString()).toBe("2026-12-22T03:14:18.000Z");
+    expect(parseDateOrNull(date.getTime())?.toISOString()).toBe("2026-12-22T03:14:18.000Z");
+    expect(parseDateOrNull("khong-phai-ngay")).toBeNull();
+    expect(parseDateOrNull(new Date("invalid"))).toBeNull();
+    expect(parseDateOrNull(Number.NaN)).toBeNull();
   });
 });
