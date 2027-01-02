@@ -89,6 +89,7 @@ export const SITE_FOOTER_GROUPS: readonly SiteFooterGroup[] = [
     links: [
       { label: "Giới thiệu", href: "/gioi-thieu" },
       { label: "Nguyên tắc biên tập", href: "/nguyen-tac-bien-tap" },
+      { label: "Gửi bài cộng tác", href: "/cong-tac" },
       { label: "Liên hệ", href: "/lien-he" },
     ],
   },
